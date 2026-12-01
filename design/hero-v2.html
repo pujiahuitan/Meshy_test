@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Hero v2 方案</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/components.css">
+<style>
+  /* Mockup only. ?layout=layer|diag & img=1|2 renders one 1440×900 artboard. */
+  body { margin: 0; background: #fff; }
+  .art { position: relative; width: 1440px; height: 900px; overflow: hidden; background: #fff; }
+  canvas.rings { position: absolute; inset: 0; z-index: 0; }
+  .nav { position: absolute; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 22px 100px; }
+  .nav img { height: 32px; }
+  .links { display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.75); border: var(--hairline); backdrop-filter: blur(10px); }
+  .links span { padding: 8px 16px; font-size: 14px; color: var(--ink-2); border-radius: 999px; }
+  .links span:first-child { background: #fff; box-shadow: var(--sh-1); color: var(--ink); }
+  .end { display: flex; gap: 10px; align-items: center; }
+  .lang { display: flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.75); border: var(--hairline); }
+  .lang b, .lang i { font: 600 12.5px var(--font-body); padding: 7px 11px; border-radius: 999px; font-style: normal; color: var(--ink-3); }
+  .lang b { background: var(--ink); color: #fff; }
+  .g1, .g2 { font-family: var(--font-display); font-weight: 700; letter-spacing: -.05em; line-height: .9; white-space: nowrap; -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .06em; }
+  .g1 { background-image: linear-gradient(180deg, #7DAE44 0%, #5D8636 100%); }
+  .g2 { background-image: linear-gradient(180deg, #5B6B47 0%, #3F4A2E 100%); }
+  .shot { position: absolute; z-index: 4; }
+  .shot img { display: block; width: 100%; height: auto; filter: drop-shadow(0 40px 50px rgba(44,53,34,.16)) drop-shadow(0 8px 14px rgba(44,53,34,.08)); }
+  .badge { position: absolute; z-index: 6; display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; background: rgba(255,255,255,.94); box-shadow: var(--sh-2); font-size: 13px; color: var(--ink-2); }
+  .badge b { color: var(--ink); } .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime-deep); box-shadow: 0 0 0 4px var(--lime-soft); }
+  .prompt { position: absolute; z-index: 7; width: 470px; }
+  .cn { position: absolute; z-index: 6; margin: 0; font: 600 24px/1.4 var(--font-cn); letter-spacing: .06em; color: var(--ink-2); }
+  .eb { position: absolute; z-index: 6; margin: 0; }
+  .label { position: absolute; z-index: 20; left: 24px; bottom: 20px; font: 600 12px var(--font-mono); letter-spacing: .08em; padding: 6px 10px; border-radius: 6px; background: var(--ink); color: var(--lime); }
+
+  /* ---------- LAYER: giant type behind the printer ---------- */
+  .layer .l1 { position: absolute; z-index: 2; left: 0; right: 0; top: 112px; text-align: center; font-size: 178px; }
+  .layer .l2 { position: absolute; z-index: 5; left: 0; right: 0; top: 690px; text-align: center; font-size: 150px; }
+  .layer .shot { left: 50%; top: 186px; width: 860px; transform: translateX(-50%); }
+  .layer .eb { left: 0; right: 0; top: 92px; text-align: center; justify-content: center; display: flex; }
+  .layer .prompt { left: 100px; top: 512px; width: 420px; }
+  .layer .cn { right: 110px; top: 540px; text-align: right; }
+  .layer .badge { right: 250px; top: 420px; }
+
+  /* ---------- DIAG: headline split across the diagonal ---------- */
+  .diag .l1 { position: absolute; z-index: 2; left: 100px; top: 150px; font-size: 140px; }
+  .diag .l2 { position: absolute; z-index: 5; right: 96px; top: 660px; font-size: 140px; text-align: right; }
+  .diag .shot { left: 430px; top: 230px; width: 820px; }
+  .diag .eb { left: 104px; top: 118px; }
+  .diag .cn { left: 104px; top: 300px; }
+  .diag .prompt { left: 100px; top: 650px; width: 440px; }
+  .diag .badge { left: 300px; top: 470px; }
+</style>
+</head>
+<body>
+<div class="art" id="art">
+  <canvas class="rings"></canvas>
+  <div class="nav"><img src="../assets/meshy-logo.png" alt=""><div class="links"><span>展会信息</span><span>打印工作流</span><span>核心功能</span><span>在线试打</span><span>现场体验</span></div><div class="end"><div class="lang"><b>中</b><i>EN</i></div><span class="btn btn-primary btn-sm">预约 B10 体验</span></div></div>
+  <p class="t-label eyebrow eb">TCT Asia 2027 · Booth B10 · Shanghai</p>
+  <div class="g1 l1">One sentence in.</div>
+  <div class="shot"><img id="shot" src="" alt=""></div>
+  <div class="g2 l2">Print out.</div>
+  <p class="cn">一句话就可以打印。</p>
+  <div class="prompt"><span class="prompt__bar"></span><span class="prompt__text">Make a wavy chair, ready to print.<span class="prompt__caret"></span></span><span class="btn-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+  <div class="badge"><span class="dot"></span><span><b>Printability</b> · Pass · 0 errors</span></div>
+  <span class="label" id="label"></span>
+</div>
+<script>
+  const q = new URLSearchParams(location.search), layout = q.get('layout') || 'layer', img = q.get('img') || '2';
+  const art = document.getElementById('art'); art.classList.add(layout);
+  document.getElementById('shot').src = `outpaint/cut-${img}.webp`;
+  document.getElementById('label').textContent = `${layout === 'layer' ? 'LAYERED' : 'DIAGONAL'} · PRINTER ${img === '1' ? 'LEFT' : 'RIGHT'}`;
+  // contour rings centred on the chair, fading outward
+  document.getElementById('shot').addEventListener('load', () => {
+    const cv = document.querySelector('canvas.rings'), W = 1440, H = 900;
+    cv.width = W * 2; cv.height = H * 2; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    const c = cv.getContext('2d'); c.scale(2, 2);
+    const r = document.querySelector('.shot').getBoundingClientRect(), a = art.getBoundingClientRect();
+    const cx = r.left - a.left + r.width * 0.5, cy = r.top - a.top + r.height * 0.62, rx = r.width * 0.26, ry = r.height * 0.26;
+    c.strokeStyle = '#CFC7B4'; c.lineWidth = 1;
+    for (let k = 0; k < 80; k++) {
+      const off = 16 + k * 15, t = k / 80;
+      c.globalAlpha = 0.05 + 0.85 * Math.pow(1 - Math.min(1, t * 2.0), 1.7);
+      c.beginPath();
+      for (let ang = 0; ang <= Math.PI * 2 + 0.01; ang += 0.02) {
+        const wob = 1 + 0.05 * Math.sin(ang * 2 + k * 0.05) + 0.03 * Math.sin(ang * 3 - 0.5);
+        const x = cx + Math.cos(ang) * (rx + off) * wob, y = cy + Math.sin(ang) * (ry + off * 0.85) * wob;
+        ang === 0 ? c.moveTo(x, y) : c.lineTo(x, y);
+      }
+      c.stroke();
+    }
+  });
+</script>
+</body>
+</html>

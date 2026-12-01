@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero v6 · 导航栏 + 首屏</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/site.css">
+<style>
+  /* Mockup only. Live hero + contour background, with:
+     1) a classic nav bar (full width, white, hairline, logo+links left, actions right)
+     2) a hero that starts right under the nav instead of floating mid-screen
+     3) the printer lifted into the top-right so the first screen isn't empty
+     4) the next section peeking in at the bottom. Animations skipped for a final frame. */
+  .reveal, .fade-up { clip-path: none !important; opacity: 1 !important; transform: none !important; }
+
+  /* ---------- classic nav bar ---------- */
+  .bar { position: fixed; inset: 0 0 auto; z-index: 50; height: 68px; background: rgba(255,255,255,.96); border-bottom: 1px solid rgba(44,53,34,.08); backdrop-filter: blur(12px); }
+  .bar__in { height: 100%; display: flex; align-items: center; gap: 44px; }
+  .bar__logo img { height: 28px; width: auto; display: block; }
+  .bar__links { display: flex; gap: 30px; height: 100%; }
+  .bar__links a { position: relative; display: flex; align-items: center; font: 500 14.5px var(--font-body); color: var(--ink-2); }
+  .bar__links a:hover { color: var(--ink); }
+  .bar__links a.on { color: var(--ink); font-weight: 600; }
+  .bar__links a.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--olive-500); }
+  .bar__end { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+  .bar__lang { font: 500 13.5px var(--font-body); color: var(--ink-3); }
+  .bar__lang b { color: var(--ink); font-weight: 600; }
+  .bar__lang i { font-style: normal; margin: 0 6px; color: rgba(44,53,34,.25); }
+  .bar .btn { --h: 40px; padding: 0 20px; font-size: 14px; box-shadow: none; }
+
+  /* ---------- hero: starts under the bar, product lifted ---------- */
+  .hero { min-height: 0; padding: 96px 0 40px; display: block; }
+  .hero__grid { align-items: start; grid-template-columns: auto minmax(0, 1.2fr); }
+  .hero__copy { padding-top: 92px; }
+  .hero__visual { margin-top: -18px; }
+  .hero__img { transform: scale(1.1); transform-origin: 20% 0%; }
+  .hero__img img {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 9%), linear-gradient(to left, transparent 0%, #000 7%);
+    -webkit-mask-composite: source-in;
+            mask-image: linear-gradient(to bottom, transparent 0%, #000 9%), linear-gradient(to left, transparent 0%, #000 7%);
+            mask-composite: intersect; filter: none;
+  }
+  .hero__img { filter: drop-shadow(0 30px 40px rgba(44,53,34,.12)); }
+  .hero__badge { left: 10%; top: 34%; }
+  .statement { padding-top: 64px; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="container bar__in">
+    <a class="bar__logo"><img src="../assets/meshy-logo.png" alt="Meshy"></a>
+    <nav class="bar__links"><a class="on">展会信息</a><a>打印工作流</a><a>核心功能</a><a>在线试打</a><a>现场体验</a></nav>
+    <div class="bar__end">
+      <span class="bar__lang"><b>中</b><i>/</i>EN</span>
+      <a class="btn btn-primary">预约 B10 体验</a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero">
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      <p class="t-label eyebrow">TCT Asia 2027 · Booth B10</p>
+      <h1 class="t-hero hero__title">
+        <span class="hero__line reveal"><span class="t-grad">One sentence in.</span></span>
+        <span class="hero__line reveal"><span class="t-grad t-grad--deep">Print out.</span></span>
+      </h1>
+      <p class="t-cn hero__cn">一句话就可以打印。</p>
+      <div class="prompt hero__prompt">
+        <span class="prompt__bar"></span>
+        <span class="prompt__text">Make a wavy chair, ready to print.<span class="prompt__caret"></span></span>
+        <a class="btn-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+    <div class="hero__visual">
+      <div class="hero__img" id="heroImg"><img src="outpaint/hero-orig-clean.webp" alt=""></div>
+      <div class="hero__badge"><span class="live-dot"></span><span><b>Printability</b> · Pass · 0 errors</span></div>
+    </div>
+  </div>
+</section>
+<section class="sec" id="event" style="padding-top:72px">
+  <div class="container">
+    <div class="sec__head">
+      <p class="t-label eyebrow">01 — Event</p>
+      <h2 class="t-h1">三天，一个展位，<br>把你的一句话带回家。</h2>
+      <p class="t-lead">Meshy 带着完整的 <b>3D 打印解决方案</b>来到 TCT Asia：从一张图、一句话，到可以直接切片的打印文件。</p>
+    </div>
+  </div>
+</section>
+</main>
+<script src="../js/contours.js"></script>
+</body>
+</html>

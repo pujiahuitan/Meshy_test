@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meshy × TCT 2027 视觉规范</title>
+<link rel="icon" href="assets/meshy-logo.png">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<style>
+  body { background: var(--paper); }
+  .ds-top { padding: 28px 0; border-bottom: var(--hairline); position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.88); backdrop-filter: blur(10px); }
+  .ds-top .container { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .ds-top img { height: 30px; width: auto; }
+  .ds-nav { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-3); }
+  .ds-nav a:hover { color: var(--ink); }
+  .ds-cover { padding: 96px 0 72px; }
+  .ds-cover .t-hero { max-width: 11ch; }
+  .ds-meta { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 32px; }
+  .ds-meta div { display: grid; gap: 6px; }
+  .ds-meta span:last-child { color: var(--ink); font-weight: 500; }
+
+  .ds-sec { padding: 80px 0; border-top: var(--hairline); }
+  .ds-sec__head { display: grid; grid-template-columns: 220px 1fr; gap: 32px; margin-bottom: 40px; }
+  .ds-sec__head p { margin: 12px 0 0; max-width: 62ch; }
+  @media (max-width: 800px) { .ds-sec__head { grid-template-columns: 1fr; gap: 12px; } }
+
+  .grid { display: grid; gap: 20px; }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 900px) { .g3, .g4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } }
+
+  /* concept */
+  .kw { padding: 28px; border-radius: var(--r-lg); background: var(--white); border: var(--hairline); }
+  .kw .num { font: 700 56px/1 var(--font-display); color: var(--lime-deep); letter-spacing: -.04em; }
+  .kw h4 { margin: 20px 0 6px; font: 600 20px/1.2 var(--font-display); color: var(--ink); }
+  .kw p { margin: 0; font-size: 14px; }
+
+  /* swatches */
+  .sw { border-radius: var(--r-md); overflow: hidden; background: var(--white); border: var(--hairline); }
+  .sw__c { height: 112px; position: relative; }
+  .sw__c em { position: absolute; left: 14px; bottom: 12px; font: 500 11px/1 var(--font-mono); font-style: normal; opacity: .8; }
+  .sw__i { padding: 12px 14px 14px; display: grid; gap: 4px; font-size: 13px; }
+  .sw__i b { color: var(--ink); font-weight: 600; }
+  .sw__i code { font: 500 12px/1 var(--font-mono); color: var(--ink-3); }
+  .ratio { display: flex; height: 56px; border-radius: var(--r-md); overflow: hidden; margin-top: 28px; box-shadow: var(--sh-1); }
+  .ratio div { display: grid; place-items: center; font: 500 11px/1 var(--font-mono); }
+
+  /* type */
+  .type-row { display: grid; grid-template-columns: 200px 1fr; gap: 24px; align-items: baseline; padding: 24px 0; border-bottom: var(--hairline); }
+  .type-row:last-child { border: 0; }
+  @media (max-width: 700px) { .type-row { grid-template-columns: 1fr; gap: 8px; } }
+  .type-spec { display: grid; gap: 4px; }
+  .type-spec code { font: 400 12px/1.4 var(--font-mono); color: var(--ink-3); }
+  .fontcard { padding: 28px; border-radius: var(--r-lg); background: var(--white); border: var(--hairline); }
+  .fontcard .Aa { font-size: 88px; line-height: 1; color: var(--olive-700); margin: 12px 0 16px; letter-spacing: -.04em; }
+
+  /* spacing */
+  .space-row { display: flex; align-items: center; gap: 16px; font: 500 12px/1 var(--font-mono); color: var(--ink-3); padding: 6px 0; }
+  .space-row i { display: block; height: 14px; background: var(--lime); border-radius: 3px; }
+  .space-row span { width: 64px; }
+  .radii { display: flex; gap: 16px; flex-wrap: wrap; }
+  .radii div { width: 104px; height: 104px; background: var(--white); border: var(--stroke); display: grid; place-items: end start; padding: 10px; font: 500 11px/1.3 var(--font-mono); color: var(--ink-3); }
+
+  .gridviz { position: relative; height: 180px; border-radius: var(--r-md); background: var(--white); border: var(--hairline); padding: 0 24px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px; }
+  .gridviz div { background: rgba(205,240,105,.35); border-inline: 1px dashed var(--lime-deep); }
+  @media (max-width: 560px) { .gridviz { grid-template-columns: repeat(4, 1fr); gap: 12px; } .gridviz div:nth-child(n+5) { display: none; } }
+
+  /* motifs */
+  .motif { border-radius: var(--r-lg); overflow: hidden; background: var(--white); border: var(--hairline); }
+  .motif__v { height: 220px; position: relative; display: grid; place-items: center; overflow: hidden; }
+  .motif__t { padding: 18px 22px 22px; }
+  .motif__t h4 { margin: 0 0 6px; font: 600 17px/1.2 var(--font-display); color: var(--ink); }
+  .motif__t p { margin: 0; font-size: 14px; }
+  .mv-contour { background: var(--paper) url("assets/contours.svg") center/cover; }
+  .mv-wire { background: var(--paper); }
+  .mv-wire .wire { width: 70%; height: 70%; border-radius: 50% 50% 18px 18px / 30% 30% 18px 18px; opacity: .85;
+    mask: linear-gradient(#000 55%, transparent 56%); -webkit-mask: linear-gradient(#000 55%, transparent 56%); }
+  .mv-wire .solid { position: absolute; width: 70%; height: 70%; border-radius: 50% 50% 18px 18px / 30% 30% 18px 18px; background: linear-gradient(180deg,#fff,#E9E5DC);
+    mask: linear-gradient(transparent 55%, #000 55%); -webkit-mask: linear-gradient(transparent 55%, #000 55%); box-shadow: var(--sh-2); }
+  .mv-layer { background: var(--plate); }
+  .layer-demo { width: 60%; display: grid; gap: 4px; }
+  .layer-demo i { height: 10px; border-radius: 3px; background: var(--filament); transform-origin: left; animation: layer 3.2s var(--ease-inout) infinite; }
+  .layer-demo i:nth-child(2){animation-delay:.12s}.layer-demo i:nth-child(3){animation-delay:.24s}.layer-demo i:nth-child(4){animation-delay:.36s}.layer-demo i:nth-child(5){animation-delay:.48s}.layer-demo i:nth-child(6){animation-delay:.6s}.layer-demo i:nth-child(7){animation-delay:.72s}.layer-demo i:nth-child(8){animation-delay:.84s}
+  .layer-demo { flex-direction: column-reverse; display: flex; }
+  @keyframes layer { 0%{transform:scaleX(0)} 35%,80%{transform:scaleX(1)} 100%{transform:scaleX(1);opacity:0} }
+
+  /* components board */
+  .board { padding: 40px; border-radius: var(--r-xl); background: var(--paper-2); display: grid; gap: 36px; }
+  .board h5 { margin: 0 0 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  @media (max-width: 560px) { .board { padding: 22px; } }
+
+  /* motion */
+  .mo { padding: 22px; border-radius: var(--r-lg); background: var(--white); border: var(--hairline); cursor: pointer; }
+  .mo__track { height: 44px; border-radius: var(--r-pill); background: var(--paper-2); position: relative; margin: 14px 0; }
+  .mo__dot { position: absolute; left: 6px; top: 6px; width: 32px; height: 32px; border-radius: 50%; background: var(--lime); box-shadow: var(--sh-lime); }
+  .mo.play .mo__dot { left: calc(100% - 38px); }
+  .mo code { font: 400 12px/1.4 var(--font-mono); color: var(--ink-3); }
+
+  /* social */
+  .social { display: grid; grid-template-columns: 300px 1fr; gap: 40px; align-items: start; }
+  .social img { border-radius: var(--r-md); box-shadow: var(--sh-3); }
+  .social ol { margin: 0; padding-left: 20px; display: grid; gap: 12px; }
+  .social li b { color: var(--ink); }
+  @media (max-width: 760px) { .social { grid-template-columns: 1fr; } .social img { max-width: 300px; } }
+
+  /* do / don't */
+  .dd { border-radius: var(--r-lg); padding: 24px; background: var(--white); border: var(--hairline); }
+  .dd h4 { margin: 0 0 12px; display: flex; gap: 8px; align-items: center; font: 600 16px/1 var(--font-display); color: var(--ink); }
+  .dd ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 14px; }
+  .dd.do h4::before { content: "✓"; width: 22px; height: 22px; border-radius: 50%; background: var(--lime); display: grid; place-items: center; font-size: 12px; }
+  .dd.dont h4::before { content: "✕"; width: 22px; height: 22px; border-radius: 50%; background: var(--plate); color: var(--paper); display: grid; place-items: center; font-size: 11px; }
+  footer { padding: 48px 0 64px; border-top: var(--hairline); }
+</style>
+</head>
+<body>
+
+<header class="ds-top">
+  <div class="container">
+    <img src="assets/meshy-logo.png" alt="Meshy">
+    <nav class="ds-nav">
+      <a href="#concept">理念</a><a href="#color">色彩</a><a href="#type">字体</a><a href="#layout">版式</a>
+      <a href="#motif">图形语言</a><a href="#comp">组件</a><a href="#motion">动效</a><a href="#social">社媒延展</a>
+      <a href="index.html" style="color:var(--olive-600);font-weight:600">→ 查看网站</a>
+    </nav>
+  </div>
+</header>
+
+<section class="ds-cover">
+  <div class="container">
+    <p class="t-label eyebrow">Visual Guidelines · v1.0</p>
+    <h1 class="t-hero t-grad" style="margin-top:20px">One sentence in. Print out.</h1>
+    <p class="t-cn" style="font-size:clamp(22px,2.6vw,36px);margin:18px 0 0">Meshy × TCT 2027 展会视觉规范</p>
+    <div class="ds-meta">
+      <div><span class="t-label">Event</span><span>TCT Asia 2027 · Booth B10</span></div>
+      <div><span class="t-label">Scope</span><span>Web · Social 4:5 · On-site</span></div>
+      <div><span class="t-label">Product</span><span>Meshy Agent — Prompt to Print</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 01 Concept -->
+<section class="ds-sec" id="concept">
+  <div class="container">
+    <div class="ds-sec__head">
+      <span class="t-label">01 — Concept</span>
+      <div>
+        <h2 class="t-h2">从一句话，到一件实物。</h2>
+        <p class="t-lead">主视觉的核心画面是「绿色线框正在被打印成白色实体」——这是 Meshy Agent 的产品叙事本身：数字意图（线框）经由 Agent 变成可触摸的物体（实体）。所有延展物料都围绕这个“转化瞬间”展开。</p>
+      </div>
+    </div>
+    <div class="grid g3">
+      <div class="kw"><div class="num">01</div><h4>Prompt-first · 一句话起点</h4><p>白色对话气泡 + 绿色光标是品牌的入口符号。任何页面的首个交互都应该是“输入一句话”。</p></div>
+      <div class="kw"><div class="num">02</div><h4>Wire → Solid · 线框到实体</h4><p>亮青柠线框代表 AI 生成中的数字状态，暖白实体代表打印完成。两者的分界线就是“打印层”。</p></div>
+      <div class="kw"><div class="num">03</div><h4>Warm Studio · 温暖工作室</h4><p>纸感米白底 + 等高线纹理，克制、干净，像一间工业设计工作室，而不是冷冰冰的科技展台。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 Color -->
+<section class="ds-sec" id="color">
+  <div class="container">
+    <div class="ds-sec__head">
+      <span class="t-label">02 — Color</span>
+      <div>
+        <h2 class="t-h2">纸、橄榄、青柠、打印板。</h2>
+        <p class="t-lead">色值全部取自主视觉。青柠只用于“可交互 / 正在生成”的元素，保证它出现时一定是视觉焦点；品牌粉仅出现在 Logo 内。</p>
+      </div>
+    </div>
+    <div class="grid g4">
+      <div class="sw"><div class="sw__c" style="background:#FFFFFF;box-shadow:inset 0 -1px rgba(0,0,0,.06)"><em>--paper</em></div><div class="sw__i"><b>Paper</b><code>#FFFFFF</code><span class="t-small">页面底色</span></div></div>
+      <div class="sw"><div class="sw__c" style="background:#F5F5F2"><em>--paper-2</em></div><div class="sw__i"><b>Paper 2</b><code>#F5F5F2</code><span class="t-small">分区 / 次级面板</span></div></div>
+      <div class="sw"><div class="sw__c" style="background:#FFFFFF;box-shadow:inset 0 -1px rgba(0,0,0,.06)"><em>--white</em></div><div class="sw__i"><b>White</b><code>#FFFFFF</code><span class="t-small">对话气泡 / 卡片</span></div></div>
+      <div class="sw"><div class="sw__c" style="background:#DCD8CC"><em>--contour</em></div><div class="sw__i"><b>Contour</b><code>#DCD8CC</code><span class="t-small">等高线纹理</span></div></div>
+      <div class="sw"><div class="sw__c" style="background:#74A040;color:#fff"><em>--olive-500</em></div><div class="sw__i"><b>Olive 500</b><code>#74A040</code><span class="t-small">标题渐变起点</span></div></div>
+      <div class="sw"><div class="sw__c" style="background:#455033;color:#fff"><em>--olive-700</em></div><div class="sw__i"><b>Olive 700</b><code>#455033</code><span class="t-small">标题渐变终点 / 强调字</span></div></div>
+      <div class="sw"><div class="sw__c" style="background:#2C3522;color:#fff"><em>--ink</em></div><div class="sw__i"><b>Ink</b><code>#2C3522</code><span class="t-small">正文标题</span></div></div>
+      <div class="sw"><div class="sw__c" style="background:#B9CC95"><em>--olive-300</em></div><div class="sw__i"><b>Olive 300</b><code>#B9CC95</code><span class="t-small">描边 / 信息卡</span></div></div>
+      <div class="sw"><div class="sw__c" style="background:#CDF069"><em>--lime</em></div><div class="sw__i"><b>Lime</b><code>#CDF069</code><span class="t-small">CTA / 展位号 / 线框</span></div></div>
+      <div class="sw"><div class="sw__c" style="background:#A8D43A"><em>--lime-deep</em></div><div class="sw__i"><b>Lime Deep</b><code>#A8D43A</code><span class="t-small">浅底上的线框描边</span></div></div>
+      <div class="sw"><div class="sw__c" style="background:#2A2927;color:#fff"><em>--plate</em></div><div class="sw__i"><b>Plate</b><code>#2A2927</code><span class="t-small">打印板 / 深色模块</span></div></div>
+      <div class="sw"><div class="sw__c" style="background:#E8338A;color:#fff"><em>--mesh-pink</em></div><div class="sw__i"><b>Meshy Pink</b><code>#E8338A</code><span class="t-small">仅限 Logo，≤2%</span></div></div>
+    </div>
+    <div class="ratio" aria-label="色彩比例">
+      <div style="flex:60;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)">Paper 60%</div>
+      <div style="flex:18;background:#455033;color:#fff">Olive 18%</div>
+      <div style="flex:12;background:#2A2927;color:#fff">Plate 12%</div>
+      <div style="flex:8;background:#CDF069">Lime 8%</div>
+      <div style="flex:2;background:#E8338A"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 Type -->
+<section class="ds-sec" id="type">
+  <div class="container">
+    <div class="ds-sec__head">
+      <span class="t-label">03 — Typography</span>
+      <div>
+        <h2 class="t-h2">紧凑的英文标题，稳重的中文副标。</h2>
+        <p class="t-lead">英文大标题用 Inter Tight Bold，字距收紧到 -0.04em，配橄榄绿上下渐变；中文使用思源黑体 Bold 作为副标；标签和数据使用等宽字体，呼应“切片参数”的工程感。</p>
+      </div>
+    </div>
+    <div class="grid g3" style="margin-bottom:36px">
+      <div class="fontcard"><span class="t-label">Display</span><div class="Aa" style="font-family:var(--font-display);font-weight:700">Aa</div><b style="color:var(--ink)">Inter Tight</b><p class="t-small" style="margin:4px 0 0">600 / 700 / 800 · 标题、数字</p></div>
+      <div class="fontcard"><span class="t-label">Chinese</span><div class="Aa" style="font-family:var(--font-cn);font-weight:700">打印</div><b style="color:var(--ink)">Noto Sans SC</b><p class="t-small" style="margin:4px 0 0">400 / 700 · 中文标题、正文</p></div>
+      <div class="fontcard"><span class="t-label">Mono</span><div class="Aa" style="font-family:var(--font-mono);font-weight:500;font-size:72px">0.2mm</div><b style="color:var(--ink)">JetBrains Mono</b><p class="t-small" style="margin:4px 0 0">500 · 标签、参数、时间</p></div>
+    </div>
+    <div class="type-row"><div class="type-spec"><span class="t-label">Display XL</span><code>48→112 / .95 / -4% / 700</code></div><div class="t-hero t-grad">Print out.</div></div>
+    <div class="type-row"><div class="type-spec"><span class="t-label">Display L</span><code>40→76 / 1.0 / -3.5% / 700</code></div><div class="t-h1">Meet Meshy Agent</div></div>
+    <div class="type-row"><div class="type-spec"><span class="t-label">Display M</span><code>32→56 / 1.05 / -3% / 700</code></div><div class="t-h2">一句话就可以打印。</div></div>
+    <div class="type-row"><div class="type-spec"><span class="t-label">Title</span><code>22→28 / 1.2 / -1.5% / 600</code></div><div class="t-h3">Auto-fix before you slice</div></div>
+    <div class="type-row"><div class="type-spec"><span class="t-label">Lead</span><code>17→20 / 1.55 / 400</code></div><div class="t-lead">描述你想要的物体，Agent 负责建模、修复、切片，直到它可以被打印。</div></div>
+    <div class="type-row"><div class="type-spec"><span class="t-label">Body</span><code>16 / 1.65 / 400</code></div><div>Meshy Agent 会自动检查非流形边、薄壁与悬垂，并在发送到切片软件之前完成修复。</div></div>
+    <div class="type-row"><div class="type-spec"><span class="t-label">Label</span><code>12 / mono / +8% / UPPER</code></div><div class="t-label">Date: Mar 19–21, 2027</div></div>
+  </div>
+</section>
+
+<!-- 04 Layout -->
+<section class="ds-sec" id="layout">
+  <div class="container">
+    <div class="ds-sec__head">
+      <span class="t-label">04 — Layout & Spacing</span>
+      <div>
+        <h2 class="t-h2">12 栏，8pt，大留白。</h2>
+        <p class="t-lead">最大内容宽 1240px，栏距 20px，左右边距 16–40px 自适应。主视觉构图沿用 KV：文字压左上，产品偏右下，信息卡贴底。</p>
+      </div>
+    </div>
+    <div class="gridviz" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+    <div class="grid g2" style="margin-top:36px;gap:40px">
+      <div>
+        <p class="t-label" style="margin:0 0 14px">Spacing scale</p>
+        <div class="space-row"><span>4</span><i style="width:4px"></i></div>
+        <div class="space-row"><span>8</span><i style="width:8px"></i></div>
+        <div class="space-row"><span>16</span><i style="width:16px"></i></div>
+        <div class="space-row"><span>24</span><i style="width:24px"></i></div>
+        <div class="space-row"><span>32</span><i style="width:32px"></i></div>
+        <div class="space-row"><span>48</span><i style="width:48px"></i></div>
+        <div class="space-row"><span>64</span><i style="width:64px"></i></div>
+        <div class="space-row"><span>96</span><i style="width:96px"></i></div>
+        <div class="space-row"><span>144</span><i style="width:144px"></i></div>
+      </div>
+      <div>
+        <p class="t-label" style="margin:0 0 14px">Radius</p>
+        <div class="radii">
+          <div style="border-radius:10px">10<br>chip</div>
+          <div style="border-radius:16px">16<br>input</div>
+          <div style="border-radius:24px">24<br>card</div>
+          <div style="border-radius:36px">36<br>panel</div>
+          <div style="border-radius:999px;place-items:center">pill</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 Motifs -->
+<section class="ds-sec" id="motif">
+  <div class="container">
+    <div class="ds-sec__head">
+      <span class="t-label">05 — Graphic Language</span>
+      <div>
+        <h2 class="t-h2">四个可复用的视觉母题。</h2>
+        <p class="t-lead">它们来自同一个主视觉，可以单独使用，也可以叠加，保证网页、社媒图、现场物料看起来是一套。</p>
+      </div>
+    </div>
+    <div class="grid g4">
+      <div class="motif"><div class="motif__v mv-contour"></div><div class="motif__t"><h4>等高线 Contour · Live</h4><p>全站底层。等距平行曲线环绕一块留白（如 KV）；滚动时地形缓慢变形，鼠标经过时线条向外弯曲并染上青柠色。1px 暖灰 #DAD3C3，只用在浅底上。</p></div></div>
+      <div class="motif"><div class="motif__v mv-wire"><div class="wire wire-grid"></div><div class="solid"></div></div><div class="motif__t"><h4>线框→实体 Wire/Solid</h4><p>上半部分青柠网格，下半部分暖白实体。分界线 = 当前打印高度。</p></div></div>
+      <div class="motif"><div class="motif__v" style="background:var(--paper-2);padding:24px"><div class="prompt" style="width:100%;min-height:56px;padding-left:18px"><span class="prompt__bar"></span><span class="prompt__text" style="font-size:14px">Make a wavy chair<span class="prompt__caret"></span></span></div></div><div class="motif__t"><h4>对话气泡 Prompt</h4><p>白色胶囊 + 左侧 3px 绿色光标条。品牌的“输入”入口。</p></div></div>
+      <div class="motif"><div class="motif__v mv-layer"><div class="layer-demo"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="motif__t"><h4>逐层生长 Layer</h4><p>内容像 3D 打印一样从下往上逐层出现，用于所有进场动效。</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 Components -->
+<section class="ds-sec" id="comp">
+  <div class="container">
+    <div class="ds-sec__head">
+      <span class="t-label">06 — Components</span>
+      <div>
+        <h2 class="t-h2">组件库</h2>
+        <p class="t-lead">按钮统一胶囊形；主行动永远是青柠色；深色按钮用于次级但重要的行动（如“预约”）；描边按钮用于浏览类行动。</p>
+      </div>
+    </div>
+    <div class="board">
+      <div>
+        <h5 class="t-label">Buttons</h5>
+        <div class="row">
+          <button class="btn btn-primary">Try it free at B10</button>
+          <button class="btn btn-dark">预约现场体验</button>
+          <button class="btn btn-ghost">了解 Meshy Agent</button>
+          <button class="btn btn-primary btn-sm">Small</button>
+          <button class="btn-arrow" aria-label="提交"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <div>
+        <h5 class="t-label">Prompt input</h5>
+        <div class="prompt" style="max-width:560px"><span class="prompt__bar"></span><input placeholder="Make a wavy chair, ready to print."><button class="btn-arrow" aria-label="生成"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+      </div>
+      <div>
+        <h5 class="t-label">Chips & tags</h5>
+        <div class="row">
+          <button class="chip" aria-pressed="true">Wavy chair</button>
+          <button class="chip">Ripple vase</button>
+          <button class="chip">Knot sculpture</button>
+          <span class="dot-list"><span>Text to 3D</span><span>Auto-fixed</span><span>Send to your slicer</span></span>
+        </div>
+      </div>
+      <div>
+        <h5 class="t-label">Event info card</h5>
+        <div class="info-card" style="max-width:720px">
+          <div>
+            <div class="info-card__title">TCT 2027</div>
+            <div class="info-card__row"><b>DATE:</b>Mar 19–21, 2027</div>
+            <div class="info-card__row" style="margin-top:2px"><b>VENUE:</b>Shanghai World Expo Exhibition Center</div>
+          </div>
+          <div class="booth"><span class="booth__no">B10</span><span class="booth__tag">Try it free</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 Motion -->
+<section class="ds-sec" id="motion">
+  <div class="container">
+    <div class="ds-sec__head">
+      <span class="t-label">07 — Motion</span>
+      <div>
+        <h2 class="t-h2">像打印机一样运动。</h2>
+        <p class="t-lead">动效遵循“打印头”逻辑：匀速扫描、逐层堆叠、精准停止。点击下方卡片预览缓动曲线。</p>
+      </div>
+    </div>
+    <div class="grid g4">
+      <div class="mo" data-ease="var(--ease-out)" data-dur="320ms"><span class="t-label">Enter · ease-out</span><div class="mo__track"><span class="mo__dot"></span></div><code>.2,.7,.2,1 · 320ms<br>卡片、文字进场</code></div>
+      <div class="mo" data-ease="var(--ease-inout)" data-dur="640ms"><span class="t-label">Sweep · in-out</span><div class="mo__track"><span class="mo__dot"></span></div><code>.65,0,.35,1 · 640ms<br>打印头扫描、切换</code></div>
+      <div class="mo" data-ease="var(--ease-spring)" data-dur="420ms"><span class="t-label">Pop · spring</span><div class="mo__track"><span class="mo__dot"></span></div><code>.34,1.56,.64,1 · 420ms<br>按钮、Chip 反馈</code></div>
+      <div class="mo" data-ease="steps(12,end)" data-dur="1200ms"><span class="t-label">Layer · steps(12)</span><div class="mo__track"><span class="mo__dot"></span></div><code>steps(12) · 1200ms<br>逐层生长揭示</code></div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 Social -->
+<section class="ds-sec" id="social">
+  <div class="container">
+    <div class="ds-sec__head">
+      <span class="t-label">08 — Social 4:5</span>
+      <div>
+        <h2 class="t-h2">社媒竖版：重新排布，而不是裁切。</h2>
+        <p class="t-lead">Instagram / 小红书 4:5 竖版延续 KV 的全部母题，但按信息流的阅读节奏重新组织层级。</p>
+      </div>
+    </div>
+    <div class="social">
+      <img src="assets/kv-portrait.webp" alt="4:5 社媒宣传图">
+      <ol>
+        <li><b>顶部 1/3 = 钩子：</b>英文大标题 + 中文副标，在信息流缩略图里也能读清。</li>
+        <li><b>对话气泡上移到画面中部：</b>与线框形成“输入 → 生成”的视线路径。</li>
+        <li><b>产品放大并居中偏右：</b>线框/实体分界线落在画面黄金分割处。</li>
+        <li><b>底部信息卡：</b>展会名、日期、地点、展位号一次说完；展位号用青柠块强化记忆。</li>
+        <li><b>安全区：</b>四周预留 6% 边距，避免被平台 UI（头像、点赞栏）遮挡。</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 09 Do & Don't -->
+<section class="ds-sec">
+  <div class="container">
+    <div class="ds-sec__head"><span class="t-label">09 — Do & Don't</span><div><h2 class="t-h2">使用原则</h2></div></div>
+    <div class="grid g2">
+      <div class="dd do"><h4>Do</h4><ul><li>每屏只保留一个青柠色主行动。</li><li>标题使用橄榄绿上下渐变，中文副标使用实色 Olive 700。</li><li>新内容用“逐层生长”的方式进入画面。</li><li>深色打印板色块用来承载数据、Demo 等“工程感”内容。</li></ul></div>
+      <div class="dd dont"><h4>Don't</h4><ul><li>不要在深色底上使用等高线纹理。</li><li>不要把青柠用作大面积背景或正文文字颜色。</li><li>不要给 Logo 换色或在 Logo 外使用品牌粉。</li><li>不要使用纯黑 #000 或冷灰，保持暖调。</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="container t-small">Meshy × TCT 2027 · Visual Guidelines v1.0 — Tokens: <code>css/tokens.css</code></div></footer>
+
+<script>
+  document.querySelectorAll('.mo').forEach(el => {
+    const dot = el.querySelector('.mo__dot');
+    dot.style.transition = `left ${el.dataset.dur} ${el.dataset.ease}`;
+    const play = () => el.classList.toggle('play');
+    el.addEventListener('click', play);
+    el.addEventListener('mouseenter', play);
+  });
+</script>
+<script src="js/contours.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero 方案对比</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/components.css">
+<style>
+  /* Mockup only — not linked from the site. ?opt=a|b|c renders one option full-size;
+     no param shows all three as scaled 1440×900 artboards. */
+  body { background: #E9E9E5; margin: 0; }
+  .board { padding: 40px; display: grid; gap: 40px; }
+  .board h2 { margin: 0 0 12px; font: 600 20px var(--font-display); color: var(--ink); }
+  .board p { margin: 0 0 14px; color: var(--ink-3); font-size: 14px; max-width: 70ch; }
+  .frame { width: 1440px; height: 900px; transform-origin: 0 0; box-shadow: 0 20px 60px -20px rgba(0,0,0,.25); }
+  .scaler { width: calc(1440px * var(--s)); height: calc(900px * var(--s)); overflow: hidden; border-radius: 12px; }
+  .scaler .frame { transform: scale(var(--s)); }
+  body.single { background: #fff; }
+  body.single .board { padding: 0; }
+  body.single .board > section > :not(.scaler) { display: none; }
+  body.single .scaler { --s: 1 !important; border-radius: 0; }
+  body.single .frame { box-shadow: none; }
+
+  /* ---------- shared artboard parts ---------- */
+  .art { position: relative; width: 1440px; height: 900px; overflow: hidden; background: #fff; }
+  .art canvas.rings { position: absolute; inset: 0; z-index: 0; }
+  .art .nav { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 22px 100px; }
+  .art .nav img { height: 32px; }
+  .art .links { display: flex; gap: 4px; padding: 5px; border-radius: 999px; background: rgba(255,255,255,.7); border: var(--hairline); backdrop-filter: blur(10px); }
+  .art .links span { padding: 8px 16px; font-size: 14px; color: var(--ink-2); border-radius: 999px; }
+  .art .links span:first-child { background: #fff; box-shadow: var(--sh-1); color: var(--ink); }
+  .art .end { display: flex; gap: 10px; align-items: center; }
+  .art .lang { display: flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.75); border: var(--hairline); }
+  .art .lang b, .art .lang i { font: 600 12.5px var(--font-body); padding: 7px 11px; border-radius: 999px; font-style: normal; color: var(--ink-3); }
+  .art .lang b { background: var(--ink); color: #fff; }
+  .art .copy { position: absolute; z-index: 3; }
+  .art .eyebrow { margin: 0 0 22px; }
+  .art h1 { margin: 0; font: 700 104px/.95 var(--font-display); letter-spacing: -.045em; white-space: nowrap; }
+  .art h1 span { display: block; padding-bottom: .05em; background: linear-gradient(180deg,#7AA844,#5D8636); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .art h1 span + span { background-image: linear-gradient(180deg,#5B6B47,#3F4A2E); }
+  .art .sub { margin: 18px 0 36px; font: 600 24px/1.4 var(--font-cn); letter-spacing: .04em; color: var(--ink-2); }
+  .art .prompt { width: 500px; }
+  .art .shot { position: absolute; z-index: 2; }
+  .art .shot img { width: 100%; height: auto; display: block; filter: drop-shadow(0 30px 40px rgba(44,53,34,.12)); }
+  .art .badge { position: absolute; z-index: 4; display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; background: rgba(255,255,255,.92); box-shadow: var(--sh-2); font-size: 13px; color: var(--ink-2); }
+  .art .badge b { color: var(--ink); }
+  .art .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lime-deep); box-shadow: 0 0 0 4px var(--lime-soft); }
+  .art .tag { position: absolute; z-index: 6; left: 24px; bottom: 20px; font: 600 12px var(--font-mono); letter-spacing: .08em; padding: 6px 10px; border-radius: 6px; background: var(--ink); color: var(--lime); }
+
+  /* ---------- A · corner bleed (KV) ---------- */
+  #A .shot { right: 0; top: 0; width: 900px; }                 /* image's top & right edges sit on the window edges */
+  #A .copy { left: 100px; top: 250px; }
+  #A .badge { left: 880px; top: 196px; }
+
+  /* ---------- B · framed card ---------- */
+  #B .card { position: absolute; z-index: 1; right: 40px; top: 96px; bottom: 40px; width: 540px; border-radius: 36px; overflow: hidden;
+    background: radial-gradient(120% 90% at 70% 20%, #FFFFFF 0%, #F5F5F1 55%, #ECECE6 100%); border: var(--hairline); }
+  #B .card .shot { right: 0; top: 0; width: 760px; }          /* clipped by the card's rounded top-right */
+  #B .copy { left: 100px; top: 260px; }
+  #B .badge { left: 790px; top: 700px; }
+  #B .card-cap { position: absolute; z-index: 3; left: 28px; bottom: 24px; font: 500 12px var(--font-mono); color: var(--ink-3); letter-spacing: .06em; }
+
+  /* ---------- C · split panel ---------- */
+  #C .panel { position: absolute; z-index: 1; right: 0; top: 0; bottom: 0; width: 560px; background: linear-gradient(180deg, #F4F4F0 0%, #EDEDE7 100%); }
+  #C .panel .shot { right: 0; top: 0; width: 900px; }
+  #C .panel .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(44,53,34,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(44,53,34,.05) 1px, transparent 1px); background-size: 40px 40px; }
+  #C .copy { left: 100px; top: 260px; }
+  #C .badge { left: 830px; bottom: 150px; }
+  #C .meta { position: absolute; z-index: 3; left: 100px; bottom: 56px; display: flex; gap: 36px; font: 500 12px var(--font-mono); letter-spacing: .08em; color: var(--ink-3); text-transform: uppercase; }
+  #C .meta b { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="board">
+  <section>
+    <h2>A · 角落出血（沿用 KV 构图）</h2>
+    <p>打印机图片贴住窗口的右上角，横杆和喷头从屏幕顶部和右侧“伸出去”，切口永远落在屏幕边缘。最接近主视觉海报，画面最大气。</p>
+    <div class="scaler" style="--s:.62"><div class="frame"><div class="art" id="A">
+      <canvas class="rings" data-cx="1150" data-cy="430" data-rx="250" data-ry="150"></canvas>
+      <div class="shot"><img src="../assets/hero-printer.webp" alt=""></div>
+      <div class="badge"><span class="dot"></span><span><b>Printability</b> · Pass · 0 errors</span></div>
+      <div class="copy"><p class="t-label eyebrow">TCT Asia 2027 · Booth B10</p><h1><span>One sentence in.</span><span>Print out.</span></h1><p class="sub">一句话就可以打印。</p>
+        <div class="prompt"><span class="prompt__bar"></span><span class="prompt__text">Make a wavy chair, ready to print.<span class="prompt__caret"></span></span><span class="btn-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></div>
+      <div class="nav"><img src="../assets/meshy-logo.png" alt=""><div class="links"><span>展会信息</span><span>打印工作流</span><span>核心功能</span><span>在线试打</span><span>现场体验</span></div><div class="end"><div class="lang"><b>中</b><i>EN</i></div><span class="btn btn-primary btn-sm">预约 B10 体验</span></div></div>
+      <span class="tag">OPTION A</span>
+    </div></div></div>
+  </section>
+
+  <section>
+    <h2>B · 画框卡片</h2>
+    <p>图片放进右侧一张大圆角卡片里，贴住卡片右上角，由卡片的圆角边框完成裁切。更像“产品展示台”，留白多、更克制，等高线只出现在卡片外。</p>
+    <div class="scaler" style="--s:.62"><div class="frame"><div class="art" id="B">
+      <canvas class="rings" data-cx="1130" data-cy="478" data-rx="320" data-ry="420"></canvas>
+      <div class="card"><div class="shot"><img src="../assets/hero-printer.webp" alt=""></div><span class="card-cap">PRINTING · LAYER 128 / 240</span></div>
+      <div class="badge"><span class="dot"></span><span><b>Printability</b> · Pass · 0 errors</span></div>
+      <div class="copy"><p class="t-label eyebrow">TCT Asia 2027 · Booth B10</p><h1><span>One sentence in.</span><span>Print out.</span></h1><p class="sub">一句话就可以打印。</p>
+        <div class="prompt"><span class="prompt__bar"></span><span class="prompt__text">Make a wavy chair, ready to print.<span class="prompt__caret"></span></span><span class="btn-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></div>
+      <div class="nav"><img src="../assets/meshy-logo.png" alt=""><div class="links"><span>展会信息</span><span>打印工作流</span><span>核心功能</span><span>在线试打</span><span>现场体验</span></div><div class="end"><div class="lang"><b>中</b><i>EN</i></div><span class="btn btn-primary btn-sm">预约 B10 体验</span></div></div>
+      <span class="tag">OPTION B</span>
+    </div></div></div>
+  </section>
+
+  <section>
+    <h2>C · 分屏面板</h2>
+    <p>右侧是一块从顶到底、贴到屏幕边缘的浅灰面板（带细网格，像打印平台），图片贴住面板右上角。左侧白底放文字和等高线，底部一行展会信息。层次最清楚，信息最好读。</p>
+    <div class="scaler" style="--s:.62"><div class="frame"><div class="art" id="C">
+      <canvas class="rings" data-cx="560" data-cy="470" data-rx="300" data-ry="240" data-clip="880"></canvas>
+      <div class="panel"><div class="grid"></div><div class="shot"><img src="../assets/hero-printer.webp" alt=""></div></div>
+      <div class="badge"><span class="dot"></span><span><b>Printability</b> · Pass · 0 errors</span></div>
+      <div class="copy"><p class="t-label eyebrow">TCT Asia 2027 · Booth B10</p><h1><span>One sentence in.</span><span>Print out.</span></h1><p class="sub">一句话就可以打印。</p>
+        <div class="prompt"><span class="prompt__bar"></span><span class="prompt__text">Make a wavy chair, ready to print.<span class="prompt__caret"></span></span><span class="btn-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></div>
+      <div class="meta"><span><b>Mar 19–21</b> 2027</span><span><b>Shanghai</b> World Expo</span><span><b>Booth</b> B10</span></div>
+      <div class="nav"><img src="../assets/meshy-logo.png" alt=""><div class="links"><span>展会信息</span><span>打印工作流</span><span>核心功能</span><span>在线试打</span><span>现场体验</span></div><div class="end"><div class="lang"><b>中</b><i>EN</i></div><span class="btn btn-primary btn-sm">预约 B10 体验</span></div></div>
+      <span class="tag">OPTION C</span>
+    </div></div></div>
+  </section>
+</div>
+
+<script>
+  // ?opt=a|b|c → one option at full size (for screenshots)
+  const opt = new URLSearchParams(location.search).get('opt');
+  if (opt) {
+    document.body.classList.add('single');
+    document.querySelectorAll('.board > section').forEach(s => { if (!s.querySelector('#' + opt.toUpperCase())) s.remove(); });
+  }
+  // static contour rings around a focus point, fading outward (stand-in for the live background)
+  document.querySelectorAll('canvas.rings').forEach(cv => {
+    const W = 1440, H = 900; cv.width = W * 2; cv.height = H * 2; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    const c = cv.getContext('2d'); c.scale(2, 2);
+    const { cx, cy, rx, ry, clip } = Object.fromEntries(Object.entries(cv.dataset).map(([k, v]) => [k, +v]));
+    if (clip) { c.beginPath(); c.rect(0, 0, clip, H); c.clip(); }
+    c.strokeStyle = '#CFC7B4'; c.lineWidth = 1;
+    for (let k = 0; k < 70; k++) {
+      const off = 18 + k * 15, t = k / 70;
+      c.globalAlpha = 0.04 + 0.9 * Math.pow(1 - Math.min(1, t * 2.2), 1.7);
+      c.beginPath();
+      for (let a = 0; a <= Math.PI * 2 + 0.01; a += 0.02) {
+        const wob = 1 + 0.06 * Math.sin(a * 2 + k * 0.04) + 0.03 * Math.sin(a * 3 - 0.6);
+        const x = cx + Math.cos(a) * (rx + off) * wob, y = cy + Math.sin(a) * (ry + off * 0.92) * wob;
+        a === 0 ? c.moveTo(x, y) : c.lineTo(x, y);
+      }
+      c.stroke();
+    }
+  });
+</script>
+</body>
+</html>

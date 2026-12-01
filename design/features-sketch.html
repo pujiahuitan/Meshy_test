@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>核心功能 · 草图</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<style>
+  /* Wireframe sketches only. ?opt=a|b|c → one 1440×900 artboard. */
+  body { margin: 0; background: #fff; font-family: var(--font-body); color: var(--ink); }
+  .art { position: relative; width: 1440px; height: 900px; overflow: hidden; background: #fff; padding: 64px 100px; box-sizing: border-box; }
+  .tag { position: absolute; left: 24px; bottom: 20px; font: 600 12px var(--font-mono); letter-spacing: .08em; padding: 6px 10px; border-radius: 6px; background: var(--ink); color: var(--lime); }
+  .eb { font: 500 12px var(--font-mono); letter-spacing: .08em; color: var(--olive-600); display: flex; gap: 8px; align-items: center; }
+  .eb::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--lime); }
+  h2 { margin: 14px 0 0; font: 700 52px/1.15 var(--font-cn); letter-spacing: .03em; color: var(--olive-700); }
+  .box { border: 1.5px dashed #C9C7BF; border-radius: 20px; background: #FAFAF8; display: grid; place-items: center; color: #9A988F; font: 500 14px var(--font-mono); text-align: center; line-height: 1.6; }
+  .box.dark { background: #2A2927; border-style: solid; border-color: #2A2927; color: #8E8C84; }
+  .line { height: 10px; border-radius: 5px; background: #E8E7E2; }
+  .line.s { width: 60%; } .line.m { width: 80%; }
+  .note { position: absolute; font: 500 13px var(--font-body); color: #fff; background: #E8338A; padding: 6px 10px; border-radius: 8px; box-shadow: 0 6px 16px -6px rgba(232,51,138,.5); }
+  .note::before { content: "↳ "; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 999px; border: 1.5px solid #DAD8D0; font: 600 15px var(--font-cn); color: var(--ink-2); background: #fff; }
+  .pill.on { background: var(--ink); color: var(--lime); border-color: var(--ink); }
+  .pill i { font: 500 11px var(--font-mono); font-style: normal; opacity: .7; }
+  .chip { display: inline-block; padding: 6px 12px; border-radius: 999px; background: var(--lime-soft); color: var(--olive-600); font: 600 12px var(--font-mono); }
+
+  /* A · tabs + one big stage */
+  .A .tabs { display: flex; gap: 10px; margin: 30px 0 22px; }
+  .A .stage { display: grid; grid-template-columns: 1fr 1.35fr; gap: 24px; height: 520px; padding: 24px; border-radius: 32px; background: var(--paper-2); }
+  .A .copy { display: grid; align-content: center; gap: 14px; padding: 0 12px; }
+  .A .copy b { font: 700 34px/1.2 var(--font-cn); color: var(--olive-700); }
+
+  /* B · sticky index + scrolling media */
+  .B .cols { display: grid; grid-template-columns: 420px 1fr; gap: 56px; margin-top: 34px; height: 640px; }
+  .B .idx { display: grid; align-content: start; gap: 6px; }
+  .B .row { padding: 20px 22px; border-radius: 18px; display: grid; gap: 10px; }
+  .B .row b { font: 700 24px var(--font-cn); color: #B5B3AB; display: flex; gap: 14px; align-items: baseline; }
+  .B .row b i { font: 500 13px var(--font-mono); font-style: normal; }
+  .B .row.on { background: var(--paper-2); }
+  .B .row.on b { color: var(--olive-700); }
+  .B .media { display: grid; gap: 22px; grid-template-rows: 1fr 140px; }
+  .B .peek { opacity: .5; }
+
+  /* C · bento with live mini-interactions */
+  .C .grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 18px; margin-top: 34px; height: 640px; }
+  .C .tile { border-radius: 26px; background: var(--paper-2); padding: 22px; display: grid; grid-template-rows: auto 1fr auto; gap: 14px; position: relative; }
+  .C .tile b { font: 700 24px var(--font-cn); color: var(--olive-700); }
+  .C .tile.big { grid-row: span 2; }
+  .C .tile.wide { grid-column: span 2; grid-template-columns: 1fr 1.2fr; grid-template-rows: auto 1fr; }
+  .C .more { font: 600 13px var(--font-body); color: var(--olive-600); }
+
+  /* D · horizontal accordion */
+  .D .acc { display: flex; gap: 14px; margin-top: 34px; height: 640px; }
+  .D .pan { flex: 1; border-radius: 26px; background: var(--paper-2); padding: 24px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+  .D .pan.on { flex: 4.2; background: var(--ink); color: #fff; display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px; align-items: stretch; }
+  .D .pan b { font: 700 24px var(--font-cn); color: var(--olive-700); writing-mode: vertical-rl; letter-spacing: .12em; }
+  .D .pan.on b { writing-mode: horizontal-tb; color: var(--lime); font-size: 34px; letter-spacing: .03em; }
+  .D .pan i { font: 500 13px var(--font-mono); font-style: normal; color: #9A988F; }
+  .D .pan.on .box { background: #34332F; border-color: #34332F; color: #8E8C84; }
+  .D .txt { display: grid; align-content: center; gap: 14px; }
+  .D .txt .line { background: #4A4944; }
+
+  /* E · one model, four states */
+  .E .wrap { display: grid; grid-template-columns: 1fr 380px; gap: 40px; margin-top: 34px; height: 640px; }
+  .E .scrub { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; position: relative; }
+  .E .scrub::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 3px; border-radius: 2px; background: #E8E7E2; }
+  .E .scrub::after { content: ""; position: absolute; left: 0; width: 38%; top: 50%; height: 3px; border-radius: 2px; background: var(--olive-500); }
+  .E .dot { position: relative; z-index: 1; padding: 8px 14px; border-radius: 999px; background: #fff; border: 1.5px solid #DAD8D0; font: 600 14px var(--font-cn); color: var(--ink-3); }
+  .E .dot.on { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+  .E .knob { position: absolute; z-index: 2; left: 38%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 6px rgba(205,240,105,.6); }
+  .E .side { display: grid; align-content: center; gap: 16px; }
+  .E .side b { font: 700 36px/1.2 var(--font-cn); color: var(--olive-700); }
+
+  /* F · stacked cards */
+  .F .stack { position: relative; margin-top: 40px; height: 620px; }
+  .F .card { position: absolute; left: 0; right: 0; height: 520px; border-radius: 30px; background: var(--paper-2); border: 1px solid #E4E3DD; display: grid; grid-template-columns: 1fr 1.3fr; gap: 24px; padding: 26px; box-shadow: 0 -10px 30px -20px rgba(0,0,0,.25); }
+  .F .card b { font: 700 32px var(--font-cn); color: var(--olive-700); }
+  .F .card .txt { display: grid; align-content: start; gap: 14px; padding-top: 12px; }
+</style>
+</head>
+<body>
+
+<div class="art A" id="A">
+  <span class="eb">03 — Core Features</span>
+  <h2>打印前最费时的四件事，现在一键完成。</h2>
+  <div class="tabs">
+    <span class="pill on"><i>01</i>局部编辑</span><span class="pill"><i>02</i>自动拆件</span><span class="pill"><i>03</i>多色打印</span><span class="pill"><i>04</i>检测修复</span>
+  </div>
+  <div class="stage">
+    <div class="copy">
+      <span class="chip">MODEL EDITING</span>
+      <b>改一处，不动全身。</b>
+      <div class="line m"></div><div class="line"></div><div class="line s"></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><span class="chip">✕ 以前</span><span class="chip">✓ 现在</span></div>
+    </div>
+    <div class="box dark">交互区域（随标签切换）<br>编辑：前后对比滑块 · 拆件：3D 拆件<br>上色：原图 / 4 色切换 · 修复：扫描检测动画</div>
+  </div>
+  <span class="note" style="left:620px;top:226px">点标签切换，一次只看一个功能，页面短</span>
+  <span class="note" style="left:980px;top:860px">自动轮播可选，悬停暂停</span>
+  <span class="tag">A · TABS + STAGE</span>
+</div>
+
+<div class="art B" id="B">
+  <span class="eb">03 — Core Features</span>
+  <h2>打印前最费时的四件事，现在一键完成。</h2>
+  <div class="cols">
+    <div class="idx">
+      <div class="row on"><b><i>01</i>局部编辑</b><div class="line m"></div><div class="line s"></div></div>
+      <div class="row"><b><i>02</i>自动拆件</b></div>
+      <div class="row"><b><i>03</i>多色打印</b></div>
+      <div class="row"><b><i>04</i>检测修复</b></div>
+      <div style="height:3px;border-radius:2px;background:#E8E7E2;margin:18px 22px 0"><div style="width:25%;height:100%;background:var(--olive-500);border-radius:2px"></div></div>
+    </div>
+    <div class="media">
+      <div class="box">大图 / 交互（当前功能）<br>前后对比滑块</div>
+      <div class="box peek">下一个功能的画面从下方滚入</div>
+    </div>
+  </div>
+  <span class="note" style="left:100px;top:820px">左侧目录固定不动，随滚动自动高亮</span>
+  <span class="note" style="left:760px;top:250px">右侧大画面逐个滚过，像翻页</span>
+  <span class="tag">B · STICKY INDEX + SCROLL</span>
+</div>
+
+<div class="art C" id="C">
+  <span class="eb">03 — Core Features</span>
+  <h2>打印前最费时的四件事，现在一键完成。</h2>
+  <div class="grid">
+    <div class="tile big"><b>局部编辑</b><div class="box">拖动前后对比滑块<br>（直接在卡片里玩）</div><span class="more">展开详情 →</span></div>
+    <div class="tile wide"><b>自动拆件</b><div class="box" style="grid-row:span 2">3D 模型<br>悬停自动展开部件</div><div style="display:grid;gap:10px;align-content:center"><div class="line m"></div><div class="line s"></div><span class="more">展开详情 →</span></div></div>
+    <div class="tile"><b>多色打印</b><div class="box">悬停：白模 → 4 色</div><span class="more">展开详情 →</span></div>
+    <div class="tile"><b>检测修复</b><div class="box">进入视野自动扫描 ✓✓✓✓</div><span class="more">展开详情 →</span></div>
+  </div>
+  <span class="note" style="left:620px;top:860px">四个功能一屏看完，每张卡片自带一个小互动</span>
+  <span class="note" style="left:1000px;top:76px">点「展开详情」→ 全屏弹层看完整说明</span>
+  <span class="tag">C · BENTO + MINI INTERACTIONS</span>
+</div>
+
+<div class="art D" id="D">
+  <span class="eb">03 — Core Features</span>
+  <h2>打印前最费时的四件事，现在一键完成。</h2>
+  <div class="acc">
+    <div class="pan on"><div class="txt"><i>01 · MODEL EDITING</i><b>局部编辑</b><div class="line m"></div><div class="line"></div><div class="line s"></div></div><div class="box">展开后：前后对比滑块</div></div>
+    <div class="pan"><i>02</i><b>自动拆件</b></div>
+    <div class="pan"><i>03</i><b>多色打印</b></div>
+    <div class="pan"><i>04</i><b>检测修复</b></div>
+  </div>
+  <span class="note" style="left:1000px;top:76px">悬停 / 点击某一条，它展开、其余收窄</span>
+  <span class="note" style="left:620px;top:860px">手机上变成上下折叠</span>
+  <span class="tag">D · EXPANDING ACCORDION</span>
+</div>
+
+<div class="art E" id="E">
+  <span class="eb">03 — Core Features</span>
+  <h2>打印前最费时的四件事，现在一键完成。</h2>
+  <div class="wrap">
+    <div>
+      <div class="box" style="height:520px">同一个战士模型（大图 / 3D）<br>拖动下方滑块：原模 → 编辑后 → 拆件 → 上色 → 检测通过</div>
+      <div class="scrub"><span class="dot">局部编辑</span><span class="dot on">自动拆件</span><span class="dot">多色打印</span><span class="dot">检测修复</span><span class="knob"></span></div>
+    </div>
+    <div class="side"><span class="chip">02 · AUTO SPLIT</span><b>一键拆成可分件打印的部件。</b><div class="line m"></div><div class="line"></div><div class="line s"></div></div>
+  </div>
+  <span class="note" style="left:1000px;top:76px">一个模型讲完四个功能，像一条时间轴</span>
+  <span class="note" style="left:620px;top:860px">右侧文字随滑块位置切换</span>
+  <span class="tag">E · ONE MODEL · FOUR STATES</span>
+</div>
+
+<div class="art F" id="F">
+  <span class="eb">03 — Core Features</span>
+  <h2>打印前最费时的四件事，现在一键完成。</h2>
+  <div class="stack">
+    <div class="card" style="top:0;transform:scale(.94);opacity:.6"><div class="txt"><b>局部编辑</b></div><div></div></div>
+    <div class="card" style="top:30px;transform:scale(.97);opacity:.8"><div class="txt"><b>自动拆件</b></div><div></div></div>
+    <div class="card" style="top:64px"><div class="txt"><span class="chip">03 · MULTI-COLOR</span><b>多色打印</b><div class="line m"></div><div class="line"></div><div class="line s"></div></div><div class="box">原图 / 4 色切换</div></div>
+  </div>
+  <span class="note" style="left:1000px;top:76px">向下滚动，下一张卡片从下方推上来叠住上一张</span>
+  <span class="note" style="left:620px;top:860px">进度感强，每张卡片完整一屏</span>
+  <span class="tag">F · STACKED CARDS</span>
+</div>
+
+<script>
+  const opt = new URLSearchParams(location.search).get('opt');
+  if (opt) document.querySelectorAll('.art').forEach(a => { if (a.id !== opt.toUpperCase()) a.remove(); });
+</script>
+</body>
+</html>

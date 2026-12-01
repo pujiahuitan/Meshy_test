@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meshy at TCT 2027 · Booth B10</title>
+<meta name="description" content="One sentence in. Print out. 2027 年 3 月 19–21 日，上海世博展览馆 B10 展位，现场体验 Meshy 3D 打印解决方案：生成、编辑、拆件、上色、修复，一站完成。">
+<link rel="icon" href="assets/meshy-logo.png">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <div class="container nav__in">
+    <a href="#top" class="nav__logo"><img src="assets/meshy-logo.png" alt="Meshy"></a>
+    <nav class="nav__links">
+      <a href="#workflow">核心功能</a>
+      <a href="#demo">在线体验</a>
+      <a href="#onsite">展会信息</a>
+    </nav>
+    <div class="nav__end">
+      <div class="lang" role="group" aria-label="Language / 语言"><button type="button" data-lang="zh" aria-pressed="true">中</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+      <span class="nav__prog" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="bg"/><circle cx="18" cy="18" r="15" class="fg" id="navProg"/></svg></span>
+      <a href="#book" class="btn btn-primary btn-sm magnetic">预约 B10 体验</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      <p class="t-label eyebrow fade-up">TCT Asia 2027 · Mar 19–21 · Shanghai · Booth B10</p>
+      <h1 class="t-hero hero__title">
+        <span class="hero__line reveal"><span class="t-grad">One sentence in.</span></span>
+        <span class="hero__line reveal" data-delay="2"><span class="t-grad t-grad--deep">Print out.</span></span>
+      </h1>
+      <p class="t-cn hero__cn fade-up">一句话就可以打印。</p>
+
+      <div class="prompt hero__prompt fade-up" id="heroPrompt">
+        <span class="prompt__bar"></span>
+        <span class="prompt__text"><span id="typed"></span><span class="prompt__caret"></span></span>
+        <a href="#demo" class="btn-arrow magnetic" aria-label="去试一试"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+
+    <div class="hero__visual">
+      <div class="hero__img" id="heroImg"><img src="assets/hero-printer.webp" alt="3D 打印机正在把线框椅子打印成实体"></div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ============ 01 WORKFLOW ============ -->
+<section class="sec" id="workflow">
+  <div class="container">
+    <div class="sec__head">
+      <p class="t-label eyebrow">01 — Print Workflow</p>
+      <h2 class="t-h1 reveal">从创意到打印，<br>六步完成。</h2>
+    </div>
+
+    <!-- Vertical timeline: steps scroll past a sticky image -->
+    <div class="tl" id="tl">
+      <div class="tl__media">
+        <figure class="tl__img viewport">
+          <div class="tl__frame fx fx--gen is-on"><img class="fx-base" src="assets/print/wf-1-generate.webp" alt="AI 生成的鹿角龙白模"><span class="fx-scan"></span><span class="fx-chip">“A dragon with antlers”</span></div>
+          <div class="tl__frame fx fx--edit"><img class="fx-base" src="assets/print/wf-1-generate.webp" alt="局部编辑：鹿角改为宝石晶簇" loading="lazy"><img class="fx-top" src="assets/print/wf-5-check.webp" alt="" loading="lazy"><svg class="fx-sel" viewBox="0 0 1050 975" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <defs>
+              <clipPath id="lassoClip"><path d="M238 64 C248 22 328 24 356 58 C384 92 414 30 468 28 C536 24 578 70 556 128 C536 182 470 194 420 178 C382 166 342 184 290 178 C228 170 222 112 238 64 Z"/></clipPath>
+              <filter id="selTint"><feColorMatrix type="matrix" values="0.85 0 0 0 0  1.05 0 0 0 0  0.45 0 0 0 0  0 0 0 1 0"/></filter>
+            </defs>
+            <image class="fx-sel__fill" href="assets/print/wf-1-generate.webp" width="1050" height="975" clip-path="url(#lassoClip)" filter="url(#selTint)"/>
+            <path class="fx-sel__line" d="M238 64 C248 22 328 24 356 58 C384 92 414 30 468 28 C536 24 578 70 556 128 C536 182 470 194 420 178 C382 166 342 184 290 178 C228 170 222 112 238 64 Z" pathLength="100"/>
+          </svg><span class="fx-chip">“把鹿角换成宝石晶簇”</span></div>
+          <div class="tl__frame fx fx--check"><img class="fx-base" src="assets/print/wf-5-check.webp" alt="检测通过的白模龙" loading="lazy"><span class="fx-scan"></span><span class="fx-checks"><i>水密 ✓</i><i>非流形 ✓</i><i>薄壁 ✓</i></span></div>
+          <div class="tl__frame fx fx--split"><img class="fx-base" src="assets/print/wf-5-check.webp" alt="龙按部件拆分" loading="lazy"><img class="fx-part" src="assets/print/split-parts/base.webp" alt="" loading="lazy" style="--x:0%;--y:9%;--r:0deg"><img class="fx-part" src="assets/print/split-parts/tail.webp" alt="" loading="lazy" style="--x:6%;--y:6%;--r:4deg"><img class="fx-part" src="assets/print/split-parts/body.webp" alt="" loading="lazy" style="--x:-2%;--y:-3%;--r:0deg"><img class="fx-part" src="assets/print/split-parts/wing-p.webp" alt="" loading="lazy" style="--x:-11%;--y:-6%;--r:-6deg"><img class="fx-part" src="assets/print/split-parts/wing-g.webp" alt="" loading="lazy" style="--x:11%;--y:-6%;--r:6deg"><img class="fx-part" src="assets/print/split-parts/horns.webp" alt="" loading="lazy" style="--x:-3%;--y:-13%;--r:-5deg"><span class="fx-chip">Split · 6 parts</span></div>
+          <div class="tl__frame fx fx--color"><img class="fx-base" src="assets/print/wf-3-split.webp" alt="多色打印的龙" loading="lazy"><img class="fx-top" src="assets/print/wf-4-color.webp" alt="" loading="lazy"><span class="fx-swatches"><i style="--c:#196168"></i><i style="--c:#B3BF9E"></i><i style="--c:#723871"></i><i style="--c:#AB6A30"></i></span></div>
+          <div class="tl__frame fx fx--slice"><img class="fx-base fx-ghost" src="assets/print/wf-4-color.webp" alt="多色龙逐层切片打印预览" loading="lazy"><div class="fx-build"><img src="assets/print/wf-4-color.webp" alt="" loading="lazy"><span class="fx-layers"></span></div><span class="fx-nozzle"></span><span class="fx-chip">3MF · 0.2 mm layers</span></div>
+          <span class="tl__badge" id="tlBadge">01 / 06</span>
+        </figure>
+      </div>
+      <ol class="tl__steps">
+        <span class="tl__line" aria-hidden="true"><i id="tlFill"></i></span>
+        <li class="tl__step is-on" data-i="0">
+          <span class="tl__dot">01</span>
+          <div class="tl__body">
+            <span class="t-label">01 · Generate</span>
+            <h3 class="tl__title">AI 生成<em>一句话，生成可打印高模。</em></h3>
+            <p>输入一句话或上传一张图，Meshy 生成细节完整、可以直接打印的高模。</p>
+            <ul class="ticks"><li>文本 / 图像生成 3D</li><li>约 60 秒出第一版</li><li>可直接导出</li></ul>
+            <figure class="tl__thumb viewport"><img src="assets/print/wf-1-generate.webp" alt="AI 生成的鹿角龙白模" loading="lazy"></figure>
+          </div>
+        </li>
+        <li class="tl__step" data-i="1">
+          <span class="tl__dot">02</span>
+          <div class="tl__body">
+            <span class="t-label">02 · Model Editing</span>
+            <h3 class="tl__title">局部编辑<em>改一处，不动全身。</em></h3>
+            <p>圈出要改的部位，一句话描述，只重做选中区域；姿态、鳞片、底座原样保留。</p>
+            <ul class="ticks"><li>套索圈选部位</li><li>一句话描述修改</li><li>约 2–3 分钟完成</li></ul>
+            <figure class="tl__thumb viewport"><img src="assets/print/wf-2-edit.webp" alt="局部编辑：选中鹿角，改为宝石晶簇" loading="lazy"></figure>
+          </div>
+        </li>
+        <li class="tl__step" data-i="2">
+          <span class="tl__dot">03</span>
+          <div class="tl__body">
+            <span class="t-label">03 · Check & Repair</span>
+            <h3 class="tl__title">检测修复<em>打印前把问题先解决。</em></h3>
+            <p>自动检查破洞、非流形、薄壁和悬空碎块；未通过时一键修复，再进入拆件和上色。</p>
+            <ul class="ticks"><li>破洞 / 水密 ✓</li><li>非流形边 ✓</li><li>薄壁加厚 ✓</li></ul>
+            <figure class="tl__thumb viewport"><img src="assets/print/wf-5-check.webp" alt="检测通过的白模龙" loading="lazy"></figure>
+          </div>
+        </li>
+        <li class="tl__step" data-i="3">
+          <span class="tl__dot">04</span>
+          <div class="tl__body">
+            <span class="t-label">04 · Auto Split</span>
+            <h3 class="tl__title">自动拆件<em>一键拆成可分件打印的部件。</em></h3>
+            <p>一句话描述拆法，AI 按语义拆成头、身体、翅膀、底座，直接分件导出、排版打印。</p>
+            <ul class="ticks"><li>语义拆件，不过碎</li><li>3MF 分件 / 逐件 STL</li><li>每种颜色一个部件</li></ul>
+            <figure class="tl__thumb viewport"><img src="assets/print/wf-3-split.webp" alt="龙按部件拆分" loading="lazy"></figure>
+          </div>
+        </li>
+        <li class="tl__step" data-i="4">
+          <span class="tl__dot">05</span>
+          <div class="tl__body">
+            <span class="t-label">05 · Multi-color</span>
+            <h3 class="tl__title">多色打印<em>贴图一键转成打印配色。</em></h3>
+            <p>自动把贴图归并成 4–16 种打印色，分色边界平滑，导出即带配色的 3MF。</p>
+            <ul class="ticks"><li>颜色数按料盒可调</li><li>边界平滑、少杂点</li><li>切片软件直接识别</li></ul>
+            <figure class="tl__thumb viewport"><img src="assets/print/wf-4-color.webp" alt="多色打印的龙" loading="lazy"></figure>
+          </div>
+        </li>
+        <li class="tl__step" data-i="5">
+          <span class="tl__dot">06</span>
+          <div class="tl__body">
+            <span class="t-label">06 · Export & Slice</span>
+            <h3 class="tl__title">导出切片<em>分件、配色，直接开打。</em></h3>
+            <p>导出 STL / 3MF / OBJ，带分件和配色信息，主流切片软件打开即可打印。</p>
+            <ul class="ticks"><li>STL · 3MF · OBJ</li><li>保留分件与配色</li><li>主流切片软件直接识别</li></ul>
+            <figure class="tl__thumb viewport"><img src="assets/print/wf-6-slice.webp" alt="多色龙的切片预览" loading="lazy"></figure>
+          </div>
+        </li>
+      </ol>
+    </div>
+
+
+  </div>
+</section>
+
+<!-- ============ 02 DEMO ============ -->
+<section class="sec demo" id="demo">
+  <div class="container">
+    <div class="sec__head">
+      <p class="t-label eyebrow">02 — Try it online</p>
+      <h2 class="t-h1 reveal">先在线上试一试，<br>再来 B10 拿实物。</h2>
+    </div>
+
+    <h3 class="tool-title fade-up"><span>A</span>一句话，打印一件</h3>
+    <div class="demo__panel fade-up">
+      <div class="demo__stage">
+        <canvas id="demoCanvas" aria-label="3D 打印模拟"></canvas>
+        <div class="demo__hud">
+          <span class="t-label" id="hudModel">Wavy chair</span>
+          <span class="hud__layer"><b id="hudLayer">0</b> / <span id="hudTotal">240</span> layers</span>
+        </div>
+        <div class="demo__status" id="demoStatus"><span class="live-dot"></span><span id="demoStatusText">Ready</span></div>
+        <div class="demo__scrub">
+          <input type="range" id="layerRange" min="0" max="1000" value="1000" aria-label="打印进度">
+        </div>
+      </div>
+
+      <aside class="demo__side">
+        <form class="prompt demo__prompt" id="demoForm" autocomplete="off">
+          <span class="prompt__bar"></span>
+          <input id="demoInput" maxlength="80" placeholder="Make a wavy chair, ready to print.">
+          <button class="btn-arrow" aria-label="生成并打印"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </form>
+        <div class="demo__chips" id="demoChips">
+          <button class="chip" data-p="Make a wavy chair, ready to print." aria-pressed="true">Wavy chair</button>
+          <button class="chip" data-p="A ripple vase for dried flowers">Ripple vase</button>
+          <button class="chip" data-p="A twisted planter, hexagon, 10cm">Twisted planter</button>
+          <button class="chip" data-p="An abstract knot sculpture for my desk">Knot sculpture</button>
+        </div>
+
+        <div class="agentlog" id="agentLog" aria-live="polite">
+          <div class="agentlog__head"><span class="t-label">Agent log</span><span class="t-small" id="logTime">—</span></div>
+          <ol id="logList"></ol>
+        </div>
+
+        <div class="demo__specs" id="demoSpecs">
+          <div><span class="t-label">Size</span><b data-spec="size">—</b></div>
+          <div><span class="t-label">Wall</span><b data-spec="wall">—</b></div>
+          <div><span class="t-label">Est. time</span><b data-spec="time">—</b></div>
+          <div><span class="t-label">Filament</span><b data-spec="fil">—</b></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Auto Split — interactive -->
+    <article class="split" id="split">
+      <h3 class="tool-title fade-up"><span>B</span>亲手拆一个模型</h3>
+      <div class="split__panel fade-up">
+        <div class="split__stage" id="splitStage">
+          <canvas id="splitCanvas" aria-label="可交互的拆件模型：拖动旋转，点击部件选中"></canvas>
+          <div class="split__hud">
+            <span class="t-label" id="splitModel">Warrior · 1 part</span>
+            <span class="split__hint">拖动旋转 · 点击部件</span>
+          </div>
+          <div class="demo__status is-idle" id="splitStatus"><span class="live-dot"></span><span id="splitStatusText">Loading model…</span></div>
+          <div class="split__loader" id="splitLoader"><span></span></div>
+
+          <div class="split__tools">
+            <div class="seg seg--light" role="tablist" id="splitView">
+              <button aria-selected="true" data-view="assembled">组装</button>
+              <button aria-selected="false" data-view="exploded">展开</button>
+              <button aria-selected="false" data-view="plate">排版到打印板</button>
+            </div>
+            <label class="split__range"><span class="t-label">Explode</span><input type="range" id="explode" min="0" max="100" value="0" aria-label="展开程度"></label>
+          </div>
+        </div>
+
+        <aside class="split__side">
+          <div class="split__plan">
+            <div class="split__plan-head">
+              <span class="t-label">Split plan</span>
+              <div class="split__mode" role="tablist">
+                <button aria-selected="true" data-mode="semantic">语义拆件</button>
+                <button aria-selected="false" data-mode="auto">自动拆分</button>
+              </div>
+            </div>
+            <textarea id="splitPrompt" rows="3" spellcheck="false">Split into horned helmet, torso armor, shoulder pauldrons, cape, arms, legs, greatsword, and the rocky base.</textarea>
+            <button class="btn btn-primary split__go" id="splitGo" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12M18 9v12M6 15a3 3 0 1 0 0 .01M18 9a3 3 0 1 0 0-.01M9 6h6M9 18h6"/></svg>
+              开始拆件
+            </button>
+          </div>
+
+          <div class="parts" id="parts" hidden>
+            <div class="parts__head"><b id="partsCount">0 个部件</b><button type="button" class="parts__all" id="partsAll">全部显示</button></div>
+            <ul id="partsList"></ul>
+          </div>
+
+          <div class="split__empty" id="splitEmpty">
+            <p>拆件后，每个部件会出现在这里：<br>点击查看、隐藏，或拖动 Explode 展开。</p>
+          </div>
+
+          <div class="split__export" id="splitExport" hidden>
+            <button type="button" class="btn btn-dark btn-sm" data-export="3mf">导出 3MF（含分件）</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-export="stl">逐件 STL</button>
+          </div>
+          <p class="split__toast" id="splitToast" role="status" aria-live="polite"></p>
+        </aside>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 03 ON-SITE ============ -->
+<section class="sec sec--paper2" id="onsite">
+  <div class="container">
+    <div class="sec__head">
+      <p class="t-label eyebrow">03 — Event &amp; Booth B10</p>
+      <h2 class="t-h1 reveal">三月，上海，<br>B10 见。</h2>
+    </div>
+
+    <div class="ev-card fade-up">
+      <div class="ev-card__main">
+        <div class="ev-card__title">TCT 2027</div>
+        <dl class="ev-card__rows">
+          <div><dt>DATE:</dt><dd>Mar 19–21, 2027</dd></div>
+          <div><dt>VENUE:</dt><dd>Shanghai World Expo Exhibition Center</dd></div>
+        </dl>
+        <button class="btn btn-ghost btn-sm" id="icsBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+          加入日历
+        </button>
+      </div>
+      <a href="#book" class="booth ev-card__booth"><span class="booth__no">B10</span><span class="booth__tag">Try it free</span></a>
+    </div>
+
+
+    <ul class="ev-do">
+      <li><b>01</b><span><strong>说一句话，带走一件打印品</strong>体验台输入一句话或一张图，约 25 分钟凭号码取件。</span></li>
+      <li><b>02</b><span><strong>亲手试编辑与拆件</strong>套索圈选换部件，一键拆件，看部件排进打印板。</span></li>
+      <li><b>03</b><span><strong>看多色打印实物</strong>4 到 16 色真实打印件并排展示。</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 04 BOOK ============ -->
+<section class="sec book" id="book">
+  <div class="container book__grid">
+    <div class="book__copy">
+      <p class="t-label eyebrow">04 — See you at B10</p>
+      <h2 class="t-hero book__title reveal"><span class="t-grad">Come print<br>your sentence.</span></h2>
+    </div>
+
+    <div class="pass-wrap">
+      <form class="book__form card" id="bookForm">
+        <label><span class="t-label">Name</span><input name="name" required placeholder="你的名字"></label>
+        <label><span class="t-label">Your sentence</span><input name="idea" required maxlength="60" placeholder="Make a wavy chair, ready to print."></label>
+        <div class="slot-group">
+          <span class="t-label">Day</span>
+          <div class="row-chips" data-group="day">
+            <button type="button" class="chip" aria-pressed="true">Mar 19</button>
+            <button type="button" class="chip" aria-pressed="false">Mar 20</button>
+            <button type="button" class="chip" aria-pressed="false">Mar 21</button>
+          </div>
+        </div>
+        <div class="slot-group">
+          <span class="t-label">Time slot</span>
+          <div class="row-chips" data-group="time">
+            <button type="button" class="chip" aria-pressed="true">10:00</button>
+            <button type="button" class="chip" aria-pressed="false">11:30</button>
+            <button type="button" class="chip" aria-pressed="false">14:00</button>
+            <button type="button" class="chip" aria-pressed="false">15:30</button>
+          </div>
+        </div>
+        <button class="btn btn-primary magnetic" type="submit" style="width:100%">生成我的 Booth Pass</button>
+      </form>
+
+      <div class="pass" id="pass" hidden>
+        <div class="pass__top">
+          <img src="assets/meshy-logo.png" alt="Meshy">
+          <span class="t-label" id="passType">Booth Pass</span>
+        </div>
+        <p class="pass__idea" id="passIdea" data-i18n-skip></p>
+        <div class="pass__wire wire-grid"></div>
+        <div class="pass__meta">
+          <div><span class="t-label">Name</span><b id="passName"></b></div>
+          <div><span class="t-label">Slot</span><b id="passSlot"></b></div>
+          <div><span class="t-label">No.</span><b id="passNo"></b></div>
+        </div>
+        <div class="pass__bottom">
+          <canvas id="passCode" width="84" height="84" aria-label="入场码"></canvas>
+          <div class="booth"><span class="booth__no">B10</span><span class="booth__tag">TCT 2027</span></div>
+        </div>
+        <button class="btn btn-ghost btn-sm pass__again" id="passAgain" type="button">重新填写</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <div class="foot__contact">
+      <div class="foot__lead">
+        <span class="t-label">Get in touch</span>
+        <h2 class="foot__title">有问题？<br>展前就聊起来。</h2>
+      </div>
+      <a class="foot__card" href="#book"><span class="t-label">现场体验</span><b>预约 B10 体验时段</b><em>免排队上机，带走一件打印品 →</em></a>
+      <a class="foot__card" href="mailto:events@meshy.ai"><span class="t-label">商务 / 渠道合作</span><b>events@meshy.ai</b><em>打印机厂商、打印服务平台、经销商</em></a>
+      <a class="foot__card" href="https://docs.meshy.ai" target="_blank" rel="noopener"><span class="t-label">开发者 / API</span><b>docs.meshy.ai</b><em>把生成、拆件、上色接进你的产品 ↗</em></a>
+    </div>
+
+    <div class="foot__cols">
+      <div class="foot__brand">
+        <img src="assets/meshy-logo.png" alt="Meshy">
+        <p>让每个想法都能打印出来。</p>
+        <div class="foot__social">
+          <a href="https://x.com/MeshyAI" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.7 3h3.1l-6.8 7.8 8 10.2h-6.3l-4.9-6.4L5.2 21H2.1l7.3-8.3L1.7 3h6.4l4.4 5.9L17.7 3zm-1.1 16.2h1.7L7.3 4.7H5.5l11.1 14.5z"/></svg></a>
+          <a href="https://www.youtube.com/@MeshyAI" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1-5.8 3.1z"/></svg></a>
+          <a href="https://discord.gg/meshy" target="_blank" rel="noopener" aria-label="Discord"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4a12.9 12.9 0 0 1-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7zM8 15.3c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.5 8 10.5s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg></a>
+          <a href="https://www.linkedin.com/company/meshy-ai" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6h.1c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.6V9h3.5v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"/></svg></a>
+        </div>
+      </div>
+      <div class="foot__col">
+        <span class="t-label">本页</span>
+        <a href="#workflow">核心功能</a><a href="#demo">在线体验</a><a href="#onsite">展会信息</a><a href="#book">预约体验</a>
+      </div>
+      <div class="foot__col">
+        <span class="t-label">Meshy</span>
+        <a href="https://www.meshy.ai" target="_blank" rel="noopener">官网 ↗</a><a href="https://www.meshy.ai/discover" target="_blank" rel="noopener">社区作品 ↗</a><a href="https://docs.meshy.ai" target="_blank" rel="noopener">API 文档 ↗</a>
+      </div>
+      <div class="foot__col">
+        <span class="t-label">TCT Asia 2027</span>
+        <p>Mar 19–21, 2027<br>上海世博展览馆<br>Booth B10</p>
+        <button type="button" class="foot__ics" onclick="document.getElementById('icsBtn').click()">加入日历</button>
+      </div>
+    </div>
+  </div>
+  <div class="foot__in">
+    <div class="container foot__in-row">
+      <p class="t-small">© 2027 Meshy · All rights reserved</p>
+      <nav class="foot__legal"><a href="https://www.meshy.ai/privacy-policy" target="_blank" rel="noopener">隐私政策</a><a href="https://www.meshy.ai/terms-of-use" target="_blank" rel="noopener">使用条款</a><a href="design-system.html">视觉规范</a><a href="#top">回到顶部 ↑</a></nav>
+    </div>
+  </div>
+</footer>
+
+<a href="#book" class="mobile-cta"><span><b>B10</b> · Mar 19–21</span><span class="btn btn-primary btn-sm">预约体验</span></a>
+
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.js",
+  "three/addons/": "./vendor/three/addons/"
+} }
+</script>
+<script src="js/i18n.js"></script>
+<script src="js/contours.js" defer></script>
+<script src="js/main.js" defer></script>
+<script type="module" src="js/demo.js"></script>
+<script type="module" src="js/split.js"></script>
+</body>
+</html>
