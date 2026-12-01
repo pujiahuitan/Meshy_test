@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Makers 草稿 4 · 展厅</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css">
+<style>
+body { margin: 0; background: #E9E8E2; font-family: var(--font-body); color: var(--ink); padding: 40px 32px 100px; }
+h1 { font: 700 28px var(--font-display); margin: 0 0 6px; } .lead { color: var(--ink-3); margin: 0 0 40px; max-width: 74ch; line-height: 1.6; }
+.board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 72px; max-width: 1240px; margin: 0 auto; } .art { min-width: 0; }
+.art > h2 { font: 700 16px var(--font-display); margin: 0 0 4px; } .art > p { margin: 0 0 14px; color: var(--ink-3); font-size: 13px; line-height: 1.6; max-width: 84ch; }
+.frame { position: relative; border-radius: 28px; overflow: hidden; user-select: none; }
+img { -webkit-user-drag: none; }
+:root { --wall: #F7F5EF; --wall-2: #EFECE3; --floor: #E2DDD1; --label: #3C4434; --mono: var(--font-mono, ui-monospace, SFMono-Regular, monospace); }
+
+/* museum wall label, shared */
+.lbl { font: 400 11px/1.5 var(--font-body); color: var(--label); width: 150px; }
+.lbl .no { font: 600 10px var(--mono); letter-spacing: .08em; color: #8A8F80; }
+.lbl b { display: block; font: 600 13px/1.35 var(--font-display); color: var(--ink); margin: 4px 0 1px; }
+.lbl i { display: block; font-style: italic; color: #6E7464; }
+.lbl .by { display: block; margin-top: 6px; }
+.lbl .tag { display: inline-block; margin-top: 6px; font: 600 10px var(--mono); padding: 2px 6px; border-radius: 3px; background: var(--lime, #CDF069); color: var(--ink); }
+
+/* artwork in a frame with a white mat */
+.work { position: relative; background: #1E2417; padding: 6px; box-shadow: 0 1px 0 rgba(0,0,0,.05), 0 26px 30px -18px rgba(30,36,23,.55); }
+.work .mat { background: #FBFAF6; padding: 16px; }
+.work img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.work.light { background: #fff; padding: 0; } .work.light .mat { padding: 14px; background: #fff; }
+
+/* ============ J · 白盒长廊（滚动穿行） ============ */
+.Jwrap { position: relative; height: 3200px; }
+.J { position: sticky; top: 30px; height: 640px; background: var(--wall); }
+.J .wall { position: absolute; left: 0; top: 0; height: 100%; display: flex; align-items: center; gap: 0; will-change: transform; padding-left: 60px; }
+.J .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 128px; background: linear-gradient(180deg, #E7E2D6, #DDD7CA); }
+.J .floor::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: #FBFAF6; box-shadow: 0 2px 0 rgba(0,0,0,.04); }
+.J .ceil { position: absolute; left: 0; right: 0; top: 0; height: 18px; background: linear-gradient(#E8E5DC, transparent); }
+.J .bay { position: relative; height: 100%; flex: none; display: flex; align-items: center; padding: 0 70px; }
+.J .bay .spot { position: absolute; left: 50%; top: 0; width: 560px; height: 520px; transform: translateX(-50%); background: radial-gradient(ellipse 45% 60% at 50% 0%, rgba(255,246,220,.95), rgba(255,246,220,0) 70%); pointer-events: none; opacity: .3; transition: opacity .8s; }
+.J .bay.lit .spot { opacity: 1; }
+.J .bay .lamp { position: absolute; left: 50%; top: 0; width: 34px; height: 10px; margin-left: -17px; background: #2C3522; border-radius: 0 0 8px 8px; }
+.J .bay .hang { display: flex; align-items: flex-end; gap: 22px; margin-top: -70px; }
+.J .bay .lbl { margin-bottom: 4px; opacity: .25; transform: translateY(6px); transition: opacity .6s, transform .6s; }
+.J .bay.lit .lbl { opacity: 1; transform: none; }
+.J .intro { flex: none; width: 460px; padding: 0 60px 0 20px; margin-top: -70px; }
+.J .intro .kick { font: 600 11px var(--mono); letter-spacing: .14em; color: #8A8F80; margin: 0 0 18px; }
+.J .intro h3 { font: 700 54px/1.02 var(--font-display); letter-spacing: -.02em; margin: 0; }
+.J .intro p { margin: 18px 0 0; color: #6E7464; line-height: 1.7; font-size: 14px; }
+.J .intro .rule { width: 56px; height: 3px; background: var(--lime, #CDF069); margin: 22px 0 0; }
+.J .bench { position: absolute; bottom: 40px; width: 220px; height: 34px; }
+.J .bench::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: #CFC9BB; border-radius: 3px; }
+.J .bench::after { content: ""; position: absolute; left: 18px; right: 18px; top: 12px; height: 22px; border-left: 8px solid #BDB6A6; border-right: 8px solid #BDB6A6; }
+.J .exit { flex: none; width: 420px; padding: 0 80px 0 60px; margin-top: -70px; }
+.J .exit h3 { font: 700 38px/1.1 var(--font-display); margin: 0 0 18px; }
+.J .hud { position: absolute; right: 28px; top: 24px; z-index: 3; font: 600 11px var(--mono); letter-spacing: .1em; color: #6E7464; display: flex; gap: 12px; align-items: center; }
+.J .hud .bar { width: 120px; height: 2px; background: rgba(44,53,34,.12); position: relative; } .J .hud .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); width: var(--p, 0%); }
+.J .hint { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 3; font: 600 11px var(--mono); letter-spacing: .12em; color: #8A8F80; }
+
+/* ============ K · 3D 展厅房间 ============ */
+.K { height: 640px; background: #EDEAE2; perspective: 900px; perspective-origin: 50% 45%; }
+.K .room { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: translateZ(calc(-260px + var(--z, 0px))) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 1s cubic-bezier(.3,.7,.2,1), filter .6s; }
+.K.zoomed .room { filter: blur(3px) brightness(.96); }
+.K .face { position: absolute; transform-style: preserve-3d; backface-visibility: hidden; }
+.K .back { width: 1100px; height: 560px; left: -550px; top: -280px; transform: translateZ(-700px); background: linear-gradient(180deg, #F1EEE6, #F8F6F0 35%, #F5F3EC); }
+.K .left { width: 1400px; height: 560px; left: -700px; top: -280px; transform: translateX(-550px) rotateY(90deg); background: linear-gradient(270deg, #EDE9DF, #F6F4EE); }
+.K .right { width: 1400px; height: 560px; left: -700px; top: -280px; transform: translateX(550px) rotateY(-90deg); background: linear-gradient(90deg, #EDE9DF, #F6F4EE); }
+.K .floor { width: 1100px; height: 1400px; left: -550px; top: -700px; transform: translateY(280px) rotateX(90deg); background: linear-gradient(0deg, #D9D3C5, #E7E2D6 70%, #EEEAE1); }
+.K .floor::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(0,0,0,.035) 0 1px, transparent 1px 110px); }
+.K .ceil { width: 1100px; height: 1400px; left: -550px; top: -700px; transform: translateY(-280px) rotateX(-90deg); background: #F4F2EC; }
+.K .ceil::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 5px; margin-left: -2px; background: #3C4434; opacity: .45; }
+.K .base { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: #FBFAF6; box-shadow: 0 -1px 0 rgba(0,0,0,.05); }
+.K .piece { position: absolute; cursor: zoom-in; transform-style: preserve-3d; }
+.K .piece .work { width: 100%; height: 100%; box-sizing: border-box; } .K .piece .work .mat { height: 100%; box-sizing: border-box; padding: 9px; }
+.K .piece .glow { position: absolute; left: 50%; top: -150px; width: 300%; height: 170%; transform: translateX(-50%); background: radial-gradient(ellipse 36% 50% at 50% 0%, rgba(255,243,210,.95), transparent 72%); pointer-events: none; }
+.K .piece .plq { position: absolute; left: calc(100% + 12px); bottom: 0; width: 92px; background: #fff; padding: 6px 8px; font: 500 9px/1.35 var(--font-body); color: var(--label); box-shadow: 0 2px 4px rgba(0,0,0,.08); }
+.K .piece .plq b { display: block; font: 600 10px var(--font-display); color: var(--ink); }
+.K .piece:hover .work { outline: 3px solid var(--lime, #CDF069); outline-offset: 4px; }
+.K .sign { position: absolute; left: 56px; top: 52px; z-index: 2; font: 700 40px/1.05 var(--font-display); color: var(--ink); letter-spacing: -.02em; pointer-events: none; }
+.K .sign small { display: block; font: 600 11px var(--mono); letter-spacing: .14em; color: #8A8F80; margin-bottom: 12px; }
+.K .sign .rule { width: 48px; height: 3px; background: var(--lime, #CDF069); margin-top: 18px; }
+.K .hint { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 3; font: 600 11px var(--mono); letter-spacing: .1em; padding: 6px 12px; border-radius: 999px; background: rgba(30,36,23,.85); color: #fff; pointer-events: none; }
+.K .near { position: absolute; inset: 0; z-index: 4; display: grid; grid-template-columns: auto 220px; gap: 34px; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .5s .25s; background: radial-gradient(ellipse 40% 60% at 42% 0%, rgba(255,243,210,.9), rgba(247,245,239,.55) 70%); cursor: zoom-out; }
+.K.zoomed .near { opacity: 1; pointer-events: auto; }
+.K .near .work { height: 420px; } .K .near .work .mat { height: 100%; box-sizing: border-box; }
+.K .near .lbl { width: auto; font-size: 13px; } .K .near .lbl b { font-size: 20px; }
+
+/* ============ L · 聚光单展 ============ */
+.L { height: 640px; background: var(--wall); display: grid; grid-template-columns: 1fr 300px; }
+.L .stage { position: relative; display: grid; place-items: center; overflow: hidden; }
+.L .stage::before { content: ""; position: absolute; left: 50%; top: -40px; width: 900px; height: 760px; transform: translateX(-50%); background: radial-gradient(ellipse 38% 55% at 50% 0%, rgba(255,244,214,1), rgba(255,244,214,0) 72%); }
+.L .stage .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 90px; background: linear-gradient(180deg, #E7E2D6, #DED8CB); }
+.L .stage .floor::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7px; background: #FBFAF6; }
+.L .hero { position: relative; height: 400px; margin-top: -60px; transition: opacity .6s, transform .8s cubic-bezier(.2,.8,.2,1); }
+.L .hero.out { opacity: 0; transform: translateY(10px) scale(.98); }
+.L .hero .work { height: 100%; } .L .hero .work .mat { height: 100%; box-sizing: border-box; }
+.L .side { position: relative; background: #FBFAF6; border-left: 1px solid rgba(44,53,34,.08); padding: 44px 32px; display: flex; flex-direction: column; }
+.L .side .kick { font: 600 11px var(--mono); letter-spacing: .14em; color: #8A8F80; margin: 0; }
+.L .side h3 { font: 700 34px/1.08 var(--font-display); letter-spacing: -.02em; margin: 12px 0 28px; }
+.L .side .lbl { width: auto; font-size: 13px; transition: opacity .5s; } .L .side .lbl b { font-size: 20px; margin: 8px 0 2px; }
+.L .side .lbl.out { opacity: 0; }
+.L .side .nav { margin-top: auto; display: flex; align-items: center; gap: 10px; }
+.L .side .nav button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(44,53,34,.18); background: #fff; font-size: 16px; cursor: pointer; }
+.L .side .nav span { font: 600 12px var(--mono); color: #6E7464; margin-left: 6px; }
+.L .thumbs { position: absolute; left: 0; right: 300px; bottom: 22px; display: flex; gap: 8px; justify-content: center; z-index: 2; }
+.L .thumbs button { width: 34px; height: 34px; padding: 0; border: 2px solid transparent; border-radius: 4px; overflow: hidden; cursor: pointer; opacity: .55; transition: opacity .3s, transform .3s; background: #fff; }
+.L .thumbs button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.L .thumbs button.on { opacity: 1; border-color: var(--ink); transform: translateY(-4px); }
+</style></head><body>
+<h1>Makers 草稿 4 · 像展览馆一样</h1>
+<p class="lead">三种“展厅”做法，都是白墙、暖光、木框 + 白卡纸、旁边一张展签（编号 / 作品名 / 原名 / 作者）。展签只写我们确定的信息：作品名和作者来自 Meshy 社区原帖，不编材料和尺寸。</p>
+<div class="board">
+
+<section class="art"><h2>J · 白盒长廊（滚动穿行）</h2><p>往下滚，镜头沿着一面长长的展墙往右走：入口是展览标题墙，然后 20 件作品一幅幅挂在视线高度，走到哪一幅，那盏射灯亮起、展签浮现；右上角显示“展厅进度”，出口是一句号召。上线时就是这个区块固定在屏幕里，滚动驱动横移。<b>在这个框里往下滚动试试。</b></p>
+<div class="Jwrap"><div class="frame J" id="J">
+  <div class="ceil"></div><div class="floor"></div>
+  <div class="wall"></div>
+  <div class="hud"><span id="Jn">ENTRANCE</span><span class="bar"><i></i></span></div>
+  <div class="hint">SCROLL ↓ 向前走</div>
+</div></div></section>
+
+<section class="art"><h2>K · 3D 展厅房间</h2><p>一个有透视的白盒房间：正墙 + 左右两面侧墙 + 地板 + 天花轨道灯，作品挂在三面墙上，每件配小展签。鼠标移动时视角轻轻转动；点任何一件，镜头会“走过去”到它面前；再点或按“返回”退回来。最像真的走进展厅。</p>
+<div class="frame K" id="K">
+  <div class="room"></div>
+  <div class="sign"><small>MESHY MAKERS · 2026</small>他们已经<br>在打了。<div class="rule"></div></div>
+  <div class="near"><div class="work"><div class="mat"><img alt=""></div></div><div><div class="lbl"></div><button class="btn" style="margin-top:22px">← 回到展厅</button></div></div>
+  <div class="hint">移动鼠标环顾 · 点击作品走近</div>
+</div></section>
+
+<section class="art"><h2>L · 聚光单展</h2><p>一次只展一件：作品在射灯下居中，右侧是大展签（编号、作品名、原名、作者、来源），底下一排小缩略图像目录。自动每 4 秒换一件，换的时候灯光下淡入；也可以点缩略图或左右键。最安静、最“美术馆”。</p>
+<div class="frame L" id="L">
+  <div class="stage"><div class="floor"></div><div class="hero"></div></div>
+  <div class="side"><p class="kick">MESHY MAKERS · 2026</p><h3>他们已经<br>在打了。</h3><div class="lbl"></div>
+    <div class="nav"><button id="Lp" aria-label="上一件">←</button><button id="Ln" aria-label="下一件">→</button><span id="Lc"></span></div></div>
+  <div class="thumbs"></div>
+</div></section>
+
+</div>
+<script>
+const R = 'meshy-webapp-assets/';
+// [photo, 中文名, 原名, 作者, 来源标签]
+const P = [
+  ['maker-program/all/m128', '南瓜死神', 'Pumpkin Grim Reaper', 'molder3k', 'Maker Program'],
+  ['_thumbs/rp/blog-voxel-bust', '体素半身像', 'Voxel bust', 'Meshy 博客案例', 'Meshy Blog'],
+  ['maker-program/all/m10', '半人马骑士', 'Centaur Knight Miniature', 'ruike850624', 'Maker Program'],
+  ['maker-program/all/m711', '枫叶镂空心形摆件', 'Maple Leaf Heart Decoration', 'Duo3DPrint', 'Maker Program'],
+  ['_thumbs/rp/111-smiling-child-patient-holding-3d-printed-superhero-toy', '孩子的超级英雄', 'Superhero toy', 'Meshy 博客案例', 'Meshy Blog'],
+  ['maker-program/all/m47', '德古拉城堡', 'Castillo de Drácula', 'michellmesa29', 'Maker Program'],
+  ['maker-program/all/m271', '圣诞小矮人烛台', 'Christmas Gnome Candle Holder', 'Duo3DPrint', 'Maker Program'],
+  ['_thumbs/rp/maker-tony-liu', '动物戒指', 'Animal rings', 'Meshy 社区创作者', 'Meshy'],
+  ['maker-program/all/m534', '尖叫者', 'Screamers', 'chainsawsql', 'Maker Program'],
+  ['maker-program/all/m36', '骷髅药水瓶', 'Skull Potion Bottle', 'jonathan.sirard21', 'Maker Program'],
+  ['_thumbs/rp/maker-thorns-quote', 'TTRPG 冒险小队', 'Party miniatures', 'Thorns Tavern', 'Meshy'],
+  ['maker-program/all/m81', '毒蛇骷髅', 'Viper Skull', 'Dutch', 'Maker Program'],
+  ['maker-program/all/m686', '巨魔一家', 'Troll family series – No.1', 'chainsawsql', 'Maker Program'],
+  ['_thumbs/rp/086-photos-of-meshy-generated-busts1', '课堂里的半身像', 'Student busts', 'Meshy 博客案例', 'Meshy Blog'],
+  ['maker-program/all/m650', '烛光怪兽书架摆件', 'Candlemaw Shelf Sitter', 'townsendtribe', 'Maker Program'],
+  ['maker-program/all/m275', '南瓜小屋', 'Spooky Pumpkin House', 'Zonique2k', 'Maker Program'],
+  ['maker-program/all/m423', '午夜绽放', 'Midnight Bloom', 'ONLYPOP', 'Maker Program'],
+  ['maker-program/all/m899', '镂空霸王龙头骨', 'Voronoi T-Rex Skull', 'swotaricz', 'Maker Program'],
+  ['maker-program/all/m776', '摩尔人头像花盆', "Moor's Head Planter", 'siino.marco', 'Maker Program'],
+  ['maker-program/all/m797', '低多边形嚎月狼', 'Low-Poly Howling Wolf', '3DMartos', 'Maker Program'],
+];
+const img = f => `${R + f}.webp`;
+const no = i => 'No. ' + String(i + 1).padStart(2, '0');
+const label = (p, i) => `<span class="no">${no(i)}</span><b>${p[1]}</b><i>${p[2]}</i><span class="by">${p[3]}</span><span class="tag">实物打印 · ${p[4]}</span>`;
+const loadRatios = () => Promise.all(P.map(p => new Promise(res => { const im = new Image(); im.onload = () => res(im.naturalWidth / im.naturalHeight); im.onerror = () => res(.8); im.src = img(p[0]); })));
+
+loadRatios().then(RAT => {
+
+/* J · scroll-driven corridor */
+(() => {
+  const wrap = document.querySelector('.Jwrap'), root = document.getElementById('J'), wall = root.querySelector('.wall');
+  const H = [300, 250, 330, 270];
+  let html = `<div class="intro"><p class="kick">MESHY MAKERS · 展厅 01</p><h3>他们已经<br>在打了。</h3><div class="rule"></div><p>这里的每一件都是用户用 Meshy 生成模型、自己打印出来、自己拍下的照片。没有渲染图。</p></div>`;
+  P.forEach((p, i) => {
+    const h = H[i % H.length], w = Math.round(Math.min(Math.max(h * RAT[i], 180), 420));
+    html += `<div class="bay" data-i="${i}"><i class="lamp"></i><i class="spot"></i><div class="hang"><div class="work" style="width:${w}px;height:${h}px"><div class="mat" style="height:100%;box-sizing:border-box"><img src="${img(p[0])}" alt="${p[1]}"></div></div><div class="lbl">${label(p, i)}</div></div>${i % 5 === 2 ? '<div class="bench" style="left:50%;margin-left:-110px"></div>' : ''}</div>`;
+  });
+  html += `<div class="exit"><p class="lbl" style="width:auto"><span class="no">EXIT</span></p><h3>下一件，<br>可能就是你的。</h3><a class="btn btn-primary" href="#">在线体验 Meshy →</a></div>`;
+  wall.innerHTML = html;
+  const bays = [...wall.querySelectorAll('.bay')], bar = root.querySelector('.hud .bar'), n = document.getElementById('Jn');
+  const update = () => {
+    const r = wrap.getBoundingClientRect(), total = wrap.offsetHeight - root.offsetHeight - 30;
+    const t = Math.max(0, Math.min(1, -r.top / total));
+    const maxX = wall.scrollWidth - root.clientWidth;
+    wall.style.transform = `translateX(${-t * maxX}px)`;
+    bar.style.setProperty('--p', (t * 100).toFixed(1) + '%');
+    const mid = root.getBoundingClientRect().left + root.clientWidth / 2; let cur = -1;
+    bays.forEach((b, i) => { const br = b.getBoundingClientRect(); const lit = Math.abs(br.left + br.width / 2 - mid) < br.width / 2 + 40; b.classList.toggle('lit', lit); if (lit) cur = i; });
+    n.textContent = t < .03 ? 'ENTRANCE' : t > .97 ? 'EXIT' : cur >= 0 ? `${String(cur + 1).padStart(2, '0')} / 20` : '· · ·';
+  };
+  addEventListener('scroll', update, { passive: true }); addEventListener('resize', update); update();
+})();
+
+/* K · 3D room */
+(() => {
+  const root = document.getElementById('K'), room = root.querySelector('.room'), near = root.querySelector('.near');
+  const fit = (ids, W, h0, yMid) => {           // lay pieces in one row, evenly spaced, shrinking if needed
+    let h = h0, ws;
+    for (;;) { ws = ids.map(i => Math.round(Math.min(Math.max(h * RAT[i], h * .62), h * 1.45))); if (ws.reduce((a, b) => a + b, 0) + 70 * (ids.length + 1) <= W || h < 90) break; h -= 6; }
+    const gap = (W - ws.reduce((a, b) => a + b, 0)) / (ids.length + 1); let x = gap;
+    return ids.map((i, k) => { const o = `<div class="piece" data-i="${i}" style="left:${x.toFixed(0)}px;top:${yMid - h / 2}px;width:${ws[k]}px;height:${h}px"><i class="glow"></i><div class="work"><div class="mat"><img src="${img(P[i][0])}" alt="${P[i][1]}"></div></div><div class="plq"><b>${P[i][1]}</b>${P[i][3]}</div></div>`; x += ws[k] + gap; return o; }).join('');
+  };
+  const ids = P.map((_, i) => i);
+  room.innerHTML = `
+    <div class="face back">${fit(ids.slice(0, 4), 1100, 230, 250)}<i class="base"></i></div>
+    <div class="face left">${fit(ids.slice(4, 12), 1400, 170, 250)}<i class="base"></i></div>
+    <div class="face right">${fit(ids.slice(12, 20), 1400, 170, 250)}<i class="base"></i></div>
+    <div class="face floor"></div><div class="face ceil"></div>`;
+  let zoomed = false;
+  root.addEventListener('pointermove', e => { if (zoomed) return; const r = root.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    room.style.setProperty('--ry', (-x * 40).toFixed(2) + 'deg'); room.style.setProperty('--rx', (y * 5).toFixed(2) + 'deg'); });
+  root.addEventListener('pointerleave', () => { if (!zoomed) { room.style.setProperty('--ry', '0deg'); room.style.setProperty('--rx', '0deg'); } });
+  room.addEventListener('click', e => {
+    const p = e.target.closest('.piece'); if (!p) return; const i = +p.dataset.i, f = p.parentElement.classList;
+    zoomed = true; root.classList.add('zoomed');
+    room.style.setProperty('--ry', (f.contains('left') ? 34 : f.contains('right') ? -34 : 0) + 'deg'); room.style.setProperty('--z', '220px');
+    const h = 420, w = Math.round(Math.min(Math.max(h * RAT[i], 280), 600));
+    near.querySelector('.work').style.width = w + 'px'; near.querySelector('img').src = img(P[i][0]); near.querySelector('.lbl').innerHTML = label(P[i], i);
+  });
+  near.addEventListener('click', () => { zoomed = false; root.classList.remove('zoomed'); room.style.setProperty('--z', '0px'); room.style.setProperty('--ry', '0deg'); });
+})();
+
+/* L · one spotlit piece at a time */
+(() => {
+  const root = document.getElementById('L'), hero = root.querySelector('.hero'), lbl = root.querySelector('.side .lbl'), th = root.querySelector('.thumbs'), cnt = document.getElementById('Lc');
+  th.innerHTML = P.map((p, i) => `<button data-i="${i}" aria-label="${p[1]}"><img src="${img(p[0])}" alt=""></button>`).join('');
+  const btns = [...th.children]; let k = -1, timer;
+  const show = i => {
+    if (i === k) return; k = (i + P.length) % P.length; const p = P[k];
+    hero.classList.add('out'); lbl.classList.add('out');
+    setTimeout(() => {
+      const h = 400, w = Math.round(Math.min(Math.max(h * RAT[k], 260), 560));
+      hero.style.width = w + 'px';
+      hero.innerHTML = `<div class="work"><div class="mat"><img src="${img(p[0])}" alt="${p[1]}"></div></div>`;
+      lbl.innerHTML = label(p, k); cnt.textContent = `${String(k + 1).padStart(2, '0')} / ${P.length}`;
+      btns.forEach((b, j) => b.classList.toggle('on', j === k));
+      hero.classList.remove('out'); lbl.classList.remove('out');
+    }, k === 0 && !hero.innerHTML ? 0 : 450);
+  };
+  const auto = () => { clearInterval(timer); timer = setInterval(() => show(k + 1), 4000); };
+  th.onclick = e => { const b = e.target.closest('button'); if (b) { show(+b.dataset.i); auto(); } };
+  document.getElementById('Lp').onclick = () => { show(k - 1); auto(); };
+  document.getElementById('Ln').onclick = () => { show(k + 1); auto(); };
+  root.tabIndex = 0; root.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { show(k + 1); auto(); } if (e.key === 'ArrowLeft') { show(k - 1); auto(); } });
+  show(0); auto();
+})();
+
+});
+</script>
+</body></html>

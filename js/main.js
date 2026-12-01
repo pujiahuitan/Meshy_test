@@ -10,17 +10,112 @@
     const y = scrollY;
     nav.classList.toggle('is-scrolled', y > 24);
     const bookTop = book.getBoundingClientRect().top;
-    mcta.classList.toggle('is-on', y > innerHeight * .8 && bookTop > innerHeight * .6);
+    if (mcta) mcta.classList.toggle('is-on', y > innerHeight * .8 && bookTop > innerHeight * .6);
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  // active section link
-  const links = $$('.nav__links a');
-  const secObs = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) links.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + e.target.id));
-  }), { rootMargin: '-45% 0px -50% 0px' });
-  links.forEach(a => secObs.observe(document.querySelector(a.getAttribute('href'))));
-  secObs.observe($('.hero'));   // on the cover no nav item is marked (hero has no id → matches none)
+  // active section link: follows the section in the upper part of the screen, with an
+  // underline that slides between items. Sections without a link of their own
+  // (makers, booking) keep the nearest link above them lit.
+  /* ---------- Chapter navigation. Mode comes from ?nav= (lift | top | menu):
+     lift = left ticks; top = links in the top bar with a sliding underline;
+     menu = one "current chapter" button in the top bar that opens the chapter list.
+     In top/menu, 展会信息 opens a sheet over the page instead of scrolling to the bottom. ---------- */
+  const mode = document.documentElement.dataset.nav || 'lift';
+  const heroEl = $('.hero'), lift = $('#lift');
+  const ids = ['prints', 'workflow', 'specs', 'makers', 'demo', 'onsite', 'book'];
+  const secs = ids.map(id => document.getElementById(id));
+  const liftLinks = lift ? $$('a', lift) : [];
+  const topLinks = $$('.nav__links a'), topBar = $('.nav__links');
+  const ind = document.createElement('i'); ind.className = 'nav__ind'; if (topBar) topBar.append(ind);
+  const curBox = $('.nav__cur'), curBtn = $('.nav__curbtn'), menu = $('.nav__menu');
+  const menuLinks = menu ? $$('a', menu) : [];
+  let cur;
+  function spy() {
+    const line = innerHeight * .42; let hit = -1;
+    secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top <= line) hit = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) hit = ids.length - 1;
+    const past = !heroEl || heroEl.getBoundingClientRect().bottom < innerHeight * .5;
+    if (lift) lift.classList.toggle('is-on', past);
+    if (curBox) curBox.classList.toggle('is-on', past);
+    if (hit === cur) return; cur = hit;
+    const id = ids[hit];
+    const mark = list => list.forEach(a => { const on = a.getAttribute('href') === '#' + id; a.classList.toggle('is-active', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    mark(liftLinks); mark(topLinks); mark(menuLinks);
+    const tl = topLinks.find(a => a.classList.contains('is-active'));
+    if (tl) { ind.style.width = tl.offsetWidth + 'px'; ind.style.transform = 'translateX(' + tl.offsetLeft + 'px)'; ind.style.opacity = 1; } else ind.style.opacity = 0;
+    const ml = menuLinks.find(a => a.classList.contains('is-active')) || menuLinks[0];
+    if (curBtn && ml) { curBtn.querySelector('em').textContent = ml.querySelector('em').textContent; curBtn.querySelector('span').textContent = ml.lastChild.textContent; }
+  }
+  const go = el => scrollTo({ top: el.getBoundingClientRect().top + scrollY - (mode === 'tabs' ? 128 : 72), behavior: 'smooth' });
+
+  // booth sheet (top/menu modes): the floor plan from #onsite, shown in place
+  const sheet = $('#bsheet');
+  function openSheet() {
+    const body = $('.bsheet__body', sheet);
+    if (!body.firstChild) { const m = $('#onsite .ev4__map'); if (m) { const c = m.cloneNode(true); c.classList.add('is-in', 'in', 'is-visible'); body.append(c); } }
+    sheet.hidden = false; requestAnimationFrame(() => sheet.classList.add('is-open'));
+    document.documentElement.style.overflow = 'hidden';
+  }
+  function closeSheet() {
+    sheet.classList.remove('is-open'); document.documentElement.style.overflow = '';
+    setTimeout(() => { if (!sheet.classList.contains('is-open')) sheet.hidden = true; }, 320);
+  }
+  if (sheet) {
+    $$('[data-close]', sheet).forEach(b => b.addEventListener('click', closeSheet));
+    sheet.addEventListener('click', e => { if (e.target.closest('a[href="#book"]')) { closeSheet(); } });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
+  }
+  const useSheet = mode !== 'lift' && mode !== 'tabs' && sheet;
+  $$('.nav__out a[data-sheet]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); openSheet(); }));
+  [...liftLinks, ...topLinks, ...menuLinks].forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); if (menu) { menu.hidden = true; curBtn.setAttribute('aria-expanded', 'false'); }
+    if (useSheet && a.hasAttribute('data-sheet')) return openSheet();
+    const t = $(a.getAttribute('href')); if (t) go(t);
+  }));
+  const liftTop = $('.lift__top'); if (liftTop) liftTop.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+  const evtBar = $('.evt__bar');
+  if (evtBar && useSheet) evtBar.addEventListener('click', e => { e.preventDefault(); openSheet(); });
+  if (curBtn) {
+    curBtn.addEventListener('click', e => { e.stopPropagation(); menu.hidden = !menu.hidden; curBtn.setAttribute('aria-expanded', String(!menu.hidden)); });
+    document.addEventListener('click', e => { if (!menu.hidden && !e.target.closest('.nav__cur')) { menu.hidden = true; curBtn.setAttribute('aria-expanded', 'false'); } });
+  }
+  addEventListener('scroll', () => requestAnimationFrame(spy), { passive: true });
+  addEventListener('resize', () => { cur = undefined; spy(); });
+  document.addEventListener('langchange', () => { cur = undefined; spy(); });
+  addEventListener('load', () => { cur = undefined; spy(); });
+  spy();
+
+  /* elevator: floors above the current one read as passed */
+  if (lift) {
+    const foot = $('footer');
+    const past = () => {
+      const k = liftLinks.findIndex(x => x.classList.contains('is-active')); liftLinks.forEach((x, i) => { x.classList.toggle('is-past', i < k); x.dataset.d = k < 0 ? 9 : Math.min(3, Math.abs(i - k)); });
+      // step aside before the dark footer slides under it
+      const lb = lift.getBoundingClientRect(); lift.classList.toggle('is-away', !!foot && foot.getBoundingClientRect().top < lb.bottom + 24);
+      if (pill) {
+        // tabs keep 5 floors; 格式与软件 lights 核心功能 and 预约体验 lights 展会信息 (booking lives on the green button)
+        const at = ids.indexOf((liftLinks[k] || {}).hash ? liftLinks[k].hash.slice(1) : '');
+        const a = tabLinks.filter(x => ids.indexOf(x.hash.slice(1)) <= at).pop();
+        tabLinks.forEach(x => x.classList.toggle('is-on', x === a)); lift.classList.toggle('has-on', !!a);
+        if (!a) return; pill.style.width = a.offsetWidth + 'px'; pill.style.transform = `translateX(${a.offsetLeft}px)`;
+        // keep the current tab in view when the row scrolls sideways (narrow screens)
+        if (lift.scrollWidth > lift.clientWidth) lift.scrollTo({ left: a.offsetLeft - (lift.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' }); }
+    };
+    const pill = mode === 'tabs' ? Object.assign(document.createElement('i'), { className: 'lift__pill' }) : null;
+    const tabLinks = liftLinks.filter(x => !['#specs', '#book'].includes(x.hash));
+    if (mode === 'tabs') liftLinks.forEach(x => { if (!tabLinks.includes(x)) x.hidden = true; });
+    if (pill) { lift.prepend(pill); addEventListener('resize', past); document.addEventListener('langchange', () => setTimeout(past, 0)); }
+    addEventListener('scroll', () => requestAnimationFrame(past), { passive: true }); past();
+  }
+
+  /* ---------- Reading progress: thin line along the bottom of the top nav ---------- */
+  const navBar = $('.nav__bar');
+  if (navBar) {
+    const prog = () => { const max = document.documentElement.scrollHeight - innerHeight; navBar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, scrollY / max) : 0) + ')'; };
+    addEventListener('scroll', () => requestAnimationFrame(prog), { passive: true });
+    addEventListener('resize', prog); prog();
+  }
 
   /* ---------- Reveal (layer-by-layer) ---------- */
   const revObs = new IntersectionObserver(es => es.forEach(e => {
@@ -39,22 +134,48 @@
   new Set($$('.reveal').map(el => el.parentElement)).forEach(p => revParent.observe(p));
 
   /* ---------- Hero typing prompt ---------- */
-  const prompts = [
-    'Make a wavy chair, ready to print.',
-    'A ripple vase for dried flowers.',
-    'A dragon phone stand, no supports.',
-    'Replace the broken knob on my drawer.',
-  ];
+  const PROMPTS = {
+    // all about the chair on the cover, so the words match the picture
+    en: ['Make a wavy chair, ready to print.', 'Wavy chair, scaled to fit a 25 cm bed.', 'Make the backrest a lattice.', 'Split the chair so it prints without supports.'],
+    zh: ['一把波浪形的椅子，直接能打印。', '波浪椅，缩到 25 厘米的打印板能放下。', '把靠背做成镂空网格。', '把椅子拆开，打印不用加支撑。'],
+  };
+  const prompts = () => PROMPTS[document.documentElement.lang === 'en' ? 'en' : 'zh'];
   const typed = $('#typed');
-  if (reduce) typed.textContent = prompts[0];
-  else (async function loop(i = 0) {
-    const t = prompts[i % prompts.length];
-    for (let k = 1; k <= t.length; k++) { typed.textContent = t.slice(0, k); await wait(38 + Math.random() * 40); }
+  let typeRun = 0;
+  async function typeLoop(id, i = 0) {
+    const list = prompts(), t = list[i % list.length];
+    for (let k = 1; k <= t.length; k++) { if (id !== typeRun) return; typed.textContent = t.slice(0, k); await wait(38 + Math.random() * 40); }
     await wait(2200);
-    for (let k = t.length; k >= 0; k--) { typed.textContent = t.slice(0, k); await wait(14); }
-    await wait(300); loop(i + 1);
-  })();
+    for (let k = t.length; k >= 0; k--) { if (id !== typeRun) return; typed.textContent = t.slice(0, k); await wait(14); }
+    await wait(300); if (id === typeRun) typeLoop(id, i + 1);
+  }
+  const startTyping = () => { typeRun++; if (reduce) typed.textContent = prompts()[0]; else typeLoop(typeRun); };
+  startTyping();
+  document.addEventListener('langchange', startTyping);
   function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  /* ---------- Hero: keep the whole build plate on screen at any width ---------- */
+  // The plate's right corner sits at ~97% of the image width. Measure it and slide the image
+  // left (CSS `translate`, which stacks on top of the existing transform) just enough.
+  const fitHero = () => {
+    const img = $('#heroImg'); if (!img) return;
+    img.style.setProperty('--hx', '0px'); img.style.setProperty('--hs', '1');   // printer keeps its size
+    if (matchMedia('(max-width: 960px)').matches) return;
+    const tr = img.style.transition; img.style.transition = 'none';
+    const vw = document.documentElement.clientWidth;
+    const p = $('.hero__prompt')?.getBoundingClientRect(); const copyR = (p ? p.right : 0) + 24;
+    const r = img.getBoundingClientRect();
+    // slide left so the plate stays on screen (its last few % fade out softly), but not under the prompt
+    let dx = Math.min(0, vw - 8 - r.right);
+    if (r.left + dx < copyR) dx = Math.min(0, copyR - r.left);
+    img.style.setProperty('--hx', `${Math.round(dx)}px`);
+    // fade the plate out just before the screen edge, so it eases off instead of being sliced
+    const end = Math.min(100, (vw - 4 - (r.left + dx)) / r.width * 100);
+    img.style.setProperty('--fade-end', end.toFixed(2) + '%');
+    img.style.setProperty('--fade-start', Math.max(0, end - 7).toFixed(2) + '%');
+    void img.offsetWidth; img.style.transition = tr;
+  };
+  fitHero(); addEventListener('resize', fitHero); addEventListener('load', fitHero);
 
   /* ---------- Hero tilt ---------- */
   const heroImg = $('#heroImg');
@@ -79,7 +200,7 @@
   $$('[data-count]').forEach(el => cntObs.observe(el));
 
   /* ---------- .ics download ---------- */
-  $('#icsBtn').addEventListener('click', () => {
+  $('#icsBtn')?.addEventListener('click', () => {
     const ics = [
       'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Meshy//TCT2027//EN', 'BEGIN:VEVENT',
       'UID:meshy-tct2027-b10', 'DTSTAMP:20261201T000000Z',

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>页内导航 · 草稿</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css">
+<style>
+body { margin:0; background:#E9E8E2; font-family:var(--font-body); color:var(--ink); padding:40px 32px 80px; }
+h1 { font:700 28px var(--font-display); margin:0 0 6px; } .lead { color:var(--ink-3); margin:0 0 36px; }
+.board { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:40px 32px; max-width:1280px; margin:0 auto; }
+@media (max-width:1000px){ .board{ grid-template-columns:1fr; } }
+.art > h2 { font:700 16px var(--font-display); margin:0 0 4px; } .art > p { margin:0 0 12px; color:var(--ink-3); font-size:13px; line-height:1.6; }
+
+/* mini page */
+.pg { position:relative; aspect-ratio:16/10; border-radius:16px; background:#fff; overflow:hidden; box-shadow:0 10px 30px -14px rgba(44,53,34,.3); }
+.tn { position:absolute; inset:0 0 auto; height:38px; display:flex; align-items:center; gap:22px; padding:0 18px; border-bottom:1px solid rgba(44,53,34,.08); background:#fff; z-index:3; font-size:10.5px; color:var(--ink-3); }
+.tn b { font:800 12px var(--font-display); color:var(--ink); margin-right:6px; }
+.tn { gap:14px; white-space:nowrap; } .tn i { white-space:nowrap; }
+.tn span { position:relative; height:38px; display:flex; align-items:center; }
+.tn span.on { color:var(--ink); } .tn span.on::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--olive-500); }
+.tn i { margin-left:auto; height:20px; padding:0 10px; border-radius:5px; background:var(--lime); display:flex; align-items:center; font-style:normal; color:var(--ink); font-weight:600; }
+.ct { position:absolute; inset:38px 0 0; padding:22px 64px; }
+.ct .h { width:46%; height:16px; border-radius:4px; background:#2C3522; opacity:.85; margin-bottom:10px; }
+.ct .s { width:30%; height:7px; border-radius:4px; background:rgba(44,53,34,.18); margin-bottom:18px; }
+.ct .g { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.ct .g div { aspect-ratio:4/3; border-radius:10px; background:#F1F1EC; }
+
+/* A: progress line under the top nav */
+.pa .bar { position:absolute; left:0; top:37px; height:2px; width:46%; background:var(--lime-deep, #A8D43A); z-index:4; }
+.pa .cur { position:absolute; left:50%; top:46px; transform:translateX(-50%); z-index:4; font-size:10px; padding:4px 10px; border-radius:999px; background:#F4F4EF; color:var(--ink-3); }
+.pa .cur b { color:var(--ink); font-weight:600; }
+
+/* B: bottom dock */
+.dock { position:absolute; left:50%; bottom:16px; transform:translateX(-50%); z-index:4; display:flex; gap:2px; padding:4px; border-radius:999px; background:rgba(44,53,34,.92); box-shadow:0 10px 24px -8px rgba(0,0,0,.4); }
+.dock span { padding:6px 11px; border-radius:999px; font-size:10px; color:rgba(255,255,255,.6); white-space:nowrap; }
+.dock span.on { background:var(--lime); color:var(--ink); font-weight:600; }
+
+/* C: left hairline contents */
+.toc { position:absolute; left:16px; top:50%; transform:translateY(-40%); z-index:4; display:grid; gap:9px; padding-left:10px; border-left:1px solid rgba(44,53,34,.12); font-size:9.5px; color:rgba(44,53,34,.38); }
+.toc span { position:relative; } .toc span.on { color:var(--ink); font-weight:600; }
+.toc span.on::before { content:""; position:absolute; left:-11px; top:-2px; bottom:-2px; width:2px; border-radius:2px; background:var(--olive-500); }
+.pc .ct { padding-left:96px; }
+
+/* D: right ruler ticks */
+.rul { position:absolute; right:14px; top:50%; transform:translateY(-40%); z-index:4; display:grid; gap:10px; justify-items:end; }
+.rul span { display:flex; align-items:center; gap:7px; font-size:9.5px; color:transparent; }
+.rul span::after { content:""; width:10px; height:2px; border-radius:2px; background:rgba(44,53,34,.2); }
+.rul span.on { color:var(--ink); font-weight:600; } .rul span.on::after { width:22px; background:var(--olive-500); }
+</style></head>
+<body>
+<h1>页内导航 · 四种做法</h1>
+<p class="lead">右侧那块白卡片去掉，换成下面任意一种。都是示意图，选一个我再放进页面。</p>
+<div class="board">
+
+  <section class="art">
+    <h2>A · 不加侧边，顶导航就是电梯</h2>
+    <p>顶导航已经会跟着内容走（下划线），再在导航下沿加一条很细的阅读进度线。最干净，也是飞书、Apple 产品页的做法。</p>
+    <div class="pg pa">
+      <div class="tn"><b>Meshy</b><span>展会信息</span><span>打印作品</span><span class="on">核心功能</span><span>用户案例</span><span>在线体验</span><i>预约 B10 体验</i></div>
+      <div class="bar"></div>
+      <div class="ct"><div class="h"></div><div class="s"></div><div class="g"><div></div><div></div></div></div>
+    </div>
+  </section>
+
+  <section class="art">
+    <h2>B · 底部悬浮胶囊</h2>
+    <p>过了首屏，底部中间浮出一条深色胶囊，当前章节亮绿色。手机上也能用，很多产品发布页这样做。</p>
+    <div class="pg">
+      <div class="tn"><b>Meshy</b><span>展会信息</span><span>打印作品</span><span class="on">核心功能</span><span>用户案例</span><span>在线体验</span><i>预约 B10 体验</i></div>
+      <div class="ct"><div class="h"></div><div class="s"></div><div class="g"><div></div><div></div></div></div>
+      <div class="dock"><span>展会信息</span><span>打印作品</span><span class="on">核心功能</span><span>用户案例</span><span>在线体验</span><span>预约</span></div>
+    </div>
+  </section>
+
+  <section class="art">
+    <h2>C · 左侧细线目录</h2>
+    <p>没有卡片、没有底色，只有一根细线和几行小字，像文档目录。当前章节变黑，左边一小段绿线。</p>
+    <div class="pg pc">
+      <div class="tn"><b>Meshy</b><span>展会信息</span><span>打印作品</span><span class="on">核心功能</span><span>用户案例</span><span>在线体验</span><i>预约 B10 体验</i></div>
+      <div class="toc"><span>展会信息</span><span>打印作品</span><span class="on">核心功能</span><span>用户案例</span><span>在线体验</span><span>预约体验</span></div>
+      <div class="ct"><div class="h"></div><div class="s"></div><div class="g"><div></div><div></div></div></div>
+    </div>
+  </section>
+
+  <section class="art">
+    <h2>D · 右侧刻度</h2>
+    <p>右边只有几道短横线，像尺子刻度；当前那道变长变绿，旁边显示章节名，其余鼠标移上去才出字。最不抢眼。</p>
+    <div class="pg">
+      <div class="tn"><b>Meshy</b><span>展会信息</span><span>打印作品</span><span class="on">核心功能</span><span>用户案例</span><span>在线体验</span><i>预约 B10 体验</i></div>
+      <div class="ct"><div class="h"></div><div class="s"></div><div class="g"><div></div><div></div></div></div>
+      <div class="rul"><span>展会信息</span><span>打印作品</span><span class="on">核心功能</span><span>用户案例</span><span>在线体验</span><span>预约体验</span></div>
+    </div>
+  </section>
+
+</div>
+</body></html>

@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>动效草稿 · Meshy × TCT 2027</title>
+<base href="../">
+<link rel="stylesheet" href="css/tokens.css">
+<style>
+  /* Canvas: a design-tool style board. Each artboard is a live motion draft. */
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #EDEDE8; color: var(--ink); font-family: var(--font-body);
+    background-image: radial-gradient(rgba(44,53,34,.13) 1px, transparent 1px); background-size: 22px 22px; }
+  .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 16px; padding: 14px 28px;
+    background: rgba(237,237,232,.88); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(44,53,34,.08); }
+  .top img { height: 22px; }
+  .top b { font: 600 15px var(--font-display); }
+  .top span { font-size: 13px; color: var(--ink-3); }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); gap: 56px 40px; padding: 48px 28px 96px; max-width: 1320px; margin: 0 auto; }
+  .ab { display: grid; gap: 10px; }
+  .ab__label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 500 12px var(--font-mono); letter-spacing: .04em; color: var(--ink-3); }
+  .ab__label b { color: var(--olive-600); font-weight: 600; }
+  .ab__frame { position: relative; aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden; background: var(--white);
+    box-shadow: 0 1px 0 rgba(44,53,34,.06), 0 18px 40px -24px rgba(44,53,34,.35); }
+  .ab__frame--dark { background: #121212; }
+  .ab__note { display: grid; gap: 4px; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+  .ab__note h3 { margin: 0; font: 600 17px/1.3 var(--font-display); color: var(--ink); }
+  .ab__note em { font-style: normal; color: var(--ink-3); font-size: 12.5px; }
+  .hint { position: absolute; right: 12px; bottom: 10px; font: 500 11px var(--font-mono); color: var(--ink-3); letter-spacing: .04em; pointer-events: none; }
+  .ab__frame--dark .hint { color: #77756E; }
+
+  /* A · glyph scramble headline */
+  .gl { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 14px; padding: 24px; }
+  .gl h2 { margin: 0; font: 800 clamp(34px, 5vw, 58px)/1 var(--font-display); letter-spacing: -.03em; color: var(--olive-700); }
+  .gl h2 .s { color: var(--olive-500); }
+  .gl p { margin: 0; font: 500 14px var(--font-mono); color: var(--ink-3); }
+  .gl i { font-style: normal; color: var(--lime-deep); }
+
+  /* B · particles → model */
+  #pc { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ag { position: absolute; left: 0; right: 0; bottom: 0; top: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 16px; transition: opacity 500ms, transform 500ms; }
+  .ag__wait { position: absolute; left: 50%; top: 50%; z-index: 2; transform: translate(-50%, -50%); padding: 8px 14px; border-radius: 999px; background: rgba(0,0,0,.6); font: 500 13px var(--font-body); color: #D9D7D0; opacity: 0; transition: opacity 400ms; pointer-events: none; }
+  .ag__wait.is-on { opacity: 1; animation: agDot 1.2s infinite; }
+  .ag.is-gone { opacity: 0; transform: translateY(8px); pointer-events: none; }
+  .ag__log { display: flex; flex-direction: column; gap: 8px; }
+  .ag__msg { max-width: 78%; padding: 8px 12px; border-radius: 14px; font: 500 13px/1.4 var(--font-body); animation: agIn 320ms var(--ease-out) both; }
+  .ag__msg--me { align-self: flex-end; background: var(--lime); color: var(--ink); border-bottom-right-radius: 4px; }
+  .ag__msg--ai { align-self: flex-start; background: #2A2A28; color: #E4E2DA; border-bottom-left-radius: 4px; }
+  .ag__msg--img { padding: 5px; background: var(--white); }
+  .ag__msg--img img { display: block; width: 120px; border-radius: 9px; }
+  .ag__msg--img small { display: block; padding: 4px 4px 1px; font: 500 11px var(--font-mono); color: var(--ink-3); }
+  .ag__dots i { display: inline-block; width: 5px; height: 5px; margin-right: 3px; border-radius: 50%; background: #C9C7C0; animation: agDot 1s infinite; }
+  .ag__dots i:nth-child(2) { animation-delay: .15s; } .ag__dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes agDot { 50% { opacity: .2; } }
+  @keyframes agIn { from { opacity: 0; transform: translateY(6px); } }
+  .ag__bar { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 8px; border-radius: 999px; background: rgba(255,255,255,.96); font: 500 13px var(--font-body); color: var(--ink); }
+  .ag__clip { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--paper-2); color: var(--ink-2); font-size: 15px; }
+  .ag__clip.is-on { background: var(--olive-300); color: var(--ink); }
+  .ag__in { flex: 0 1 auto; white-space: nowrap; overflow: hidden; }
+  .ag__in:empty::before { content: "描述你想要的，或上传参考图"; color: var(--ink-3); }
+  .ag__send { margin-left: auto; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--lime); font-weight: 700; }
+  .pc__prompt { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: inline-flex; align-items: center; min-width: 40px; padding: 9px 14px; border-radius: 999px; background: rgba(255,255,255,.95); font: 500 13px var(--font-body); color: var(--ink); white-space: nowrap; transition: opacity 500ms, transform 500ms; }
+  .pc__prompt.is-sent { opacity: .0; transform: translate(-50%, 8px); }
+  .pc__caret { display: inline-block; width: 1.5px; height: 14px; margin-left: 2px; background: var(--olive-500); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* C · orbit sphere of prints */
+  .orb { position: absolute; inset: 0; perspective: 900px; cursor: grab; display: grid; place-items: center; background: radial-gradient(60% 60% at 50% 50%, #FFFFFF, #F1F1EC); }
+  .orb__ball { position: relative; width: 1px; height: 1px; transform-style: preserve-3d; }
+  .orb__ball img { position: absolute; width: 74px; height: 56px; margin: -28px 0 0 -37px; object-fit: cover; border-radius: 6px; backface-visibility: hidden; box-shadow: 0 4px 10px rgba(0,0,0,.12); }
+  .orb__cap { position: absolute; left: 18px; bottom: 16px; font: 700 22px/1.1 var(--font-display); color: var(--olive-700); }
+
+  /* D · card story (stack that deals out) */
+  .cs { position: absolute; inset: 0; display: grid; place-items: center; background: var(--paper-2); cursor: pointer; }
+  .cs__card { position: absolute; width: 38%; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; background: var(--white); box-shadow: 0 16px 30px -14px rgba(44,53,34,.4);
+    transition: transform 700ms cubic-bezier(.2,.8,.2,1), opacity 500ms; }
+  .cs__card img { width: 100%; height: 78%; object-fit: cover; display: block; }
+  .cs__card p { margin: 0; padding: 8px 10px; font: 600 13px/1.3 var(--font-display); }
+  .cs__card p span { display: block; font: 400 11px var(--font-body); color: var(--ink-3); }
+
+  /* E · exploded parts around the model (Auto Split) */
+  .ex { position: absolute; inset: 0; background: radial-gradient(70% 70% at 50% 45%, #2A2A28, #121212); }
+  .ex img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: transform 900ms cubic-bezier(.2,.8,.2,1); }
+  .ex__lab { position: absolute; font: 500 11px var(--font-mono); color: var(--lime); letter-spacing: .04em; opacity: 0; transition: opacity 400ms 300ms; white-space: nowrap; }
+  .ex__lab::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--lime); vertical-align: 1px; }
+  .ex.is-open .ex__lab { opacity: 1; }
+
+  /* F · layer-by-layer build on scroll / drag */
+  .ly { position: absolute; inset: 0; background: #F4F3EE; }
+  .ly img { position: absolute; inset: 6% 18% 14%; width: 64%; height: 80%; object-fit: cover; border-radius: 10px; }
+  .ly__ghost { filter: grayscale(1) contrast(.6) brightness(1.25); opacity: .35; }
+  .ly__real { clip-path: inset(var(--cut, 100%) 0 0 0); }
+  .ly__lines { position: absolute; inset: 6% 18% 14%; border-radius: 10px; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.0) 0 3px, rgba(255,255,255,.18) 3px 4px); clip-path: inset(var(--cut, 100%) 0 0 0); mix-blend-mode: overlay; }
+  .ly__nozzle { position: absolute; left: 14%; right: 14%; height: 2px; top: calc(6% + 80% * var(--p, 0) / 100 * 0 + (86% - 80% * var(--p, 0))); background: var(--lime-deep); box-shadow: 0 0 14px 3px rgba(205,240,105,.7); }
+  .ly__bar { position: absolute; left: 18%; right: 18%; bottom: 5%; display: flex; align-items: center; gap: 10px; font: 500 12px var(--font-mono); color: var(--ink-2); }
+  .ly__bar input { flex: 1; accent-color: var(--olive-500); }
+
+  /* G · magnetic print cards with depth on hover */
+  .mg { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 26px; background: var(--white); perspective: 900px; }
+  .mg__c { position: relative; border-radius: 12px; overflow: hidden; transform-style: preserve-3d; transition: transform 200ms ease-out; background: var(--paper-2); }
+  .mg__c img { width: 100%; height: 100%; object-fit: cover; display: block; transform: translateZ(0) scale(1.04); transition: transform 200ms ease-out; }
+  .mg__c span { position: absolute; left: 10px; bottom: 10px; padding: 5px 9px; border-radius: 999px; background: rgba(255,255,255,.92); font: 500 11px var(--font-body); transform: translateZ(30px); }
+
+  @media (prefers-reduced-motion: reduce) { .cs__card, .ex img, .mg__c, .mg__c img { transition: none; } }
+</style>
+</head>
+<body>
+<header class="top"><img src="assets/meshy-logo.png" alt="Meshy"><b>动效草稿</b><span>参考 motionsites.ai · 按本站风格改写 · 每块画板都可以直接交互</span></header>
+
+<main class="board">
+
+  <!-- A -->
+  <section class="ab">
+    <div class="ab__label"><span><b>A</b> · 封面标题 · 乱码落定</span><span>参考 Glyph Animals</span></div>
+    <div class="ab__frame" id="glyph">
+      <div class="gl"><h2><span class="s" data-t="One sentence in.">One sentence in.</span><br><span data-t="Print out.">Print out.</span></h2><p>一句话 <i>→</i> 模型 <i>→</i> 实物</p></div>
+      <span class="hint">悬停重播</span>
+    </div>
+    <div class="ab__note"><h3>字符先乱跳，再一个个落定</h3>像模型被"算"出来一样；只在封面出现一次，不抢后面的内容。<em>用在：封面主标题</em></div>
+  </section>
+
+  <!-- B -->
+  <section class="ab">
+    <div class="ab__label"><span><b>B</b> · Agent 对话 → 粒子汇成模型</span><span>参考 Particle Brain / Particle Self</span></div>
+    <div class="ab__frame ab__frame--dark"><canvas id="pc"></canvas><span class="ag__wait" id="agWait">生成模型中…</span>
+      <div class="ag" id="ag">
+        <div class="ag__log" id="agLog"></div>
+        <div class="ag__bar"><span class="ag__clip" aria-hidden="true">＋</span><span class="ag__in" id="agIn"></span><i class="pc__caret"></i><span class="ag__send">↑</span></div>
+      </div><span class="hint">点击重播</span></div>
+    <div class="ab__note"><h3>和 Agent 对话：传一张参考图，说一句短话</h3>先上传草图、再打字发送；对话收起，显示"生成模型中…"，细小的灰点从对话框往上飘，落成模型轮廓，再换成真实模型图。<em>用在：打印作品 · 第 1 格</em></div>
+  </section>
+
+  <!-- C -->
+  <section class="ab">
+    <div class="ab__label"><span><b>C</b> · 作品球</span><span>参考 Orbit Sphere</span></div>
+    <div class="ab__frame"><div class="orb" id="orb"><div class="orb__ball" id="ball"></div></div><span class="orb__cap">都是<br>打出来的。</span><span class="hint">拖动旋转</span></div>
+    <div class="ab__note"><h3>所有打印实拍排成一个会转的球</h3>拖得动，松手后慢慢自转；点某一张可以放大看。适合把零散的实拍一次性"秀肌肉"。<em>用在：打印作品 · 作品墙</em></div>
+  </section>
+
+  <!-- D -->
+  <section class="ab">
+    <div class="ab__label"><span><b>D</b> · 卡片发牌</span><span>参考 Card Story</span></div>
+    <div class="ab__frame"><div class="cs" id="cs"></div><span class="hint">点击翻下一张</span></div>
+    <div class="ab__note"><h3>一叠卡片，滚动时一张张发出来</h3>每张是一个 FDM 用例；在手机上比两列网格更省空间，也更有节奏。<em>用在：不只是摆件</em></div>
+  </section>
+
+  <!-- E -->
+  <section class="ab">
+    <div class="ab__label"><span><b>E</b> · 部件环绕展开</span><span>参考 Chef Stack</span></div>
+    <div class="ab__frame"><div class="ex" id="ex"></div><span class="hint">悬停展开</span></div>
+    <div class="ab__note"><h3>悬停时部件向外散开，标出名字</h3>比现在的逐帧更直接：一眼看到"拆成了哪几块"。<em>用在：核心功能 · 自动拆件</em></div>
+  </section>
+
+  <!-- F -->
+  <section class="ab">
+    <div class="ab__label"><span><b>F</b> · 逐层打印</span><span>参考 Sun Timeline（滚动驱动）</span></div>
+    <div class="ab__frame"><div class="ly" id="ly" style="--cut:100%">
+      <img class="ly__ghost" src="assets/showcase/fdm-castle.webp" alt="">
+      <img class="ly__real" src="assets/showcase/fdm-castle.webp" alt="灰色 PLA 城堡">
+      <span class="ly__lines"></span>
+      <label class="ly__bar">层 <input type="range" id="lyR" min="0" max="100" value="0"> <span id="lyN">0 / 240</span></label>
+    </div></div>
+    <div class="ab__note"><h3>往下滚，城堡一层层"打"出来</h3>滚动进度 = 打印进度，带层数读数；没打到的部分是半透明灰模。<em>用在：打印作品 或 展会信息（现场打印）</em></div>
+  </section>
+
+  <!-- G -->
+  <section class="ab">
+    <div class="ab__label"><span><b>G</b> · 卡片随鼠标倾斜</span><span>参考 Infinite Gallery 的悬停</span></div>
+    <div class="ab__frame"><div class="mg" id="mg"></div><span class="hint">移动鼠标</span></div>
+    <div class="ab__note"><h3>鼠标经过时卡片微微倾斜、标签浮起</h3>很轻的立体感，让静态照片"摸得到"；手机上不启用。<em>用在：创作者评价 / 用例卡</em></div>
+  </section>
+
+</main>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  /* A · glyph scramble */
+  const G = '▚▞▖▗▘▙▛▜▟#%&@*+=<>/\\';
+  async function scramble(el) {
+    const t = el.dataset.t; const order = [...t].map((_, i) => i);
+    for (let f = 0; f <= t.length + 10; f++) {
+      el.textContent = [...t].map((c, i) => c === ' ' ? ' ' : (i < f - 8 ? c : G[(Math.random() * G.length) | 0])).join('');
+      await sleep(34);
+    }
+    el.textContent = t;
+  }
+  const glyph = document.getElementById('glyph');
+  const runGlyph = () => glyph.querySelectorAll('[data-t]').forEach((el, i) => setTimeout(() => scramble(el), i * 300));
+  if (!reduce) { runGlyph(); glyph.addEventListener('mouseenter', runGlyph); }
+
+  /* B · agent chat: upload a reference image, type a short prompt, the agent answers,
+         then soft points drift up from the chat and settle into the model */
+  const cv = document.getElementById('pc'), ctx = cv.getContext('2d');
+  const wait = document.getElementById('agWait'), ag = document.getElementById('ag'), log = document.getElementById('agLog'), input = document.getElementById('agIn'), clip = ag.querySelector('.ag__clip');
+  const PROMPT = 'A dragon attacking a village';
+  const img = new Image(); img.src = 'assets/showcase/model-scene.webp';
+  let pts = [], t0 = 0, W = 0, H = 0, box = null, run = 0;
+  function size() { const r = cv.getBoundingClientRect(); const d = Math.min(devicePixelRatio, 2); W = cv.width = r.width * d; H = cv.height = r.height * d; }
+  function sample() {
+    const s = Math.min(W * .8 / img.width, H * .7 / img.height); const w = img.width * s, h = img.height * s;
+    box = { x: (W - w) / 2, y: (H - h) / 2, w, h };
+    const oc = document.createElement('canvas'); const step = Math.max(5, Math.round(W / 110));
+    oc.width = w | 0; oc.height = h | 0; const o = oc.getContext('2d'); o.drawImage(img, 0, 0, w, h);
+    const d = o.getImageData(0, 0, oc.width, oc.height).data; pts = [];
+    for (let y = 0; y < oc.height; y += step) for (let x = 0; x < oc.width; x += step) {
+      const i = (y * oc.width + x) * 4;
+      if (d[i + 3] > 140 && d[i] > 80) pts.push({ tx: box.x + x, ty: box.y + y, x: W * (.35 + Math.random() * .6), y: H * (.72 + Math.random() * .22), d: Math.random() * .35 });
+    }
+  }
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  function frame(now, id) {
+    if (id !== run) return;
+    const t = (now - t0) / 2200; ctx.clearRect(0, 0, W, H);
+    const dot = Math.max(1, W / 700); ctx.fillStyle = '#D9D7CF';
+    for (const p of pts) { const k = ease(Math.min(1, Math.max(0, (t - p.d) / .65))); ctx.globalAlpha = .25 + .5 * k * (1 - Math.max(0, t - 1) * 1.6); ctx.fillRect(p.x + (p.tx - p.x) * k, p.y + (p.ty - p.y) * k, dot, dot); }
+    if (t > .95) { ctx.globalAlpha = Math.min(1, (t - .95) / .6); ctx.drawImage(img, box.x, box.y, box.w, box.h); }
+    ctx.globalAlpha = 1;
+    if (t < 1.7) requestAnimationFrame(n => frame(n, id));
+  }
+  const say = (cls, html) => { const m = document.createElement('div'); m.className = 'ag__msg ' + cls; m.innerHTML = html; log.append(m); return m; };
+  async function runPc() {
+    const id = ++run, ok = () => id === run, w = ms => sleep(reduce ? 0 : ms);
+    size(); ctx.clearRect(0, 0, W, H); log.innerHTML = ''; input.textContent = ''; ag.classList.remove('is-gone'); wait.classList.remove('is-on');
+    await w(400); if (!ok()) return;
+    clip.classList.add('is-on'); await w(500); clip.classList.remove('is-on');                  // attach the sketch
+    say('ag__msg--me ag__msg--img', '<img src="assets/showcase/sketch-scene.webp" alt="参考图"><small>sketch.png · 参考图</small>');
+    await w(500);
+    for (let n = 1; n <= PROMPT.length; n++) { if (!ok()) return; input.textContent = PROMPT.slice(0, n); await w(42); }
+    await w(350); if (!ok()) return;
+    input.textContent = ''; say('ag__msg--me', PROMPT);                                          // send
+    await w(500); if (!ok()) return;
+    ag.classList.add('is-gone'); wait.classList.add('is-on');                                    // chat clears → "generating…"
+    sample(); t0 = performance.now(); requestAnimationFrame(n => frame(n, id));
+    await w(2300); if (!ok()) return;
+    wait.classList.remove('is-on');                                                              // model done
+  }
+  const startPc = () => (img.complete ? runPc() : (img.onload = runPc));
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); startPc(); } }).observe(cv);
+  cv.parentElement.addEventListener('click', startPc);
+
+  /* C · orbit sphere */
+  const pics = ['print-dragon','print-town','print-villager','print-scene','fdm-castle','fdm-sign','fdm-buffalo','uc-wearables','maker-chad','maker-thorns','maker-westedge','uc-minis','uc-accessories','uc-sculpture','fdm-toy','fdm-castle-model','fdm-buffalo-model','sketch-scene'];
+  const ball = document.getElementById('ball'), N = 42, R = 150;
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = Math.PI * (3 - Math.sqrt(5)) * i;
+    const lat = Math.asin(y) * 180 / Math.PI, lon = th * 180 / Math.PI;
+    const el = document.createElement('img'); el.src = `assets/showcase/${pics[i % pics.length]}.webp`; el.alt = ''; el.loading = 'lazy';
+    el.style.transform = `rotateY(${lon}deg) rotateX(${lat}deg) translateZ(${R}px)`; ball.append(el);
+  }
+  let rx = -12, ry = 0, vx = 0, vy = .18, drag = null;
+  const orb = document.getElementById('orb');
+  orb.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; orb.setPointerCapture(e.pointerId); orb.style.cursor = 'grabbing'; });
+  orb.addEventListener('pointermove', e => { if (!drag) return; vy = (e.clientX - drag[0]) * .25; vx = -(e.clientY - drag[1]) * .25; drag = [e.clientX, e.clientY]; });
+  orb.addEventListener('pointerup', () => { drag = null; orb.style.cursor = ''; });
+  (function spin() { ry += vy; rx = Math.max(-40, Math.min(40, rx + vx)); if (!drag) { vy += (.18 - vy) * .02; vx *= .92; }
+    ball.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`; if (!reduce) requestAnimationFrame(spin); })();
+
+  /* D · card story */
+  const cards = [['fdm-castle','照片变摆件','灰色 PLA'],['fdm-sign','课堂教具','白色 PLA · 拓竹'],['fdm-buffalo','文化手作','橙色 PLA'],['uc-wearables','可穿戴','PLA 戒指']];
+  const cs = document.getElementById('cs'); let top = 0;
+  cards.forEach(([f, h, s]) => { const c = document.createElement('div'); c.className = 'cs__card'; c.innerHTML = `<img src="assets/showcase/${f}.webp" alt=""><p>${h}<span>${s}</span></p>`; cs.append(c); });
+  const els = [...cs.children];
+  function layout() {
+    els.forEach((c, i) => {
+      const k = (i - top + els.length) % els.length;
+      c.style.zIndex = 10 - k;
+      c.style.transform = k === 0 ? 'translate(-8%, 0) rotate(-4deg)' : `translate(${14 + k * 9}%, ${k * 3}%) rotate(${k * 4}deg) scale(${1 - k * .05})`;
+      c.style.opacity = k > 3 ? 0 : 1;
+    });
+  }
+  layout(); cs.addEventListener('click', () => { top = (top + 1) % els.length; layout(); });
+  if (!reduce) setInterval(() => { if (!cs.matches(':hover')) { top = (top + 1) % els.length; layout(); } }, 2600);
+
+  /* E · exploded parts */
+  const ex = document.getElementById('ex');
+  const parts = [['base','底座',[0,14]],['tail','尾巴',[16,6]],['body','身体',[-2,-2]],['wing-p','左翼',[-18,-8]],['wing-g','右翼',[18,-8]],['horns','鹿角',[-6,-18]]];
+  const labPos = { base: [42, 90], tail: [72, 56], body: [44, 50], 'wing-p': [12, 30], 'wing-g': [76, 24], horns: [26, 6] };
+  parts.forEach(([k, zh, v]) => {
+    const im = document.createElement('img'); im.src = `assets/print/split-parts/${k}.webp`; im.alt = ''; im.dataset.v = v; ex.append(im);
+    const l = document.createElement('span'); l.className = 'ex__lab'; l.textContent = zh; l.style.left = labPos[k][0] + '%'; l.style.top = labPos[k][1] + '%'; ex.append(l);
+  });
+  const open = on => { ex.classList.toggle('is-open', on); ex.querySelectorAll('img').forEach(im => { const [x, y] = im.dataset.v.split(',').map(Number); im.style.transform = on ? `translate(${x}%, ${y}%)` : 'none'; }); };
+  ex.addEventListener('mouseenter', () => open(true)); ex.addEventListener('mouseleave', () => open(false));
+  ex.addEventListener('click', () => open(!ex.classList.contains('is-open')));
+
+  /* F · layer by layer */
+  const ly = document.getElementById('ly'), lyR = document.getElementById('lyR'), lyN = document.getElementById('lyN');
+  const setLy = p => { ly.style.setProperty('--cut', (100 - p) + '%'); lyN.textContent = `${Math.round(p * 2.4)} / 240`; };
+  lyR.addEventListener('input', () => { auto = false; setLy(+lyR.value); });
+  let auto = !reduce, p = 0; (function run() { if (!auto) return; p = (p + .35) % 112; const v = Math.min(100, p); lyR.value = v; setLy(v); requestAnimationFrame(run); })();
+  if (reduce) setLy(100);
+
+  /* G · tilt cards */
+  const mg = document.getElementById('mg');
+  [['print-dragon','龙 · 上色'],['fdm-castle','城堡 · PLA'],['fdm-buffalo','水牛 · PLA'],['maker-westedge','Polyjet 人偶'],['fdm-sign','警示牌 · PLA'],['print-villager','村民 · 上色']].forEach(([f, t]) => {
+    const c = document.createElement('div'); c.className = 'mg__c'; c.innerHTML = `<img src="assets/showcase/${f}.webp" alt=""><span>${t}</span>`; mg.append(c);
+    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      c.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`; c.firstChild.style.transform = `translate(${-x * 8}px, ${-y * 8}px) scale(1.08)`; });
+    c.addEventListener('pointerleave', () => { c.style.transform = ''; c.firstChild.style.transform = ''; });
+  });
+})();
+</script>
+</body>
+</html>

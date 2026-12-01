@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Makers 草稿 2</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css">
+<style>
+body { margin: 0; background: #E9E8E2; font-family: var(--font-body); color: var(--ink); padding: 40px 32px 100px; }
+h1 { font: 700 28px var(--font-display); margin: 0 0 6px; } .lead { color: var(--ink-3); margin: 0 0 40px; max-width: 74ch; line-height: 1.6; }
+.board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 64px; max-width: 1240px; margin: 0 auto; } .art { min-width: 0; }
+.art > h2 { font: 700 16px var(--font-display); margin: 0 0 4px; } .art > p { margin: 0 0 14px; color: var(--ink-3); font-size: 13px; line-height: 1.6; max-width: 84ch; }
+.frame { position: relative; border-radius: 28px; overflow: hidden; }
+.ttl { font: 700 clamp(34px, 4vw, 54px)/1.05 var(--font-display); letter-spacing: -.02em; margin: 0; color: var(--ink); }
+.q { font: 500 17px/1.65 var(--font-body); color: var(--ink); margin: 0; transition: opacity .5s, transform .5s; } .q.out { opacity: 0; transform: translateY(8px); }
+.by { font-size: 13px; color: var(--ink-3); margin: 10px 0 0; } .by b { color: var(--ink); font-weight: 600; }
+.copy { position: absolute; z-index: 3; left: 52px; top: 50%; transform: translateY(-50%); width: 33%; }
+.qbox { margin-top: 26px; min-height: 150px; }
+.pips { display: flex; gap: 6px; margin-top: 18px; } .pips i { width: 18px; height: 3px; border-radius: 3px; background: rgba(44,53,34,.15); transition: all .3s; } .pips i.on { width: 36px; background: var(--lime-deep); }
+
+/* shared: the wall */
+.wall { position: absolute; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.cols { display: grid; gap: 22px; }
+.col { display: grid; gap: 22px; align-content: start; animation: up var(--d, 46s) linear infinite; } .col:nth-child(2n) { animation-direction: reverse; --d: 58s; }
+@keyframes up { to { transform: translateY(-50%); } }
+.frame:hover .col { animation-play-state: paused; }
+
+/* ============ D1 · 纸面倾斜墙 ============ */
+.D1 { height: 640px; background: #fff; perspective: 1600px; }
+.D1 .bg { position: absolute; inset: 0; opacity: .9; }
+.D1 .wall { left: 30%; top: -60%; width: 1250px; transform: rotateX(40deg) rotateZ(-20deg) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)); }
+.D1 .cols { grid-template-columns: repeat(5, 1fr); }
+.D1 .card { background: #fff; padding: 10px 10px 12px; border-radius: 14px; box-shadow: 0 1px 0 rgba(44,53,34,.06), 0 24px 40px -12px rgba(44,53,34,.22); transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s; }
+.D1 .card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.D1 .card span { display: block; margin-top: 8px; font: 500 11px var(--font-body); color: var(--ink-3); }
+.D1 .card:hover { transform: translateZ(70px); box-shadow: 0 0 0 2px var(--lime), 0 50px 60px -10px rgba(44,53,34,.3); }
+.D1::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(90deg, #fff 0%, rgba(255,255,255,.96) 32%, rgba(255,255,255,0) 54%), linear-gradient(0deg, #fff 0%, rgba(255,255,255,0) 18%), linear-gradient(180deg, #fff 0%, rgba(255,255,255,0) 14%); }
+
+/* ============ D2 · 打印板 ============ */
+.D2 { height: 640px; background: linear-gradient(180deg, #F7F7F3, #ECECE6); perspective: 1500px; }
+.D2 .plate { position: absolute; left: 36%; top: 50%; width: 900px; height: 900px; margin-top: -450px; border-radius: 34px; transform-style: preserve-3d;
+  transform: rotateX(52deg) rotateZ(-30deg) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)); transition: transform .6s cubic-bezier(.2,.8,.2,1);
+  background: #2A2927; box-shadow: 0 0 0 10px #C9C7C2, 0 0 0 12px #B8B6B0, 0 60px 80px -20px rgba(0,0,0,.45);
+  background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px); background-size: 45px 45px; overflow: hidden; }
+.D2 .plate .cols { position: absolute; inset: 22px; grid-template-columns: repeat(4, 1fr); }
+.D2 .card { padding: 6px; background: #fff; border-radius: 10px; overflow: hidden; transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s; box-shadow: 0 14px 18px -6px rgba(0,0,0,.55); }
+.D2 .card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.D2 .card:hover { transform: translateZ(60px); box-shadow: 0 0 0 2px var(--lime), 0 40px 40px -10px rgba(0,0,0,.6); }
+.D2 .scan { position: absolute; left: 0; right: 0; height: 120px; top: -120px; pointer-events: none; background: linear-gradient(180deg, transparent, rgba(205,240,105,.16) 70%, rgba(205,240,105,.75) 98%, transparent); animation: scan 6s cubic-bezier(.5,0,.5,1) infinite; transform: translateZ(2px); }
+@keyframes scan { to { top: 100%; } }
+.D2::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(90deg, #F5F5F1 0%, rgba(245,245,241,.95) 30%, rgba(245,245,241,0) 50%); }
+
+/* ============ D3 · 卡片瀑布 + 悬停立体 ============ */
+.D3 { height: 640px; background: #fff; display: grid; grid-template-columns: 38% 1fr; }
+.D3 .copy { position: static; transform: none; width: auto; padding: 0 40px 0 52px; display: grid; align-content: center; }
+.D3 .stage { position: relative; overflow: hidden; perspective: 1000px; mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); }
+.D3 .cols { grid-template-columns: repeat(3, 1fr); padding: 0 28px 0 0; }
+.D3 .card { padding: 0; position: relative; border-radius: 18px; overflow: hidden; background: var(--paper-2); transform-style: preserve-3d; transition: transform .25s ease-out, box-shadow .4s; will-change: transform; }
+.D3 .card img { display: block; width: 100%; }
+.D3 .card::after { content: ""; position: absolute; inset: 0; background: radial-gradient(240px circle at var(--gx, 50%) var(--gy, 50%), rgba(205,240,105,.35), transparent 60%); opacity: 0; transition: opacity .3s; }
+.D3 .card:hover { box-shadow: 0 30px 50px -16px rgba(44,53,34,.35); } .D3 .card:hover::after { opacity: 1; }
+.D3 .cap { position: absolute; left: 10px; bottom: 10px; z-index: 1; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.92); font: 600 11px var(--font-body); color: var(--ink); opacity: 0; transform: translateY(6px) translateZ(30px); transition: all .3s; }
+.D3 .card:hover .cap { opacity: 1; transform: translateY(0) translateZ(30px); }
+.D3 .col:nth-child(2) { margin-top: -120px; }
+</style></head><body>
+<h1>用户案例 · 草稿 2（浅色，配网站）</h1>
+<p class="lead">在 D 的基础上做了三个浅色版本，和网站白底、纸色、橄榄绿 + 青柠的调子一致。素材全部换成<strong>真实打印照片</strong>（29 张：用户作品、Meshy 博客里的案例——911 安全教育、维尔茨堡大学半身像、Polyjet 人偶、北极熊/企鹅棋子、Thorns Tavern 场景、孩子的画变成手办等），不再有渲染图。鼠标晃动视角、悬停浮起，都可以直接试。</p>
+<div class="board">
+
+<section class="art"><h2>D1 · 纸面倾斜墙</h2><p>白底上一面倾斜的"照片墙"，每张打印照片像白边相纸一样带阴影，列与列反向缓慢流动；鼠标移动整面墙微转，悬停那张浮起 + 青柠描边。左边轮播用户评价。最接近 D，但换成了网站的白纸气质。</p>
+<div class="frame D1" id="D1">
+  <svg class="bg" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div class="copy"><h3 class="ttl">他们已经<br>在打了。</h3><div class="qbox"><p class="q"></p><p class="by"></p></div><div class="pips"><i></i><i></i><i></i></div></div>
+  <div class="wall"><div class="cols"></div></div>
+</div></section>
+
+<section class="art"><h2>D2 · 作品摆在打印板上</h2><p>把作品照片铺在一块倾斜的深色打印板上（和首屏打印机的板子同一个视觉），一条青柠色的扫描线反复扫过板面，像正在打印。鼠标晃动视角，悬停的作品从板上"浮起来"。和网站主题绑定最紧。</p>
+<div class="frame D2" id="D2">
+  <div class="copy"><h3 class="ttl">他们已经<br>在打了。</h3><div class="qbox"><p class="q"></p><p class="by"></p></div><div class="pips"><i></i><i></i><i></i></div></div>
+  <div class="plate wall"><div class="cols"></div><div class="scan"></div></div>
+</div></section>
+
+<section class="art"><h2>D3 · 照片瀑布 + 悬停立体</h2><p>不倾斜整面墙，改成三列照片瀑布上下缓慢流动；每张卡片跟着鼠标立体倾斜，有一团青柠色光跟随，悬停时显示作品名。最克制、最好读，适合放在白色区块之间。</p>
+<div class="frame D3" id="D3">
+  <div class="copy"><h3 class="ttl">他们已经<br>在打了。</h3><div class="qbox"><p class="q"></p><p class="by"></p></div><div class="pips"><i></i><i></i><i></i></div></div>
+  <div class="stage"><div class="cols"></div></div>
+</div></section>
+
+</div>
+<script>
+const R = 'meshy-webapp-assets/';
+const P = [
+  ['_thumbs/rp/blog-voxel-bust', '体素半身像'],
+  ['maker-program/all/m10', '半人马骑士 · 微缩'],
+  ['_thumbs/rp/111-smiling-child-patient-holding-3d-printed-superhero-toy', '孩子的超级英雄'],
+  ['_thumbs/rp/maker-tony-liu', '动物戒指'],
+  ['_thumbs/rp/maker-thorns-quote', 'Thorns Tavern · TTRPG 小队'],
+  ['maker-program/all/m128', '南瓜死神'],
+  ['maker-program/all/m711', '枫叶镂空心形摆件'],
+  ['maker-program/all/m47', '德古拉城堡'],
+  ['maker-program/all/m271', '圣诞小矮人烛台'],
+  ['maker-program/all/m534', '尖叫者 · 微缩'],
+  ['_thumbs/rp/086-photos-of-meshy-generated-busts1', '大学课程 · 半身像'],
+  ['maker-program/all/m36', '骷髅药水瓶'],
+  ['maker-program/all/m81', '毒蛇骷髅 · 上色'],
+  ['maker-program/all/m686', '巨魔一家'],
+  ['maker-program/all/m650', '烛光怪兽书架摆件'],
+  ['maker-program/all/m275', '南瓜小屋'],
+  ['maker-program/all/m423', '午夜绽放 · 半身像'],
+  ['maker-program/all/m899', '镂空霸王龙头骨'],
+  ['maker-program/all/m776', '西西里摩尔人头像花盆'],
+  ['maker-program/all/m797', '低多边形嚎月狼']
+];
+const QUOTES = [
+  ['“有了 Meshy，我就能在 28mm 或 32mm 尺寸下为自己的角色做出全新设计——从想法到拿到手里，用时少于一天。”', 'Chad Hunter', '3D 打印艺术家'],
+  ['“Meshy 现在是我们生产流程的核心：把用户上传的设计转换成 3D 模型，并大幅缩短从概念到定稿的时间。”', 'Thorns Tavern', 'TTRPG 工作室'],
+  ['“生成的模型具备逼真的细节与阴影，使用 Polyjet 系统打印时，效果可媲美最优秀的手工上色人偶。”', 'West Edge 3D', 'Polyjet 人偶工作室'],
+];
+function fill(root, n, card) {
+  const cols = Array.from({ length: n }, (_, c) => P.filter((_, i) => i % n === c));
+  root.querySelector('.cols').innerHTML = cols.map(c => `<div class="col">${[...c, ...c].map(card).join('')}</div>`).join('');
+}
+function quotes(root) {
+  const q = root.querySelector('.q'), by = root.querySelector('.by'), pips = [...root.querySelectorAll('.pips i')]; let i = 0;
+  const show = () => { q.textContent = QUOTES[i][0]; by.innerHTML = `<b>${QUOTES[i][1]}</b> · ${QUOTES[i][2]}`; pips.forEach((p, k) => p.classList.toggle('on', k === i)); };
+  show(); setInterval(() => { q.classList.add('out'); setTimeout(() => { i = (i + 1) % 3; show(); q.classList.remove('out'); }, 500); }, 5600);
+}
+function sway(root, el, k = 1) {
+  root.addEventListener('pointermove', e => { const r = root.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    el.style.setProperty('--ry', (x * 9 * k).toFixed(2) + 'deg'); el.style.setProperty('--rx', (-y * 7 * k).toFixed(2) + 'deg'); });
+  root.addEventListener('pointerleave', () => { el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); });
+}
+
+/* D1 */
+(() => {
+  const root = document.getElementById('D1');
+  fill(root, 5, ([f, t]) => `<figure class="card" style="margin:0"><img src="${R + f}.webp" alt=""><span>${t}</span></figure>`);
+  // faint contour rings behind, same motif as the site background
+  const svg = root.querySelector('.bg'); let d = '';
+  for (let k = 0; k < 26; k++) { const rx = 120 + k * 26, ry = 80 + k * 19; d += `<ellipse cx="840" cy="320" rx="${rx}" ry="${ry}" transform="rotate(-14 840 320)"/>`; }
+  svg.innerHTML = `<g fill="none" stroke="#DCD8CC" stroke-width="1">${d}</g>`;
+  sway(root, root.querySelector('.wall')); quotes(root);
+})();
+/* D2 */
+(() => {
+  const root = document.getElementById('D2');
+  fill(root, 4, ([f]) => `<div class="card"><img src="${R + f}.webp" alt=""></div>`);
+  sway(root, root.querySelector('.plate'), .8); quotes(root);
+})();
+/* D3 */
+(() => {
+  const root = document.getElementById('D3');
+  fill(root, 3, ([f, t]) => `<figure class="card" style="margin:0"><img src="${R + f}.webp" alt=""><span class="cap">${t}</span></figure>`);
+  root.querySelectorAll('.card').forEach(c => {
+    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      c.style.transform = `rotateY(${(x - .5) * 16}deg) rotateX(${(.5 - y) * 14}deg) scale(1.03)`; c.style.setProperty('--gx', x * 100 + '%'); c.style.setProperty('--gy', y * 100 + '%'); });
+    c.addEventListener('pointerleave', () => { c.style.transform = ''; });
+  });
+  quotes(root);
+})();
+</script>
+</body></html>

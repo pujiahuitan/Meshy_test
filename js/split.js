@@ -1,20 +1,37 @@
-/* Auto Split — interactive demo on a real Meshy-generated warrior.
-   The GLB holds 9 pre-split parts (assets/models/warrior-split.glb). Here we simulate
-   the split run, then let people explode, inspect, hide, and lay parts out on a plate. */
+/* Auto Split — interactive demo on the Meshy splitter horse.
+   Before the split we show the uncut model (horse-whole.glb, no seams); the visitor types
+   how to split it, and we regroup the 11 pre-segmented parts (horse-split.glb) to match the
+   words, then let them spread the parts out or lay them on a plate. */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+/* The Auto Split horse from meshy.ai/3d-tools/3d-model-splitter (full-resolution
+   split.glb from cdn.meshy.ai; 11 parts, each in its Meshy segment colour). */
+const MODEL_URL = 'assets/models/horse-split.glb';
+const WHOLE_URL = 'assets/models/horse-whole.glb';
+const PART_NAMES = {
+  mesh_0: ['base', '底座', 'Base'], mesh_1: ['leg-rh', '右后腿', 'Right hind leg'], mesh_2: ['tail', '尾巴', 'Tail'],
+  mesh_3: ['leg-rf', '右前腿', 'Right foreleg'], mesh_4: ['leg-lf', '左前腿', 'Left foreleg'], mesh_5: ['leg-lh', '左后腿', 'Left hind leg'],
+  mesh_6: ['ear-l', '左耳', 'Left ear'], mesh_7: ['ear-r', '右耳', 'Right ear'], mesh_8: ['mane', '鬃毛', 'Mane'],
+  mesh_9: ['body', '身体', 'Body'], mesh_10: ['head', '头', 'Head'],
+};
 
 const $ = s => document.querySelector(s);
 const stage = $('#splitStage'), canvas = $('#splitCanvas');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ui = {
-  status: $('#splitStatus'), statusText: $('#splitStatusText'), loader: $('#splitLoader'), model: $('#splitModel'),
-  go: $('#splitGo'), prompt: $('#splitPrompt'), parts: $('#parts'), list: $('#partsList'), count: $('#partsCount'),
-  all: $('#partsAll'), empty: $('#splitEmpty'), exp: $('#splitExport'), toast: $('#splitToast'),
-  explode: $('#explode'), views: [...document.querySelectorAll('#splitView button')], modes: [...document.querySelectorAll('.split__mode button')],
+  loader: $('#splitLoader'), count: $('#splitModel'), list: $('#partsList'), note: $('#partsNote'),
+  steps: [...document.querySelectorAll('.sx__step')], bar: $('.sx__steps'), go: $('#splitGo'),
+  ask: $('#splitAsk'), input: $('#splitPrompt'), sugg: [...document.querySelectorAll('.sx__sugg button')], again: $('#splitAgain'),
 };
-const setStatus = (t, idle = true) => { ui.statusText.textContent = t; ui.status.classList.toggle('is-idle', idle); };
+const isEn = () => document.documentElement.lang === 'en';
+const pname = p => (isEn() ? p.en : p.zh);
+function setCount() {
+  if (!parts.length) { ui.count.textContent = isEn() ? 'Loading model…' : '模型加载中…'; return; }
+  ui.count.textContent = split ? (isEn() ? `Split into ${groups.length} parts` : `已拆成 ${groups.length} 件`) : (isEn() ? 'Whole model · 1 part' : '完整模型 · 1 件');
+}
 
 /* ---------- scene ---------- */
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -32,7 +49,7 @@ controls.addEventListener('start', () => { controls.autoRotate = false; });
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b4a8, 0.75));
 const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(3, 6, 4); key.castShadow = true;
-key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 5;
+key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.025;   // no striping (shadow acne) on flat tops
 Object.assign(key.shadow.camera, { left: -3.5, right: 3.5, top: 3.5, bottom: -3.5 });
 scene.add(key);
 const rim = new THREE.DirectionalLight(0xf1ffd6, 0.6); rim.position.set(-4, 3, -3); scene.add(rim);
@@ -66,7 +83,9 @@ function resize() {
 function fitCamera() {
   const plateView = view === 'plate';
   const v = THREE.MathUtils.degToRad(camera.fov) / 2, hz = Math.atan(Math.tan(v) * camera.aspect);
-  const fitW = plateView ? 4.0 : 3.0, fitH = plateView ? 3.0 : 2.6;
+  const pe = typeof plateExtent === 'number' ? plateExtent : 3.4;
+  const exp = view === 'exploded';
+  const fitW = plateView ? pe + 0.9 : exp ? 3.3 : 3.0, fitH = plateView ? pe * 0.75 + 0.6 : exp ? 3.3 : 2.6;
   camDist = Math.max(fitH / (2 * Math.tan(v)), fitW / (2 * Math.tan(hz))) + 0.5;
 }
 let camDist = 7, rootScale = 1, phiEase = 0;
@@ -76,8 +95,8 @@ new ResizeObserver(resize).observe(stage);
 let loadStarted = false;
 function load() {
   if (loadStarted) return; loadStarted = true;
-  setStatus('Loading model…');
-  new GLTFLoader().load('assets/models/warrior-split.glb', gltf => {
+  setCount();
+  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(MODEL_URL, gltf => {
     const root = gltf.scene;
     // normalize: height 2.0, base on the plate, centered
     const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3());
@@ -86,47 +105,127 @@ function load() {
     const b2 = new THREE.Box3().setFromObject(root), c2 = b2.getCenter(new THREE.Vector3());
     root.position.set(-c2.x, -b2.min.y, -c2.z);
     model.add(root); model.updateMatrixWorld(true);
-    const mc = new THREE.Box3().setFromObject(model).getCenter(new THREE.Vector3());
+    mc = new THREE.Box3().setFromObject(model).getCenter(new THREE.Vector3());
+    model.visible = false;   // the uncut model stands in until the split runs
 
     root.traverse(o => {
       if (!o.isMesh) return;
-      const ex = o.userData || {};
+      const nm = PART_NAMES[o.name];
+      const ex = nm ? { zh: nm[1], en: nm[2], color: '#' + o.material.color.getHexString(), tris: o.geometry.index ? o.geometry.index.count / 3 : 0 } : (o.userData || {});
+      if (nm) o.name = nm[0];
+      if (o.geometry.hasAttribute('normal') === false) o.geometry.computeVertexNormals();
       o.material = new THREE.MeshStandardMaterial({ color: RAW.clone(), roughness: .78, metalness: 0, side: THREE.DoubleSide, transparent: true });
       o.castShadow = true; o.receiveShadow = true;
       o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere();   // exact bounds for culling + picking
       const pb = new THREE.Box3().setFromObject(o);
       const center = pb.getCenter(new THREE.Vector3()), psize = pb.getSize(new THREE.Vector3());
-      const d = center.clone().sub(mc);
-      const dir = o.name === 'base' ? new THREE.Vector3(0, -0.25, 0) : new THREE.Vector3(d.x * 1.7, d.y * 0.95 + 0.12, d.z * 1.7);
       parts.push({
         key: o.name, zh: ex.zh, en: ex.en, color: new THREE.Color(ex.color || '#cccccc'), tris: ex.tris || 0,
-        mesh: o, center, size: psize, minY: pb.min.y, dir, offset: new THREE.Vector3(), target: new THREE.Vector3(),
+        mesh: o, center, size: psize, minY: pb.min.y, box: pb.clone(), dir: new THREE.Vector3(), plate: new THREE.Vector3(), group: null, offset: new THREE.Vector3(), target: new THREE.Vector3(),
+        home: o.position.clone(), ps: o.parent.getWorldScale(new THREE.Vector3()).x,
         visible: true, colorT: 0, ghost: 0,
       });
     });
-    computePlateLayout();
-    ui.loader.hidden = true;
-    ui.model.textContent = `Warrior · ${(parts.reduce((a, p) => a + p.tris, 0) / 1000).toFixed(0)}k tris · 1 part`;
-    ui.go.disabled = false; setStatus('Ready to split');
-    setToolsEnabled(false);
+    partsReady = true; ready();
   }, e => { if (e.total) ui.loader.firstElementChild.style.width = (e.loaded / e.total * 100).toFixed(0) + '%'; },
-  () => setStatus('Model failed to load'));
+  () => { ui.count.textContent = isEn() ? 'Model failed to load' : '模型加载失败'; });
+
+  new GLTFLoader().load(WHOLE_URL, gltf => {
+    const root = gltf.scene;
+    const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3());
+    root.scale.setScalar(2.0 / size.y); root.updateMatrixWorld(true);
+    const b2 = new THREE.Box3().setFromObject(root), c2 = b2.getCenter(new THREE.Vector3());
+    root.position.set(-c2.x, -b2.min.y, -c2.z);
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      o.material = new THREE.MeshStandardMaterial({ color: RAW.clone(), roughness: .78, metalness: 0 });
+      o.castShadow = true; o.receiveShadow = true;
+    });
+    whole.add(root); wholeReady = true; ready();
+  });
+}
+let partsReady = false, wholeReady = false, mc = new THREE.Vector3();
+const whole = new THREE.Group(); scene.add(whole);
+function ready() {
+  if (!partsReady || !wholeReady) return;
+  ui.loader.hidden = true; setCount(); ui.go.disabled = false;
 }
 
-/* plate layout: shelf-pack parts by footprint, each standing on the plate */
+/* plate layout: shelf-pack footprints into a roughly square block with clear gaps
+   (like a slicer's auto-arrange), then size the plate to fit with a margin */
+let plateExtent = 3.4;
 function computePlateLayout() {
-  const gap = 0.14, maxW = 3.4;
-  const items = [...parts].sort((a, b) => b.size.x * b.size.z - a.size.x * a.size.z);
-  let x = 0, z = 0, rowD = 0; const placed = [];
-  for (const p of items) {
-    if (x + p.size.x > maxW && x > 0) { x = 0; z += rowD + gap; rowD = 0; }
-    placed.push({ p, cx: x + p.size.x / 2, cz: z + p.size.z / 2 });
-    x += p.size.x + gap; rowD = Math.max(rowD, p.size.z);
+  const gap = 0.24;
+  const area = groups.reduce((a, g) => a + (g.size.x + gap) * (g.size.z + gap), 0);
+  const rowLimit = Math.max(Math.sqrt(area) * 1.15, ...groups.map(g => g.size.x));
+  const items = [...groups].sort((a, b) => b.size.z - a.size.z);
+  let x = 0, z = 0, rowD = 0, totW = 0; const placed = [];
+  for (const g of items) {
+    if (x > 0 && x + g.size.x > rowLimit) { x = 0; z += rowD + gap; rowD = 0; }
+    placed.push({ g, cx: x + g.size.x / 2, cz: z + g.size.z / 2 });
+    x += g.size.x + gap; rowD = Math.max(rowD, g.size.z); totW = Math.max(totW, x - gap);
   }
-  const totW = Math.max(...placed.map(o => o.cx + o.p.size.x / 2)), totD = z + rowD;
+  const totD = z + rowD;
   for (const o of placed) {
-    o.p.plate = new THREE.Vector3(o.cx - totW / 2 - o.p.center.x, -o.p.minY + 0.001, o.cz - totD / 2 - o.p.center.z);
+    const d = new THREE.Vector3(o.cx - totW / 2 - o.g.center.x, -o.g.minY + 0.001, o.cz - totD / 2 - o.g.center.z);
+    o.g.members.forEach(p => p.plate.copy(d));      // a group moves as one piece
   }
+  plateExtent = Math.max(totW, totD);
+  plate.scale.setScalar(Math.max(1, (plateExtent + 0.6) / 3.7));
+  fitCamera();
+}
+
+/* ---------- words → groups ----------
+   The model is already segmented into 11 parts; the visitor's sentence decides which
+   of them come off as separate pieces. Anything not named stays on the body. */
+const PALETTE = ['#D9705F', '#8C7BC4', '#7DB56A', '#E0B04F', '#5E9FC9', '#D38FB0', '#4FA89A', '#B9875C', '#7F95D6', '#A9C25A', '#E58A5C'];
+const RX = {
+  all: /全部|所有|每个|每一|都拆|最细|尽量|按部位|\ball\b|every|each part|by part|fully/i,
+  base: /底座|底盘|底|base|stand|pedestal/i, head: /头|head/i, ear: /耳|ear/i, mane: /鬃|毛|mane|hair/i,
+  tail: /尾|tail/i, legs: /腿|蹄|leg|hoof|hooves/i,
+};
+const NAMES = {
+  base: ['底座', 'Base'], head: ['头', 'Head'], tail: ['尾巴', 'Tail'], mane: ['鬃毛', 'Mane'],
+  'ear-l': ['左耳', 'Left ear'], 'ear-r': ['右耳', 'Right ear'],
+  'leg-lf': ['左前腿', 'Left foreleg'], 'leg-rf': ['右前腿', 'Right foreleg'], 'leg-lh': ['左后腿', 'Left hind leg'], 'leg-rh': ['右后腿', 'Right hind leg'],
+};
+function planFromText(text) {
+  const t = (text || '').trim();
+  const want = k => RX[k].test(t);
+  const named = ['base', 'head', 'ear', 'mane', 'tail', 'legs'].filter(want);
+  if (!t || want('all') || !named.length) return parts.map(p => [p.key]);       // full split
+  const plan = [], used = new Set();
+  const take = keys => { keys = keys.filter(k => !used.has(k)); keys.forEach(k => used.add(k)); if (keys.length) plan.push(keys); };
+  if (want('base')) take(['base']);
+  if (want('legs')) ['leg-lf', 'leg-rf', 'leg-lh', 'leg-rh'].forEach(k => take([k]));
+  if (want('tail')) take(['tail']);
+  if (want('ear')) { take(['ear-l']); take(['ear-r']); }
+  if (want('mane')) take(['mane']);
+  if (want('head')) take(['head', ...(want('ear') ? [] : ['ear-l', 'ear-r']), ...(want('mane') ? [] : ['mane'])]);
+  take(parts.map(p => p.key).filter(k => k !== 'body').concat('body').filter(k => !used.has(k)));   // the rest stays together
+  return plan;
+}
+let groups = [];
+function buildGroups(plan) {
+  const body = parts.find(p => p.key === 'body'); const pivot = body ? body.center.clone() : mc.clone();
+  groups = plan.map((keys, i) => {
+    const members = keys.map(k => parts.find(p => p.key === k)).filter(Boolean);
+    const box = new THREE.Box3(); members.forEach(p => box.union(p.box));
+    const center = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+    const isRest = keys.includes('body');
+    let zh, en;
+    if (keys.length === 1) [zh, en] = keys[0] === 'body' ? ['身体', 'Body'] : NAMES[keys[0]];
+    else if (keys[0] === 'head') [zh, en] = ['头部', 'Head'];
+    else if (isRest) [zh, en] = keys.includes('head') ? ['马', 'Horse'] : ['马身', 'Horse body'];
+    // exploded view: every piece moves straight out from the body's centre by the same
+    // proportion, so the horse keeps its shape with even gaps; all but the base lift a little
+    const d = center.clone().sub(pivot);
+    const dir = keys[0] === 'base' ? new THREE.Vector3() : new THREE.Vector3(d.x * .42, d.y * .38 + .22, d.z * .42);
+    const g = { key: 'g' + i, zh, en, color: new THREE.Color(PALETTE[i % PALETTE.length]), members, center, size, minY: box.min.y, dir };
+    members.forEach(p => { p.group = g; p.dir.copy(dir); p.color.copy(g.color); });
+    return g;
+  });
+  computePlateLayout();
 }
 
 /* ---------- split run ---------- */
@@ -138,115 +237,95 @@ const tween = (dur, fn) => new Promise(res => {
   requestAnimationFrame(f);
 });
 
-async function runSplit() {
-  if (busy || !parts.length) return;
-  busy = true; ui.go.disabled = true;
-  // reset
-  select(null); setView('assembled', false); split = false;
-  parts.forEach(p => { p.colorT = 0; p.visible = true; p.mesh.visible = true; });
-  ui.list.innerHTML = ''; ui.parts.hidden = true; ui.exp.hidden = true; ui.empty.hidden = false;
-  setToolsEnabled(false);
-
-  const semantic = ui.modes[0].getAttribute('aria-selected') === 'true';
-  setStatus(semantic ? 'Reading split plan…' : 'Analyzing structure…', false);
-  await sleep(700);
-  setStatus('Segmenting parts…', false);
-
-  // scan sweeps bottom → top; each part lights up as the ring passes its center
-  const order = [...parts].sort((a, b) => a.center.y - b.center.y);
-  let next = 0; ui.empty.hidden = true; ui.parts.hidden = false;
+async function runSplit(text) {
+  if (busy || !parts.length || split) return;
+  busy = true; setBusy(true);
+  select(null); ui.list.innerHTML = '';
+  buildGroups(planFromText(text));
+  whole.visible = false; model.visible = true;     // swap the uncut model for its parts
+  parts.forEach(p => { p.colorT = 0; });
+  ui.ask.hidden = true;
+  // scan sweeps bottom → top; each piece takes its color as the ring passes
+  const order = [...groups].sort((a, b) => a.minY - b.minY || a.center.y - b.center.y);
+  let next = 0;
   scanMat.opacity = 0.9; scanDisc.material.opacity = 0.12;
-  await tween(2200, p => {
+  await tween(1800, p => {
     const y = -0.02 + p * 2.1; scan.position.y = scanDisc.position.y = y;
-    while (next < order.length && order[next].center.y <= y) { order[next].colorT = 0.0001; addRow(order[next]); next++; }
+    while (next < order.length && order[next].center.y <= y) { light(order[next]); next++; }
   });
-  while (next < order.length) { order[next].colorT = 0.0001; addRow(order[next++]); }
+  while (next < order.length) light(order[next++]);
   scanMat.opacity = 0; scanDisc.material.opacity = 0;
+  split = true; busy = false; setBusy(false); setCount();
+  ui.bar.hidden = false; ui.note.hidden = false;
+}
+function light(g) { g.members.forEach(p => { p.colorT = 0.0001; }); addChip(g); }
 
-  split = true; busy = false;
-  ui.go.disabled = false; ui.go.lastChild.textContent = ' 重新拆件';
-  ui.model.textContent = `Warrior · ${parts.length} parts`;
-  ui.exp.hidden = false; setToolsEnabled(true);
-  setStatus(`Split complete · ${parts.length} parts`);
-  await sleep(350);
-  ui.explode.value = 55; setExplode(0.55);
+function reset() {
+  if (busy) return;
+  split = false; select(null); hovered = null; ui.list.innerHTML = '';
+  parts.forEach(p => { p.colorT = 0; p.dir.set(0, 0, 0); p.offset.set(0, 0, 0); });
+  model.visible = false; whole.visible = true;
+  setView('assembled'); markStep(1);
+  ui.bar.hidden = true; ui.note.hidden = true; ui.ask.hidden = false; setCount();
+  ui.input.focus({ preventScroll: true });
 }
 
-function addRow(p) {
+function addChip(g) {
   const li = document.createElement('li');
-  li.dataset.key = p.key; li.dataset.i18nSkip = '';   // names are localized here, not by i18n.js
-  li.innerHTML = `<button type="button" class="parts__pick"><i style="--c:#${p.color.getHexString()}"></i><span><b class="pn-main"></b><em class="pn-sub"></em></span><small>${(p.tris / 1000).toFixed(1)}k</small></button>
-    <button type="button" class="parts__eye" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>`;
-  li.querySelector('.parts__pick').addEventListener('click', () => select(selected === p ? null : p));
-  li.querySelector('.parts__eye').addEventListener('click', e => {
-    p.visible = !p.visible; p.mesh.visible = p.visible;
-    e.currentTarget.setAttribute('aria-pressed', p.visible); li.classList.toggle('is-hidden', !p.visible);
-    if (!p.visible && selected === p) select(null);
-  });
-  li.addEventListener('mouseenter', () => { if (split) hovered = p; });
-  li.addEventListener('mouseleave', () => { if (hovered === p) hovered = null; });
-  ui.list.append(li); localizeRow(li, p);
-  ui.count.textContent = `${ui.list.children.length} 个部件`;
-}
-
-const isEn = () => document.documentElement.lang === 'en';
-const pname = p => (isEn() ? p.en : p.zh);
-function localizeRow(li, p) {
-  li.querySelector('.pn-main').textContent = isEn() ? p.en : p.zh;
-  li.querySelector('.pn-sub').textContent = isEn() ? '' : p.en;   // English mode: no Chinese subtitle
-  li.querySelector('.parts__eye').setAttribute('aria-label', (isEn() ? 'Show / hide ' : '显示 / 隐藏 ') + pname(p));
+  li.dataset.key = g.key; li.dataset.i18nSkip = '';
+  li.innerHTML = `<button type="button"><i style="--c:#${g.color.getHexString()}"></i><span></span></button>`;
+  li.querySelector('span').textContent = pname(g);
+  const btn = li.firstElementChild;
+  btn.addEventListener('click', () => select(selected === g ? null : g));
+  btn.addEventListener('mouseenter', () => { hovered = g; });
+  btn.addEventListener('mouseleave', () => { if (hovered === g) hovered = null; });
+  ui.list.append(li);
 }
 document.addEventListener('langchange', () => {
-  [...ui.list.children].forEach(li => { const p = parts.find(x => x.key === li.dataset.key); if (p) localizeRow(li, p); });
-  if (selected) select(selected);
+  [...ui.list.children].forEach(li => { const g = groups.find(x => x.key === li.dataset.key); if (g) li.querySelector('span').textContent = pname(g); });
+  setCount();
 });
 
-function select(p) {
-  selected = p;
-  [...ui.list.children].forEach(li => li.classList.toggle('is-sel', !!p && li.dataset.key === p.key));
-  if (p) setStatus(`${pname(p)} · ${(p.tris / 1000).toFixed(1)}k tris · ${fmtSize(p.size)}`);
-  else if (split) setStatus(`Split complete · ${parts.length} parts`);
+function select(g) {
+  selected = g;
+  [...ui.list.children].forEach(li => li.classList.toggle('is-sel', !!g && li.dataset.key === g.key));
 }
-const fmtSize = s => `${Math.round(s.x * 60)}×${Math.round(s.z * 60)}×${Math.round(s.y * 60)} mm`; // model = 120mm tall
 
-ui.all.addEventListener('click', () => {
-  parts.forEach(p => { p.visible = true; p.mesh.visible = true; });
-  ui.list.querySelectorAll('li').forEach(li => { li.classList.remove('is-hidden'); li.querySelector('.parts__eye').setAttribute('aria-pressed', 'true'); });
-  select(null);
+/* ---------- controls ---------- */
+function setBusy(on) { ui.steps.forEach(b => b.disabled = on); ui.go.disabled = on; stage.classList.toggle('is-busy', on); }
+function markStep(i) { ui.steps.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-pressed', k === i); }); }
+function goStep(i) {
+  if (busy || !split) return;
+  markStep(i);
+  if (i === 0) setView('assembled');
+  if (i === 1) { explodeAmt = 1; setView('exploded'); stagger(); }
+  if (i === 2) setView('plate');
+}
+ui.steps.forEach((b, i) => b.addEventListener('click', () => goStep(i)));
+ui.ask.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (busy || !parts.length) return;
+  stage.classList.remove('is-hint');
+  await runSplit(ui.input.value);   // nothing typed → split every part
+  goStep(1);
 });
+ui.sugg.forEach(b => b.addEventListener('click', () => {
+  ui.input.value = isEn() ? b.dataset.en : b.dataset.zh;
+  ui.ask.requestSubmit();
+}));
+ui.again.addEventListener('click', reset);
 
-/* ---------- views ---------- */
-function setToolsEnabled(on) {
-  ui.views.forEach(b => b.disabled = !on); ui.explode.disabled = !on;
-  stage.classList.toggle('is-split', on);
+function stagger() {
+  const now = performance.now();
+  const order = [...groups].sort((a, b) => a.dir.length() - b.dir.length());
+  order.forEach((g, i) => g.members.forEach(p => { p.wait = now + i * 70; }));
 }
-function setView(v, updateUi = true) {
+function setView(v) {
   if (v !== view) phiEase = 1.2;
   view = v;
-  ui.views.forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
-  if (v === 'assembled') { explodeAmt = 0; if (updateUi) ui.explode.value = 0; }
-  if (v === 'exploded' && explodeAmt < 0.05) { explodeAmt = 0.55; ui.explode.value = 55; }
+  if (v === 'assembled') explodeAmt = 0;
   fitCamera();
 }
-function setExplode(a) {
-  explodeAmt = a;
-  setView(a > 0.01 ? 'exploded' : 'assembled', false);
-}
-ui.views.forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-ui.explode.addEventListener('input', () => setExplode(ui.explode.value / 100));
-ui.modes.forEach(b => b.addEventListener('click', () => {
-  ui.modes.forEach(x => x.setAttribute('aria-selected', x === b));
-  const auto = b.dataset.mode === 'auto';
-  ui.prompt.disabled = auto; ui.prompt.classList.toggle('is-off', auto);
-}));
-ui.go.addEventListener('click', runSplit);
-document.querySelectorAll('[data-export]').forEach(b => b.addEventListener('click', () => {
-  const n = parts.filter(p => p.visible).length;
-  ui.toast.textContent = b.dataset.export === '3mf'
-    ? `已生成 warrior_split.3mf · ${n} 个部件 · 含分件信息（演示）`
-    : `已生成 ${n} 个 STL 文件，可逐件打印（演示）`;
-  ui.toast.classList.remove('is-on'); void ui.toast.offsetWidth; ui.toast.classList.add('is-on');
-}));
 
 /* ---------- picking ---------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -261,12 +340,12 @@ let down = null;
 canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
 canvas.addEventListener('pointerup', e => {
   if (!down || !split) return;
-  if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) select(pick(e));
+  if (Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) { const p = pick(e); select(p ? p.group : null); }
   down = null;
 });
 canvas.addEventListener('pointermove', e => {
   if (!split || e.buttons) return;
-  hovered = pick(e); canvas.style.cursor = hovered ? 'pointer' : 'grab';
+  const p = pick(e); hovered = p ? p.group : null; canvas.style.cursor = hovered ? 'pointer' : 'grab';
 });
 canvas.addEventListener('pointerleave', () => { hovered = null; });
 
@@ -280,32 +359,34 @@ function loop(now) {
 
   for (const p of parts) {
     // position target per view
-    if (view === 'plate') p.target.copy(p.plate);
-    else p.target.copy(p.dir).multiplyScalar(explodeAmt * 0.95);
+    if (now >= (p.wait || 0)) {
+      if (view === 'plate') p.target.copy(p.plate);
+      else p.target.copy(p.dir).multiplyScalar(explodeAmt);
+    }
     p.offset.lerp(p.target, k);
-    p.mesh.position.copy(p.offset).divideScalar(rootScale);   // parts live under one uniformly scaled root
+    p.mesh.position.copy(p.offset).divideScalar(p.ps).add(p.home);   // offset is in world units; convert to the part's parent space
 
     // color: raw white → part color once split
     if (p.colorT > 0) p.colorT = Math.min(1, p.colorT + dt * 2.2);
     tmpC.copy(RAW).lerp(p.color, p.colorT);
     // ghost others while one part is selected
-    const g = selected && selected !== p ? 1 : 0;
+    const g = selected && selected !== p.group ? 1 : 0;
     p.ghost += (g - p.ghost) * k;
     p.mesh.material.color.copy(tmpC);
     p.mesh.material.opacity = 1 - p.ghost * 0.82;
     p.mesh.material.depthWrite = p.ghost < 0.5;
-    const glow = (selected === p ? 0.22 : 0) + (hovered === p ? 0.12 : 0);
+    const glow = (selected && selected === p.group ? 0.22 : 0) + (hovered && hovered === p.group ? 0.12 : 0);
     p.mesh.material.emissive.copy(p.color).multiplyScalar(glow);
   }
 
   // camera distance + target ease toward the current view
-  const tgtY = view === 'plate' ? 0.35 : view === 'exploded' ? 1.0 : 0.95;
+  const tgtY = view === 'plate' ? 0.15 : view === 'exploded' ? 1.25 : 0.95;
   controls.target.y += (tgtY - controls.target.y) * k;
   const off = camera.position.clone().sub(controls.target);
   const len = off.length(); off.setLength(len + (camDist - len) * k);
   if (phiEase > 0) {        // ease the viewing angle for ~1.2s after a view change, then leave it to the user
     phiEase -= dt;
-    const sph = new THREE.Spherical().setFromVector3(off); sph.phi += ((view === 'plate' ? 0.62 : 1.3) - sph.phi) * k; off.setFromSpherical(sph);
+    const sph = new THREE.Spherical().setFromVector3(off); sph.phi += ((view === 'plate' ? 0.48 : 1.3) - sph.phi) * k; off.setFromSpherical(sph);
   }
   camera.position.copy(controls.target).add(off);
   controls.update();
