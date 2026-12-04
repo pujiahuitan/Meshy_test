@@ -68,7 +68,7 @@ Figma：[笔试题（Figma）](https://www.figma.com/design/dvmIutayI8G1XnCLFp58
 
 ![Figma 设计稿总览](笔试题设计稿.webp)
 
-全部 KV 与社媒图的原图也打包在 [KV&社媒物料 笔试图.zip](KV%26%E7%A4%BE%E5%AA%92%E7%89%A9%E6%96%99%20%E7%AC%94%E8%AF%95%E5%9B%BE.zip)。
+全部 KV 与社媒图的原图也打包在 [kv-social-images.zip](kv-social-images.zip)。
 
 ## 5. AI 使用说明
 
