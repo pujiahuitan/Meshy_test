@@ -119,17 +119,20 @@ const MK_WORKS = [
   addEventListener('scroll', () => { sq -= (scrollY - lastSY) * .55; lastSY = scrollY; }, { passive: true });
   let closedAt = 0;
   let ox = 0, oy = 0, vx = 0, vy = 0, drag = false, lx = 0, ly = 0, moved = 0, downEl = null, hover = false, open = -1, seen = false, speed = 0;
-  const AUTO = reduce ? 0 : -0.45;
-  const pos = t => { const c = cols[t.col]; return [mod(t.col * STEP + ox + STEP, TW) - STEP + (root.clientWidth - TW) / 2 + STEP / 2, mod(t.y + oy + 360, c.h) - 360]; };
-  let looping = false;
+  const AUTO = reduce ? 0 : -0.15;   // slow and straight (a sideways drift felt dizzy)
+  // idle drift: columns take turns — one moves up, the next moves down
+  let dr = 0; const cdir = c => (c % 2 ? -1 : 1), cy = t => t.y + oy + dr * cdir(t.col);
+  const pos = t => { const c = cols[t.col]; return [mod(t.col * STEP + ox + STEP, TW) - STEP + (root.clientWidth - TW) / 2 + STEP / 2, mod(cy(t) + 360, c.h) - 360]; };
+  let looping = false, lastF = 0;
   function frame() {
-    if (!seen) { looping = false; return; }
+    if (!seen) { looping = false; lastF = 0; return; }
+    const nf = performance.now(), fk = lastF ? Math.min(3, (nf - lastF) / 16.7) : 1; lastF = nf;   // same speed on 60 and 120 Hz screens
     if (!drag && open < 0) {
       ox += vx; oy += vy; vx *= .94; vy *= .94;
-      speed += ((hover ? AUTO * .35 : AUTO) - speed) * .05; oy += speed; ox += speed * .55;   // drifts up and sideways
+      speed += ((hover ? AUTO * .35 : AUTO) - speed) * .05; dr += speed * fk;   // slow drift, up in one column, down in the next
     }
-    // page scroll also carries the wall: down the page → it slides up and across a little (eased)
-    if (open < 0) { const k = sq * .18; ox += k * .6; oy += k; sq -= k; }
+    // page scroll also carries the wall: down the page → it slides up a little (eased)
+    if (open < 0) { const k = sq * .18; oy += k; sq -= k; }   // up/down only
     const now = performance.now();
     if (ent === 'go' && now - t0 > endAt) { ent = 'done'; its.forEach(clearEnt); layer.style.transform = layer.style.transformOrigin = layer.style.transition = layer.style.opacity = ''; veil.style.opacity = '0'; }
     const entering = ent !== 'done';
@@ -236,7 +239,7 @@ const MK_WORKS = [
       // ~2.3 wall-heights of travel, so it clearly reads as a reel; the reel winds up gently (smoothstep on time, so no sudden
       // jump), runs, then eases onto its spot (quartic tail, so the landing is soft)
       const c = cols[t.col], H = root.clientHeight, sk = k * k * (3 - 2 * k), b = 1 - Math.pow(1 - sk, 4);
-      const ry = mod(t.y + oy - (1 - b) * H * 2.3 + 360, c.h) - 360;
+      const ry = mod(cy(t) - (1 - b) * H * 2.3 + 360, c.h) - 360;
       return `translate3d(${x}px,${ry.toFixed(1)}px,0)`;
     }
     if (FX === 'print') {   // the photo builds up from the bed behind a glowing layer line
