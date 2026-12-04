@@ -12,7 +12,7 @@
   const model = gen.querySelector('.mp__gen-model');
   const cv = gen.querySelector('.mp__pc'), ctx = cv.getContext('2d');
   const log = gen.querySelector('.ag__log'), input = gen.querySelector('.ag__in'), clip = gen.querySelector('.ag__clip');
-  const PROMPT = 'A dragon attacking a village';
+  const PROMPTS = { en: 'A dragon attacking a village', zh: '一条龙正在袭击村庄' };   // follows the page language
   const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
 
   /* generating: soft points rise from the chat and settle exactly where the <img> shows the model */
@@ -52,6 +52,7 @@
     clip.classList.add('is-on'); await wait(500); clip.classList.remove('is-on');           // attach the sketch
     say('<img src="assets/showcase/sketch-scene.webp" alt=""><small>sketch.png</small>', 'ag__msg--img');
     await wait(500);
+    const PROMPT = PROMPTS[document.documentElement.lang === 'en' ? 'en' : 'zh'];
     for (let n = 1; n <= PROMPT.length; n++) { input.textContent = PROMPT.slice(0, n); await wait(42); }
     await wait(350);
     input.textContent = ''; say(PROMPT);                                                    // send

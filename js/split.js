@@ -185,8 +185,8 @@ function computePlateLayout() {
 const PALETTE = ['#D9705F', '#8C7BC4', '#7DB56A', '#E0B04F', '#5E9FC9', '#D38FB0', '#4FA89A', '#B9875C', '#7F95D6', '#A9C25A', '#E58A5C'];
 const RX = {
   all: /全部|所有|每个|每一|都拆|最细|尽量|按部位|\ball\b|every|each part|by part|fully/i,
-  base: /底座|底盘|底|base|stand|pedestal/i, head: /头|head/i, ear: /耳|ear/i, mane: /鬃|毛|mane|hair/i,
-  tail: /尾|tail/i, legs: /腿|蹄|leg|hoof|hooves/i,
+  base: /底座|底盘|底|\b(base|stand|pedestal)\b/i, head: /头|\bheads?\b/i, ear: /耳|\bears?\b/i, mane: /鬃|毛|\b(mane|hair)\b/i,
+  tail: /尾|\btails?\b/i, legs: /腿|蹄|\b(legs?|hoof|hooves)\b/i,
 };
 const NAMES = {
   base: ['底座', 'Base'], head: ['头', 'Head'], tail: ['尾巴', 'Tail'], mane: ['鬃毛', 'Mane'],

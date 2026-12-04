@@ -121,8 +121,9 @@ const MK_WORKS = [
   let ox = 0, oy = 0, vx = 0, vy = 0, drag = false, lx = 0, ly = 0, moved = 0, downEl = null, hover = false, open = -1, seen = false, speed = 0;
   const AUTO = reduce ? 0 : -0.45;
   const pos = t => { const c = cols[t.col]; return [mod(t.col * STEP + ox + STEP, TW) - STEP + (root.clientWidth - TW) / 2 + STEP / 2, mod(t.y + oy + 360, c.h) - 360]; };
+  let looping = false;
   function frame() {
-    if (!seen) return;
+    if (!seen) { looping = false; return; }
     if (!drag && open < 0) {
       ox += vx; oy += vy; vx *= .94; vy *= .94;
       speed += ((hover ? AUTO * .35 : AUTO) - speed) * .05; oy += speed; ox += speed * .55;   // drifts up and sideways
@@ -158,7 +159,7 @@ const MK_WORKS = [
   }
   new IntersectionObserver(es => {
     const was = seen; seen = es[0].isIntersecting;
-    if (seen && !was) requestAnimationFrame(frame);
+    if (seen && !was && !looping) { looping = true; requestAnimationFrame(frame); }
     if (!seen && open < 0 && !reduce) { ent = 'wait'; its.forEach(clearEnt); layer.style.visibility = 'hidden'; }   // fully gone: ready to play again next time
   }).observe(root);
 
@@ -283,7 +284,8 @@ const MK_WORKS = [
     t.img.style.transition = 'none'; t.img.style.transform = `scale(${(1.35 - .35 * e).toFixed(4)})`;
     return `${base} translate3d(0,${((1 - e) * 150).toFixed(1)}px,0)`;
   }
-  new IntersectionObserver(es => { if (es[0].intersectionRatio >= .7) start(); }, { threshold: [0, .7, .9] }).observe(root);   // most of the wall on screen
+  // most of the wall on screen — or, on screens shorter than the wall, most of the screen filled by it
+  new IntersectionObserver(es => { const e = es[0]; if (e.intersectionRatio >= .7 || e.intersectionRect.height >= innerHeight * .7) start(); }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(root);
   // the entrances move every card through the visible area, so fetch all the photos a little before the wall arrives
   const pre = new IntersectionObserver(es => { if (es[0].isIntersecting) { its.forEach(t => { t.img.loading = 'eager'; }); pre.disconnect(); } }, { rootMargin: '900px 0px' });
   pre.observe(root);
