@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Makers 草稿 5 · 展览形式</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css">
+<style>
+body { margin: 0; background: #E9E8E2; font-family: var(--font-body); color: var(--ink); padding: 40px 32px 100px; }
+h1 { font: 700 28px var(--font-display); margin: 0 0 6px; } .lead { color: var(--ink-3); margin: 0 0 40px; max-width: 78ch; line-height: 1.6; }
+.board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 80px; max-width: 1240px; margin: 0 auto; } .art { min-width: 0; }
+.art > h2 { font: 700 16px var(--font-display); margin: 0 0 4px; } .art > p { margin: 0 0 14px; color: var(--ink-3); font-size: 13px; line-height: 1.6; max-width: 86ch; }
+.frame { position: relative; border-radius: 28px; overflow: hidden; background: #fff; }
+img { -webkit-user-drag: none; }
+:root { --mono: var(--font-mono, ui-monospace, SFMono-Regular, monospace); --mute: #8A8F80; --line: rgba(44,53,34,.12); }
+.kick { font: 600 11px var(--mono); letter-spacing: .14em; color: var(--mute); text-transform: uppercase; margin: 0; }
+.big { font: 700 clamp(40px, 5vw, 68px)/1 var(--font-display); letter-spacing: -.03em; margin: 0; }
+.num { font: 600 11px var(--mono); letter-spacing: .06em; color: var(--mute); }
+.cap b { display: block; font: 600 14px/1.35 var(--font-display); color: var(--ink); }
+.cap span { display: block; font-size: 12px; color: var(--mute); margin-top: 2px; }
+.chip { display: inline-block; font: 600 10px var(--mono); letter-spacing: .06em; padding: 3px 7px; border-radius: 4px; background: var(--lime, #CDF069); color: var(--ink); }
+
+/* ============ M · 横向长卷 ============ */
+.Mwrap { position: relative; height: 4200px; }
+.M { position: sticky; top: 30px; height: 640px; }
+.M .strip { position: absolute; left: 0; top: 0; height: 100%; display: flex; align-items: stretch; will-change: transform; }
+.M .open { flex: none; width: 520px; padding: 64px 40px 64px 64px; display: flex; flex-direction: column; justify-content: space-between; }
+.M .open p.d { color: #6E7464; line-height: 1.7; font-size: 15px; max-width: 30ch; margin: 22px 0 0; }
+.M .open .meta { display: flex; gap: 28px; } .M .open .meta b { display: block; font: 700 34px var(--font-display); } .M .open .meta span { font-size: 12px; color: var(--mute); }
+.M .ch { flex: none; width: 300px; padding: 64px 40px; border-left: 1px solid var(--line); display: flex; flex-direction: column; justify-content: flex-end; }
+.M .ch .roman { font: 700 120px/0.9 var(--font-display); color: #EEF0E6; letter-spacing: -.04em; }
+.M .ch h3 { font: 700 30px/1.1 var(--font-display); margin: 8px 0 10px; } .M .ch p { margin: 0; font-size: 13px; color: var(--mute); line-height: 1.6; }
+.M .w { flex: none; position: relative; padding: 0 22px; display: flex; flex-direction: column; justify-content: var(--jy, center); }
+.M .w figure { margin: 0; }
+.M .w .im { overflow: hidden; border-radius: 4px; background: #F3F2EC; }
+.M .w img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); transition: transform 1.2s cubic-bezier(.2,.8,.2,1); }
+.M .w.in img { transform: scale(1); }
+.M .w figcaption { display: grid; grid-template-columns: 34px 1fr; gap: 0 6px; margin-top: 12px; }
+.M .close { flex: none; width: 520px; padding: 64px; display: flex; flex-direction: column; justify-content: center; border-left: 1px solid var(--line); }
+.M .close h3 { font: 700 44px/1.05 var(--font-display); letter-spacing: -.02em; margin: 14px 0 24px; }
+.M .hud { position: absolute; left: 64px; right: 64px; bottom: 26px; display: flex; align-items: center; gap: 14px; z-index: 2; font: 600 11px var(--mono); color: var(--mute); letter-spacing: .08em; }
+.M .hud .bar { flex: 1; height: 1px; background: var(--line); position: relative; } .M .hud .bar i { position: absolute; left: 0; top: -1px; height: 3px; background: var(--ink); width: var(--p, 0%); }
+
+/* ============ N · 索引陈列 ============ */
+.N { height: 680px; display: grid; grid-template-columns: 1.05fr 1fr; }
+.N .list { overflow: auto; padding: 56px 0 56px 56px; scrollbar-width: none; } .N .list::-webkit-scrollbar { display: none; }
+.N .list h3 { margin: 10px 0 30px; }
+.N .row { display: grid; grid-template-columns: 44px 1fr auto; align-items: baseline; gap: 12px; padding: 11px 24px 11px 0; border-top: 1px solid var(--line); cursor: pointer; transition: padding .35s cubic-bezier(.2,.8,.2,1), color .3s; color: #9AA090; }
+.N .row b { font: 600 22px/1.2 var(--font-display); letter-spacing: -.01em; transition: color .3s; }
+.N .row em { font-style: normal; font-size: 12px; }
+.N .row.on { padding-left: 14px; color: var(--ink); } .N .row.on b { color: var(--ink); } .N .row.on .num { color: var(--ink); }
+.N .row.on::before { content: ""; position: absolute; }
+.N .stage { position: relative; background: #F6F5F0; overflow: hidden; }
+.N .stage .pic { position: absolute; inset: 56px 56px 120px; display: grid; place-items: center; }
+.N .stage img { max-width: 100%; max-height: 100%; border-radius: 4px; box-shadow: 0 30px 60px -30px rgba(30,36,23,.45); position: absolute; opacity: 0; transform: scale(.97) translateY(8px); transition: opacity .55s, transform .8s cubic-bezier(.2,.8,.2,1); }
+.N .stage img.on { opacity: 1; transform: none; }
+.N .stage .info { position: absolute; left: 56px; right: 56px; bottom: 40px; display: flex; justify-content: space-between; align-items: end; }
+.N .stage .info .cap b { font-size: 18px; }
+.N .stage .bign { font: 700 64px/1 var(--font-display); color: #E4E6DA; letter-spacing: -.03em; }
+
+/* ============ O · 章节展陈 ============ */
+.O { padding: 0; overflow: visible; }
+.O .hero { padding: 64px 64px 40px; display: flex; justify-content: space-between; align-items: end; border-bottom: 1px solid var(--line); }
+.O .hero p { max-width: 34ch; color: #6E7464; line-height: 1.7; margin: 0; font-size: 14px; }
+.O .chap { display: grid; grid-template-columns: 260px 1fr; border-bottom: 1px solid var(--line); }
+.O .chap:last-child { border-bottom: 0; }
+.O .side { padding: 40px 32px 40px 64px; }
+.O .side .in { position: sticky; top: 40px; }
+.O .side .roman { font: 700 64px/1 var(--font-display); color: #E4E7D8; letter-spacing: -.03em; }
+.O .side h3 { font: 700 26px/1.15 var(--font-display); margin: 10px 0 10px; }
+.O .side p { margin: 0; font-size: 13px; color: var(--mute); line-height: 1.6; }
+.O .grid { padding: 40px 64px 48px 0; display: grid; grid-template-columns: repeat(8, 1fr); gap: 28px 22px; align-items: start; }
+.O .it { margin: 0; grid-column: span 2; opacity: 0; transform: translateY(24px); transition: opacity .8s, transform .9s cubic-bezier(.2,.8,.2,1); }
+.O .it.in { opacity: 1; transform: none; }
+.O .it.w3 { grid-column: span 3; } .O .it.w4 { grid-column: span 4; } .O .it.dn { margin-top: 60px; }
+.O .it .im { overflow: hidden; border-radius: 4px; background: #F3F2EC; }
+.O .it img { display: block; width: 100%; transition: transform .9s cubic-bezier(.2,.8,.2,1); } .O .it:hover img { transform: scale(1.035); }
+.O .it figcaption { display: grid; grid-template-columns: 34px 1fr; gap: 0 6px; margin-top: 10px; }
+.Ohold { height: 760px; overflow: auto; border-radius: 28px; }
+
+/* ============ P · 沙龙网格 + 展品页 ============ */
+.P { padding: 56px; }
+.P .top { display: flex; justify-content: space-between; align-items: end; margin-bottom: 30px; }
+.P .rows { display: flex; flex-direction: column; gap: 10px; }
+.P .r { display: flex; gap: 10px; }
+.P .t { position: relative; overflow: hidden; border-radius: 3px; cursor: zoom-in; background: #F3F2EC; }
+.P .t img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.2,.8,.2,1), filter .4s; }
+.P .t .n { position: absolute; left: 8px; top: 8px; font: 600 10px var(--mono); color: #fff; mix-blend-mode: difference; }
+.P .t .c { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 9px; background: linear-gradient(transparent, rgba(20,24,15,.7)); color: #fff; font: 600 12px var(--font-display); opacity: 0; transform: translateY(6px); transition: all .35s; }
+.P .t:hover img { transform: scale(1.04); } .P .t:hover .c { opacity: 1; transform: none; }
+.P .rows:hover .t:not(:hover) img { filter: saturate(.6) opacity(.75); }
+.P .sheet { position: absolute; inset: 0; z-index: 5; background: #FBFAF6; display: grid; grid-template-columns: 1fr 340px; opacity: 0; pointer-events: none; transition: opacity .45s; }
+.P .sheet.on { opacity: 1; pointer-events: auto; }
+.P .sheet .pic { display: grid; place-items: center; padding: 48px; background: #F3F2EC; }
+.P .sheet .pic img { max-width: 100%; max-height: 100%; border-radius: 3px; box-shadow: 0 30px 60px -30px rgba(30,36,23,.45); }
+.P .sheet .txt { padding: 48px 40px; display: flex; flex-direction: column; }
+.P .sheet .txt .bign { font: 700 96px/1 var(--font-display); letter-spacing: -.04em; color: #E4E7D8; }
+.P .sheet .txt h3 { font: 700 30px/1.12 var(--font-display); margin: 18px 0 4px; }
+.P .sheet .txt i { color: var(--mute); font-size: 14px; }
+.P .sheet dl { margin: 28px 0 0; display: grid; grid-template-columns: 70px 1fr; gap: 10px 12px; font-size: 13px; } .P .sheet dt { color: var(--mute); } .P .sheet dd { margin: 0; }
+.P .sheet .nav { margin-top: auto; display: flex; gap: 10px; align-items: center; }
+.P .sheet .nav button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: 16px; }
+.P .sheet .nav .x { margin-left: auto; width: auto; padding: 0 16px; border-radius: 999px; font: 600 13px var(--font-body); }
+</style></head><body>
+<h1>Makers 草稿 5 · 展览的形式，不是真展厅</h1>
+<p class="lead">不画墙、不画射灯和画框，只借展览的“编排感”：编号、展品说明、分章节、大留白、一次看一件的节奏。素材是你挑的 30 件，作品名和作者来自 Meshy 社区原帖。四种做法：M 横向长卷 / N 索引陈列 / O 章节展陈 / P 沙龙网格 + 展品页。</p>
+<div class="board">
+
+<section class="art"><h2>M · 横向长卷（滚动驱动）</h2><p>像翻一本横版作品集：开篇是展览名和数字（30 件 / 4 个章节），之后作品按章节排开，大小、高低错落，每件下面是编号 + 名字 + 作者；章节之间用一页大罗马数字分隔。往下滚 = 往右翻。<b>在框里往下滚动试试。</b></p>
+<div class="Mwrap"><div class="frame M" id="M"><div class="strip"></div><div class="hud"><span id="Mn">00 / 30</span><span class="bar"><i></i></span><span id="Mc">开篇</span></div></div></div></section>
+
+<section class="art"><h2>N · 索引陈列</h2><p>左边是 30 件作品的目录，大字号排版，像展览手册的作品清单；鼠标划过哪一行，右边就换成那件作品的照片和说明。不动时自己慢慢往下走一行。排版感最强、最干净。</p>
+<div class="frame N" id="N"><div class="list"><p class="kick">Meshy Makers · Index</p><h3 class="big">他们已经<br>在打了。</h3><div class="rows"></div></div><div class="stage"><div class="pic"></div><div class="info"><div class="cap"></div><div class="bign"></div></div></div></div></section>
+
+<section class="art"><h2>O · 章节展陈</h2><p>把 30 件分成 4 个“展区”：暗面与万圣 / 桌游与收藏 / 人像与雕塑 / 生活与节日。每章左边是章节号和一句导语（滚动时吸附），右边是错落排版的作品，滚到才浮现。像一本展览图录。<b>框内可滚动。</b></p>
+<div class="Ohold" id="Ohold"><div class="frame O" id="O"></div></div></section>
+
+<section class="art"><h2>P · 沙龙网格 + 展品页</h2><p>30 件按原始比例拼成整齐的“沙龙墙”网格（每行等高，自动排满），悬停时其它作品变淡、显示名字；点任何一件，翻到它的“展品页”：大图 + 编号 + 作品名 + 作者 + 章节，左右切换。</p>
+<div class="frame P" id="P"><div class="top"><div><p class="kick">Meshy Makers · 30 works</p><h3 class="big" style="font-size:48px;margin-top:10px">他们已经在打了。</h3></div><p class="num">点击任意作品查看</p></div><div class="rows"></div>
+  <div class="sheet"><div class="pic"><img alt=""></div><div class="txt"><div class="bign"></div><h3></h3><i></i><dl></dl><div class="nav"><button data-d="-1" aria-label="上一件">←</button><button data-d="1" aria-label="下一件">→</button><button class="x">关闭</button></div></div></div></div></section>
+
+</div>
+<script>
+const R = 'meshy-webapp-assets/';
+const CH = [
+  ['Ⅰ', '暗面与万圣', '骷髅、南瓜、古堡和怪物——打印最爱的那一面。'],
+  ['Ⅱ', '桌游与收藏', '跑团小队、战棋微缩、奇幻棋子，拿在手里的角色。'],
+  ['Ⅲ', '人像与雕塑', '半身像、石膏感的雕塑和镂空结构。'],
+  ['Ⅳ', '生活与节日', '摆件、烛台、糖果碗、戒指，还有孩子的超级英雄。'],
+];
+// [path, 中文名, 原名, 作者, chapter]
+const P = [
+  ['maker-program/all/m128', '南瓜死神', 'Pumpkin Grim Reaper', 'molder3k', 0],
+  ['maker-program/all/m899', '镂空霸王龙头骨', 'Voronoi T-Rex Skull', 'swotaricz', 0],
+  ['maker-program/all/m47', '德古拉城堡', 'Castillo de Drácula', 'michellmesa29', 0],
+  ['maker-program/all/m81', '毒蛇骷髅', 'Viper Skull', 'Dutch', 0],
+  ['maker-program/all/m275', '南瓜小屋', 'Spooky Pumpkin House', 'Zonique2k', 0],
+  ['maker-program/all/m484', '遗骨圣杯', 'Forsaken Bone Chalice', 'james.burt1992', 0],
+  ['maker-program/all/m36', '骷髅药水瓶', 'Skull Potion Bottle', 'jonathan.sirard21', 0],
+  ['maker-program/all/m650', '烛光怪兽', 'Candlemaw Shelf Sitter', 'townsendtribe', 0],
+  ['_thumbs/rp/106-thorns-tavern-meshy-ai-halloween-miniatures', '万圣节微缩', 'Halloween miniatures', 'Thorns Tavern', 0],
+  ['maker-program/all/m10', '半人马骑士', 'Centaur Knight Miniature', 'ruike850624', 1],
+  ['_thumbs/rp/maker-thorns-quote', 'TTRPG 冒险小队', 'Party miniatures', 'Thorns Tavern', 1],
+  ['maker-program/all/m686', '巨魔一家', 'Troll family series – No.1', 'chainsawsql', 1],
+  ['_thumbs/rp/maker-yuchen', '奇幻棋组', 'Fantasy chess set', 'Meshy 社区创作者', 1],
+  ['maker-program/all/m534', '尖叫者', 'Screamers', 'chainsawsql', 1],
+  ['_thumbs/rp/maker-harlequinn', '手绘面具', 'Hand-painted mask', 'Meshy 社区创作者', 1],
+  ['maker-program/all/m1', '埃舍尔楼梯半身像', 'Inside Her Mind – Escher Stairs Bust', 'molder3k', 2],
+  ['maker-program/all/m740', '堕落天使', 'Fallen Angel', 'jonathan.sirard21', 2],
+  ['maker-program/all/m423', '午夜绽放', 'Midnight Bloom', 'ONLYPOP', 2],
+  ['_thumbs/rp/blog-voxel-bust', '体素半身像', 'Voxel bust', 'Meshy 博客案例', 2],
+  ['maker-program/all/m685', '内在小孩', 'Inner Child Woman Bust', 'molder3k', 2],
+  ['maker-program/all/m776', '摩尔人头像花盆', "Moor's Head Planter", 'siino.marco', 2],
+  ['_thumbs/rp/086-photos-of-meshy-generated-busts1', '课堂里的半身像', 'Student busts', 'Meshy 博客案例', 2],
+  ['_thumbs/rp/maker-lifelongeng', '黑猫摆件', 'Black cat', 'Meshy 社区创作者', 3],
+  ['maker-program/all/m711', '枫叶镂空心', 'Maple Leaf Heart Decoration', 'Duo3DPrint', 3],
+  ['maker-program/all/m712', '融化的向日葵', 'Melting Sunflower Sculpture', 'Lynj', 3],
+  ['maker-program/all/m271', '小矮人烛台', 'Christmas Gnome Candle Holder', 'Duo3DPrint', 3],
+  ['maker-program/all/m168', '圣诞树糖果碗', 'Christmas Tree Candy Bowl', 'Duo3DPrint', 3],
+  ['maker-program/all/m797', '低多边形嚎月狼', 'Low-Poly Howling Wolf', '3DMartos', 3],
+  ['_thumbs/rp/maker-tony-liu', '动物戒指', 'Animal rings', 'Meshy 社区创作者', 3],
+  ['_thumbs/rp/111-smiling-child-patient-holding-3d-printed-superhero-toy', '孩子的超级英雄', 'Superhero toy', 'Meshy 博客案例', 3],
+];
+const img = f => `${R + f}.webp`, nn = i => String(i + 1).padStart(2, '0');
+const cap = (p, i) => `<span class="num">${nn(i)}</span><div class="cap"><b>${p[1]}</b><span>${p[3]}</span></div>`;
+const RAT = [];
+Promise.all(P.map((p, i) => new Promise(res => { const im = new Image(); im.onload = () => { RAT[i] = im.naturalWidth / im.naturalHeight; res(); }; im.onerror = () => { RAT[i] = .8; res(); }; im.src = img(p[0]); }))).then(() => {
+
+/* M */
+(() => {
+  const wrap = document.querySelector('.Mwrap'), root = document.getElementById('M'), strip = root.querySelector('.strip');
+  const H = [300, 380, 260, 340, 220], JY = ['flex-start', 'center', 'flex-end', 'center'];
+  let html = `<div class="open"><div><p class="kick">Meshy Makers · 2026</p><h3 class="big" style="margin-top:16px">他们已经<br>在打了。</h3><p class="d">30 件由用户用 Meshy 生成、自己打印、自己拍下的作品。没有渲染图。</p></div><div class="meta"><div><b>30</b><span>件作品</span></div><div><b>4</b><span>个章节</span></div><div><b>20+</b><span>位创作者</span></div></div></div>`;
+  let last = -1;
+  P.forEach((p, i) => {
+    if (p[4] !== last) { last = p[4]; const c = CH[last]; html += `<div class="ch" data-c="${last}"><div class="roman">${c[0]}</div><h3>${c[1]}</h3><p>${c[2]}</p></div>`; }
+    const h = H[i % H.length], w = Math.round(Math.min(Math.max(h * RAT[i], 170), 440));
+    html += `<div class="w" data-i="${i}" style="--jy:${JY[i % 4]};padding-top:64px;padding-bottom:84px"><figure><div class="im" style="width:${w}px;height:${h}px"><img src="${img(p[0])}" alt="${p[1]}"></div><figcaption>${cap(p, i)}</figcaption></figure></div>`;
+  });
+  html += `<div class="close"><p class="kick">Next</p><h3>下一件，<br>可能就是你的。</h3><a class="btn btn-primary" href="#">在线体验 Meshy →</a></div>`;
+  strip.innerHTML = html;
+  const ws = [...strip.querySelectorAll('.w')], bar = root.querySelector('.bar'), n = document.getElementById('Mn'), c = document.getElementById('Mc');
+  const up = () => {
+    const r = wrap.getBoundingClientRect(), total = wrap.offsetHeight - root.offsetHeight - 30, t = Math.max(0, Math.min(1, -r.top / total));
+    strip.style.transform = `translateX(${-t * (strip.scrollWidth - root.clientWidth)}px)`; bar.style.setProperty('--p', (t * 100) + '%');
+    const fr = root.getBoundingClientRect(); let seen = 0;
+    ws.forEach(w => { const b = w.getBoundingClientRect(); const vis = b.left < fr.right - 60 && b.right > fr.left; if (vis) w.classList.add('in'); if (b.left < fr.left + fr.width * .6) seen = Math.max(seen, +w.dataset.i + 1); });
+    n.textContent = `${String(seen).padStart(2, '0')} / 30`; c.textContent = seen ? CH[P[Math.max(0, seen - 1)][4]][1] : '开篇';
+  };
+  addEventListener('scroll', up, { passive: true }); addEventListener('resize', up); up();
+})();
+
+/* N */
+(() => {
+  const root = document.getElementById('N'), rows = root.querySelector('.rows'), pic = root.querySelector('.pic'), capEl = root.querySelector('.info .cap'), big = root.querySelector('.bign');
+  rows.innerHTML = P.map((p, i) => `<div class="row" data-i="${i}"><span class="num">${nn(i)}</span><b>${p[1]}</b><em>${p[3]}</em></div>`).join('');
+  pic.innerHTML = P.map((p, i) => `<img src="${img(p[0])}" alt="${p[1]}" data-i="${i}">`).join('');
+  const rs = [...rows.children], ims = [...pic.children]; let cur = -1, hover = false;
+  const show = i => { if (i === cur) return; cur = i; rs.forEach((r, k) => r.classList.toggle('on', k === i)); ims.forEach((m, k) => m.classList.toggle('on', k === i));
+    capEl.innerHTML = `<b>${P[i][1]}</b><span>${P[i][2]} · ${P[i][3]}</span><span style="margin-top:8px"><span class="chip">${CH[P[i][4]][1]}</span></span>`; big.textContent = nn(i); };
+  rows.addEventListener('pointerover', e => { const r = e.target.closest('.row'); if (r) { hover = true; show(+r.dataset.i); } });
+  rows.addEventListener('pointerleave', () => hover = false);
+  show(0);
+  setInterval(() => { if (hover) return; const i = (cur + 1) % P.length; show(i); const list = root.querySelector('.list'), r = rs[i]; list.scrollTo({ top: r.offsetTop - list.clientHeight / 2, behavior: 'smooth' }); }, 2600);
+})();
+
+/* O */
+(() => {
+  const root = document.getElementById('O');
+  const pattern = ['w4', '', 'dn', 'w3', 'w3 dn', '', 'dn', '', 'w4'];
+  let html = `<div class="hero"><div><p class="kick">Meshy Makers · 2026</p><h3 class="big" style="margin-top:14px">他们已经在打了。</h3></div><p>30 件作品，4 个展区。全部是用户用 Meshy 生成模型后亲手打印、亲手拍下的照片。</p></div>`;
+  CH.forEach((c, ci) => {
+    const items = P.map((p, i) => [p, i]).filter(([p]) => p[4] === ci);
+    html += `<section class="chap"><div class="side"><div class="in"><div class="roman">${c[0]}</div><h3>${c[1]}</h3><p>${c[2]}</p><p class="num" style="margin-top:14px">${items.length} 件</p></div></div><div class="grid">${items.map(([p, i], k) => `<figure class="it ${pattern[k % pattern.length]}"><div class="im"><img src="${img(p[0])}" alt="${p[1]}" loading="lazy"></div><figcaption>${cap(p, i)}</figcaption></figure>`).join('')}</div></section>`;
+  });
+  root.innerHTML = html;
+  const hold = document.getElementById('Ohold');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { root: hold, threshold: .15 });
+  root.querySelectorAll('.it').forEach(el => io.observe(el));
+})();
+
+/* P */
+(() => {
+  const root = document.getElementById('P'), rowsEl = root.querySelector('.rows'), sheet = root.querySelector('.sheet');
+  const W = root.clientWidth - 112, GAP = 10, TH = 210;
+  let row = [], out = '';
+  const flush = (last) => { const sum = row.reduce((a, i) => a + RAT[i], 0), h = last ? TH : (W - GAP * (row.length - 1)) / sum;
+    out += `<div class="r">${row.map(i => `<div class="t" data-i="${i}" style="width:${(RAT[i] * h).toFixed(1)}px;height:${h.toFixed(1)}px"><img src="${img(P[i][0])}" alt="${P[i][1]}"><span class="n">${nn(i)}</span><span class="c">${P[i][1]}</span></div>`).join('')}</div>`; row = []; };
+  P.forEach((_, i) => { row.push(i); const sum = row.reduce((a, k) => a + RAT[k], 0); if (sum * TH + GAP * (row.length - 1) >= W) flush(false); });
+  if (row.length) flush(true);
+  rowsEl.innerHTML = out;
+  let k = 0;
+  const open = i => { k = (i + P.length) % P.length; const p = P[k];
+    sheet.querySelector('img').src = img(p[0]); sheet.querySelector('.bign').textContent = nn(k); sheet.querySelector('h3').textContent = p[1]; sheet.querySelector('i').textContent = p[2];
+    sheet.querySelector('dl').innerHTML = `<dt>作者</dt><dd>${p[3]}</dd><dt>章节</dt><dd>${CH[p[4]][0]} · ${CH[p[4]][1]}</dd><dt>照片</dt><dd>实物打印，创作者拍摄</dd>`; sheet.classList.add('on'); };
+  rowsEl.onclick = e => { const t = e.target.closest('.t'); if (t) open(+t.dataset.i); };
+  sheet.querySelector('.nav').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('x')) sheet.classList.remove('on'); else open(k + +b.dataset.d); };
+  addEventListener('keydown', e => { if (!sheet.classList.contains('on')) return; if (e.key === 'ArrowRight') open(k + 1); if (e.key === 'ArrowLeft') open(k - 1); if (e.key === 'Escape') sheet.classList.remove('on'); });
+})();
+
+});
+</script>
+</body></html>

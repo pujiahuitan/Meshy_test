@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>展位信息怎么放 · 草稿</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css">
+<style>
+body { margin:0; background:#E9E8E2; font-family:var(--font-body); color:var(--ink); padding:40px 32px 80px; }
+h1 { font:700 28px var(--font-display); margin:0 0 6px; } .lead { color:var(--ink-3); margin:0 0 32px; max-width:760px; line-height:1.6; }
+.board { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:44px 32px; max-width:1300px; margin:0 auto; }
+@media (max-width:1000px){ .board{ grid-template-columns:1fr; } }
+.art h2 { font:700 17px var(--font-display); margin:0 0 4px; } .art > p { margin:0 0 14px; color:var(--ink-3); font-size:13px; line-height:1.65; }
+.art ul { margin:12px 0 0; padding-left:18px; color:var(--ink-2); font-size:13px; line-height:1.7; }
+
+.pg { position:relative; aspect-ratio:16/10; border-radius:16px; background:#fff; overflow:hidden; box-shadow:0 10px 30px -14px rgba(44,53,34,.3); font-size:10px; }
+.tn { position:absolute; inset:0 0 auto; height:34px; display:flex; align-items:center; gap:14px; padding:0 16px; border-bottom:1px solid rgba(44,53,34,.08); background:#fff; z-index:3; color:var(--ink-3); white-space:nowrap; }
+.tn b { font:800 11px var(--font-display); color:var(--ink); margin-right:4px; }
+.tn .on { color:var(--ink); box-shadow:inset 0 -2px var(--olive-500); height:34px; display:flex; align-items:center; }
+.tn i { margin-left:auto; padding:5px 9px; border-radius:5px; background:var(--lime); font-style:normal; color:var(--ink); font-weight:600; }
+.ct { position:absolute; inset:34px 0 0; padding:18px 40px; }
+.blk { border-radius:8px; background:#F1F1EC; }
+.h { height:13px; width:44%; border-radius:4px; background:var(--ink); opacity:.85; margin-bottom:8px; }
+.s { height:6px; width:28%; border-radius:4px; background:rgba(44,53,34,.18); margin-bottom:14px; }
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .g2 .blk { aspect-ratio:4/3; }
+.ptr { position:absolute; z-index:6; width:16px; height:16px; }
+.ptr::before { content:""; position:absolute; inset:0; background:var(--ink); clip-path:polygon(0 0, 0 100%, 30% 72%, 52% 100%, 64% 94%, 44% 66%, 80% 64%); }
+.note { position:absolute; z-index:7; padding:4px 8px; border-radius:6px; background:var(--ink); color:#fff; font-size:9.5px; white-space:nowrap; }
+
+/* mini floor plan */
+.fpm { display:grid; grid-template-columns:repeat(8,1fr); gap:3px; padding:8px; border-radius:8px; background:#F7F7F3; border:1px solid rgba(44,53,34,.1); }
+.fpm span { aspect-ratio:1; border-radius:2px; background:#E8E7E0; }
+.fpm span.us { background:var(--lime); box-shadow:0 0 0 2px rgba(205,240,105,.5); }
+.kv { display:grid; gap:5px; margin:8px 0; } .kv div { display:flex; justify-content:space-between; color:var(--ink-3); } .kv b { color:var(--ink); }
+.btn-m { display:inline-block; padding:6px 10px; border-radius:6px; background:var(--lime); font-weight:600; color:var(--ink); }
+
+/* A drawer */
+.drawer { position:absolute; z-index:5; top:34px; right:0; bottom:0; width:38%; background:#fff; box-shadow:-12px 0 30px -12px rgba(0,0,0,.25); padding:14px; box-sizing:border-box; }
+.drawer h3 { font:700 13px var(--font-display); margin:0 0 6px; }
+.scrim { position:absolute; inset:34px 0 0; background:rgba(44,53,34,.18); z-index:4; }
+
+/* B strip */
+.strip { position:absolute; z-index:3; top:34px; left:0; right:0; height:24px; display:flex; align-items:center; gap:14px; padding:0 16px; background:var(--ink); color:#E8E6DE; font-size:9.5px; }
+.strip b { color:var(--lime); } .strip em { margin-left:auto; font-style:normal; color:var(--lime); }
+.drop { position:absolute; z-index:3; top:58px; left:0; right:0; padding:12px 16px; background:#fff; border-bottom:1px solid rgba(44,53,34,.1); box-shadow:0 14px 24px -14px rgba(0,0,0,.25); display:grid; grid-template-columns:1.4fr 1fr; gap:14px; }
+
+/* C reorder */
+.order { display:grid; gap:4px; }
+.order div { display:flex; align-items:center; gap:8px; padding:5px 8px; border-radius:6px; background:#F4F4EF; color:var(--ink-2); }
+.order div b { width:16px; color:var(--ink-3); font:600 9px var(--font-mono); }
+.order div.hi { background:var(--lime); color:var(--ink); font-weight:600; }
+.order div.mv { outline:1.5px dashed var(--olive-500); }
+
+/* D floating chip */
+.chip { position:absolute; z-index:5; right:14px; bottom:14px; display:flex; align-items:center; gap:8px; padding:7px 10px; border-radius:999px; background:var(--ink); color:#fff; box-shadow:0 10px 24px -8px rgba(0,0,0,.4); }
+.chip b { color:var(--lime); }
+.pop { position:absolute; z-index:5; right:14px; bottom:52px; width:42%; padding:12px; border-radius:12px; background:#fff; box-shadow:0 16px 36px -12px rgba(0,0,0,.35); }
+</style></head>
+<body>
+<h1>展位信息怎么放 · 四种做法</h1>
+<p class="lead">问题：现在点「展会信息」或「查看展位位置」，页面会一下滚到最底下，用户前面的内容还没看就被跳过了。下面四种做法都不让页面跳走（C 是改顺序）。选一个，或者组合（我推荐 A + D）。</p>
+<div class="board">
+
+  <section class="art">
+    <h2>A · 侧边抽屉（推荐）</h2>
+    <p>点导航「展会信息」或首屏下面的展位条，右边滑出一个面板：平面图、日期场馆、预约按钮。页面原地不动，关掉接着看。</p>
+    <div class="pg">
+      <div class="tn"><b>Meshy</b><span>打印作品</span><span>核心功能</span><span>用户案例</span><span>在线体验</span><span class="on">展会信息</span><i>预约 B10 体验</i></div>
+      <div class="ct"><div class="h"></div><div class="s"></div><div class="g2"><div class="blk"></div><div class="blk"></div></div></div>
+      <div class="scrim"></div>
+      <div class="drawer">
+        <h3>TCT Asia 2027 · B10</h3>
+        <div class="fpm"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="us"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="kv"><div>日期<b>3 月 19–21 日</b></div><div>场馆<b>上海世博展览馆</b></div><div>展位<b>B10</b></div></div>
+        <span class="btn-m">预约体验 →</span>
+      </div>
+    </div>
+    <ul><li>页面最底部的「展位」大区块可以去掉，只留预约。</li><li>手机上变成从底部升起的面板。</li></ul>
+  </section>
+
+  <section class="art">
+    <h2>B · 导航下常驻一条展位信息</h2>
+    <p>导航下面一条细细的深色条：日期 · 场馆 · B10 · 查看位置。点「查看位置」原地往下展开平面图，再点收起。</p>
+    <div class="pg">
+      <div class="tn"><b>Meshy</b><span>打印作品</span><span>核心功能</span><span>用户案例</span><span>在线体验</span><i>预约 B10 体验</i></div>
+      <div class="strip"><span>3 月 19–21 日</span><span>上海世博展览馆</span><span>展位 <b>B10</b></span><em>查看位置 ▴</em></div>
+      <div class="drop">
+        <div class="fpm"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="us"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div><div class="kv"><div>入口<b>正门直走右转</b></div><div>展位<b>B10</b></div></div><span class="btn-m">预约体验 →</span></div>
+      </div>
+      <div class="ct" style="top:58px"><div class="h"></div><div class="s"></div></div>
+    </div>
+    <ul><li>任何时候都能看到在哪、哪天，不用找。</li><li>导航里的「展会信息」就可以去掉了。</li></ul>
+  </section>
+
+  <section class="art">
+    <h2>C · 调整页面顺序</h2>
+    <p>不加新东西，只把展位放到首屏后面，「为什么来」的内容在中间，预约收尾。点导航只滚一小段。</p>
+    <div class="pg" style="background:#fff">
+      <div class="tn"><b>Meshy</b><span class="on">展会信息</span><span>打印作品</span><span>核心功能</span><span>用户案例</span><span>在线体验</span><i>预约 B10 体验</i></div>
+      <div class="ct" style="padding:16px 28px">
+        <div class="order">
+          <div><b>01</b>首屏 · 一句话进，实物出</div>
+          <div class="hi mv"><b>02</b>展会信息 + 平面图（紧凑版，从最底下移上来）</div>
+          <div><b>03</b>打印作品</div>
+          <div><b>04</b>核心功能</div>
+          <div><b>05</b>用户案例</div>
+          <div><b>06</b>在线体验</div>
+          <div><b>07</b>预约 B10</div>
+        </div>
+      </div>
+    </div>
+    <ul><li>最简单，但展位又回到了内容前面。</li><li>首屏下面那条日期/场馆条就合并进去。</li></ul>
+  </section>
+
+  <section class="art">
+    <h2>D · 右下角悬浮展位卡</h2>
+    <p>过了首屏，右下角常驻一个小胶囊「B10 · 3 月 19–21 日」。点开是一张小卡：迷你平面图 + 预约。不挡内容，随时能点。</p>
+    <div class="pg">
+      <div class="tn"><b>Meshy</b><span>打印作品</span><span>核心功能</span><span>用户案例</span><span>在线体验</span><i>预约 B10 体验</i></div>
+      <div class="ct"><div class="h"></div><div class="s"></div><div class="g2"><div class="blk"></div><div class="blk"></div></div></div>
+      <div class="pop">
+        <div class="fpm"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="us"></span></div>
+        <div class="kv"><div>场馆<b>上海世博展览馆</b></div></div>
+        <span class="btn-m">预约体验 →</span>
+      </div>
+      <div class="chip"><span style="width:7px;height:7px;border-radius:50%;background:var(--lime)"></span><b>B10</b> · 3 月 19–21 日</div>
+    </div>
+    <ul><li>和 A 搭配：导航点「展会信息」开抽屉，平时右下角小胶囊也能打开同一个面板。</li></ul>
+  </section>
+
+</div>
+</body></html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>展会信息排版 · 草稿</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css">
+<style>
+body { margin:0; background:#E9E8E2; font-family:var(--font-body); color:var(--ink); padding:40px 32px 80px; }
+h1 { font:700 28px var(--font-display); margin:0 0 6px; } .lead { color:var(--ink-3); margin:0 0 36px; }
+.board { display:grid; gap:44px; max-width:1180px; margin:0 auto; }
+.art > h2 { font:700 15px var(--font-display); margin:0 0 4px; } .art > p { margin:0 0 12px; color:var(--ink-3); font-size:13px; }
+.card { position:relative; border-radius:28px; background:linear-gradient(180deg,#F7F7F3,#EEEEE8); padding:36px; overflow:hidden; }
+.fp { display:block; width:100%; height:auto; }
+/* event map v3: flat hall plan (how expo floor plans are drawn) */
+.fp .fp-hall { fill: #FBFBF8; stroke: rgba(44,53,34,.18); stroke-width: 1.5; }
+.fp .fp-door { stroke: #F3F3EE; stroke-width: 5; }
+.fp .fp-b { fill: #EEEDE6; stroke: rgba(44,53,34,.12); }
+.fp .fp-n { font: 500 10px var(--font-mono, ui-monospace, monospace); fill: rgba(44,53,34,.38); letter-spacing: .02em; }
+.fp .fp-route { fill: none; stroke: var(--olive-500); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 7; animation: mDash 1.1s linear infinite; }
+.fp .fp-us { fill: var(--lime); stroke: rgba(44,53,34,.25); }
+.fp .fp-us-n { font: 700 17px var(--font-display); fill: var(--ink); text-anchor: middle; }
+.fp .fp-us-l { font: 600 10.5px var(--font-body); fill: var(--olive-600); text-anchor: middle; }
+.fp .fp-pulse { fill: none; stroke: #A8D43A; stroke-width: 2; transform-box: fill-box; transform-origin: center; opacity: 0; animation: fpPulse 2.4s cubic-bezier(.2,.7,.3,1) infinite; }
+.fp .fp-pulse--2 { animation-delay: 1.2s; }
+@keyframes fpPulse { 0% { scale: 1; opacity: .9; } 100% { scale: 1.55; opacity: 0; } }
+.fp .fp-in circle { fill: var(--olive-500); }
+.fp .fp-in text { font: 600 13px var(--font-body); fill: var(--ink); text-anchor: middle; }
+
+@media (prefers-reduced-motion: reduce) { .fp .fp-pulse, .fp .fp-route { animation: none; } }
+
+@keyframes mDash { to { stroke-dashoffset: -32; } }
+.btn-go { display:inline-flex; align-items:center; gap:8px; height:46px; padding:0 22px; border-radius:999px; background:var(--lime); font:600 15px var(--font-display); color:var(--ink); text-decoration:none; box-shadow:0 8px 24px rgba(168,212,58,.35); }
+.muted { color:var(--ink-3); }
+
+/* A · 大号展位号 */
+.a { display:grid; grid-template-columns:300px 1fr; gap:40px; align-items:center; }
+.a .k { font:600 13px var(--font-body); color:var(--olive-600); letter-spacing:.04em; }
+.a .big { font:800 120px/0.9 var(--font-display); letter-spacing:-.04em; margin:14px 0 4px; color:var(--ink); }
+.a .big span { background:linear-gradient(transparent 62%, var(--lime) 62%, var(--lime) 92%, transparent 92%); padding:0 4px; }
+.a .free { font-size:14px; color:var(--olive-600); margin:18px 0 26px; }
+.a .facts { display:grid; gap:6px; margin:0 0 28px; font:600 18px/1.4 var(--font-display); }
+.a .facts small { display:block; font:400 13px var(--font-body); color:var(--ink-3); }
+
+/* B · 门票 */
+.b { display:grid; grid-template-columns:330px 1fr; gap:36px; align-items:center; }
+.tix { position:relative; display:grid; grid-template-columns:1fr 92px; background:#fff; border-radius:18px; box-shadow:0 10px 30px rgba(44,53,34,.08); }
+.tix .main { padding:22px 22px 20px; display:grid; gap:12px; }
+.tix .lab { font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); }
+.tix .v { font:600 17px/1.35 var(--font-display); }
+.tix .v.lg { font-size:26px; letter-spacing:-.01em; }
+.tix .stub { display:grid; place-items:center; align-content:center; gap:4px; background:var(--lime); border-radius:0 18px 18px 0; border-left:2px dashed rgba(44,53,34,.25); }
+.tix .stub b { font:800 28px/1 var(--font-display); writing-mode:vertical-rl; transform:rotate(180deg); letter-spacing:.02em; }
+.tix .stub small { font-size:11px; color:var(--olive-600); writing-mode:vertical-rl; transform:rotate(180deg); }
+.tix::before, .tix::after { content:""; position:absolute; right:84px; width:16px; height:16px; border-radius:50%; background:#F2F2ED; }
+.tix::before { top:-8px; } .tix::after { bottom:-8px; }
+.b .go { margin-top:22px; }
+
+/* C · 日历块 */
+.c { display:grid; grid-template-columns:300px 1fr; gap:40px; align-items:center; }
+.cal { display:flex; gap:18px; align-items:stretch; margin:0 0 22px; }
+.cal .tile { width:96px; border-radius:16px; overflow:hidden; background:#fff; box-shadow:0 8px 22px rgba(44,53,34,.08); text-align:center; flex:none; }
+.cal .tile i { display:block; font:700 12px/1 var(--font-body); font-style:normal; letter-spacing:.1em; padding:8px 0; background:var(--ink); color:var(--lime); }
+.cal .tile b { display:block; font:800 30px/1 var(--font-display); padding:14px 0 4px; letter-spacing:-.02em; }
+.cal .tile small { display:block; font-size:11px; color:var(--ink-3); padding-bottom:10px; }
+.cal .side { display:grid; align-content:center; gap:6px; }
+.cal .side .k { font:600 12px var(--font-body); color:var(--olive-600); letter-spacing:.04em; }
+.cal .side .v { font:600 19px/1.3 var(--font-display); }
+.c .booth { display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:14px; background:var(--lime-soft); margin:0 0 24px; }
+.c .booth b { font:800 24px/1 var(--font-display); padding:6px 10px; border-radius:9px; background:var(--lime); }
+.c .booth span { font-size:14px; color:var(--olive-600); }
+
+/* D · 顶部信息条 + 全宽地图 */
+.d .bar { display:grid; grid-template-columns:auto 1fr 1fr 1fr auto; align-items:center; gap:28px; padding:0 0 24px; margin-bottom:18px; border-bottom:1px solid rgba(44,53,34,.12); }
+.d .tag { font:700 13px var(--font-body); color:var(--olive-600); letter-spacing:.04em; padding-right:28px; border-right:1px solid rgba(44,53,34,.12); }
+.d .f small { display:block; font-size:12px; color:var(--ink-3); margin-bottom:4px; }
+.d .f b { font:600 20px/1.2 var(--font-display); }
+.d .f b.chip { padding:2px 9px 3px; border-radius:7px; background:var(--lime); }
+.d .f em { font-style:normal; font-size:13px; color:var(--olive-600); margin-left:8px; }
+.d .fp { max-width:780px; margin:0 auto; }
+</style></head><body>
+<h1>展会信息 · 排版草稿</h1>
+<p class="lead">四种排法，地图都用同一张。选一个告诉我（A / B / C / D），我再放进页面。</p>
+<div class="board">
+
+<section class="art"><h2>A · 大号展位号</h2><p>B10 是最大的字，日期和场馆退到下面。人一眼记住"去 B10"。</p>
+<div class="card a"><div>
+  <div class="k">TCT Asia 2027</div>
+  <div class="big"><span>B10</span></div>
+  <p class="free">免费上手体验</p>
+  <div class="facts"><div>3 月 19–21 日<small>2027 · 周五至周日</small></div><div>上海世博展览馆</div></div>
+  <a class="btn-go" href="#">预约体验 →</a>
+</div><svg class="fp" viewBox="0 0 800 470" role="img" aria-label="展位位置示意：B10 在 B 排">
+        <rect class="fp-hall" x="24" y="24" width="752" height="406" rx="18"/>
+        <path class="fp-door" d="M366 430 H434"/>
+        <rect class="fp-b" x="62" y="54" width="126" height="64" rx="6"/><text class="fp-n" x="70" y="70">A01</text><rect class="fp-b" x="194" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="202" y="70">A03</text><rect class="fp-b" x="260" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="268" y="70">A04</text><rect class="fp-b" x="326" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="334" y="70">A05</text><rect class="fp-b" x="430" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="438" y="70">A06</text><rect class="fp-b" x="496" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="504" y="70">A07</text><rect class="fp-b" x="562" y="54" width="126" height="64" rx="6"/><text class="fp-n" x="570" y="70">A08</text><rect class="fp-b" x="694" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="702" y="70">A10</text><rect class="fp-b" x="62" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="70" y="164">B01</text><rect class="fp-b" x="128" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="136" y="164">B02</text><rect class="fp-b" x="194" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="202" y="164">B03</text><rect class="fp-b" x="260" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="268" y="164">B04</text><rect class="fp-b" x="326" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="334" y="164">B05</text><rect class="fp-b" x="430" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="438" y="164">B06</text><rect class="fp-b" x="496" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="504" y="164">B07</text><rect class="fp-b" x="562" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="570" y="164">B08</text><rect class="fp-b" x="628" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="636" y="164">B09</text><rect class="fp-b" x="62" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="70" y="284">C01</text><rect class="fp-b" x="128" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="136" y="284">C02</text><rect class="fp-b" x="194" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="202" y="284">C03</text><rect class="fp-b" x="260" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="268" y="284">C04</text><rect class="fp-b" x="326" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="334" y="284">C05</text><rect class="fp-b" x="430" y="268" width="126" height="64" rx="6"/><text class="fp-n" x="438" y="284">C06</text><rect class="fp-b" x="562" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="570" y="284">C08</text><rect class="fp-b" x="628" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="636" y="284">C09</text><rect class="fp-b" x="694" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="702" y="284">C10</text><rect class="fp-b" x="62" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="70" y="378">D01</text><rect class="fp-b" x="128" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="136" y="378">D02</text><rect class="fp-b" x="194" y="362" width="192" height="64" rx="6"/><text class="fp-n" x="202" y="378">D03</text><rect class="fp-b" x="430" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="438" y="378">D06</text><rect class="fp-b" x="496" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="504" y="378">D07</text><rect class="fp-b" x="562" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="570" y="378">D08</text><rect class="fp-b" x="628" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="636" y="378">D09</text><rect class="fp-b" x="694" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="702" y="378">D10</text>
+        <path class="fp-route" d="M400 438 V240.0 H724.0 V218"/>
+        <rect class="fp-pulse" x="694" y="148" width="60" height="64" rx="8"/>
+        <rect class="fp-pulse fp-pulse--2" x="694" y="148" width="60" height="64" rx="8"/>
+        <rect class="fp-us" x="694" y="148" width="60" height="64" rx="8"/>
+        <text class="fp-us-n" x="724.0" y="182">B10</text>
+        <text class="fp-us-l" x="724.0" y="199">Meshy</text>
+        <g class="fp-in"><circle cx="400" cy="438" r="5"/><text x="400" y="462">入口</text></g>
+      </svg></div></section>
+
+<section class="art"><h2>B · 门票</h2><p>信息做成一张入场票，右侧撕角是 B10。和"预约"的动作呼应。</p>
+<div class="card b"><div>
+  <div class="tix"><div class="main">
+    <div><div class="lab">TCT Asia 2027</div><div class="v lg">3 月 19–21 日</div></div>
+    <div><div class="lab">场馆</div><div class="v">上海世博展览馆</div></div>
+  </div><div class="stub"><b>B10</b><small>免费体验</small></div></div>
+  <div class="go"><a class="btn-go" href="#">预约体验 →</a></div>
+</div><svg class="fp" viewBox="0 0 800 470" role="img" aria-label="展位位置示意：B10 在 B 排">
+        <rect class="fp-hall" x="24" y="24" width="752" height="406" rx="18"/>
+        <path class="fp-door" d="M366 430 H434"/>
+        <rect class="fp-b" x="62" y="54" width="126" height="64" rx="6"/><text class="fp-n" x="70" y="70">A01</text><rect class="fp-b" x="194" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="202" y="70">A03</text><rect class="fp-b" x="260" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="268" y="70">A04</text><rect class="fp-b" x="326" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="334" y="70">A05</text><rect class="fp-b" x="430" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="438" y="70">A06</text><rect class="fp-b" x="496" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="504" y="70">A07</text><rect class="fp-b" x="562" y="54" width="126" height="64" rx="6"/><text class="fp-n" x="570" y="70">A08</text><rect class="fp-b" x="694" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="702" y="70">A10</text><rect class="fp-b" x="62" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="70" y="164">B01</text><rect class="fp-b" x="128" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="136" y="164">B02</text><rect class="fp-b" x="194" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="202" y="164">B03</text><rect class="fp-b" x="260" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="268" y="164">B04</text><rect class="fp-b" x="326" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="334" y="164">B05</text><rect class="fp-b" x="430" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="438" y="164">B06</text><rect class="fp-b" x="496" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="504" y="164">B07</text><rect class="fp-b" x="562" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="570" y="164">B08</text><rect class="fp-b" x="628" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="636" y="164">B09</text><rect class="fp-b" x="62" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="70" y="284">C01</text><rect class="fp-b" x="128" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="136" y="284">C02</text><rect class="fp-b" x="194" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="202" y="284">C03</text><rect class="fp-b" x="260" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="268" y="284">C04</text><rect class="fp-b" x="326" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="334" y="284">C05</text><rect class="fp-b" x="430" y="268" width="126" height="64" rx="6"/><text class="fp-n" x="438" y="284">C06</text><rect class="fp-b" x="562" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="570" y="284">C08</text><rect class="fp-b" x="628" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="636" y="284">C09</text><rect class="fp-b" x="694" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="702" y="284">C10</text><rect class="fp-b" x="62" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="70" y="378">D01</text><rect class="fp-b" x="128" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="136" y="378">D02</text><rect class="fp-b" x="194" y="362" width="192" height="64" rx="6"/><text class="fp-n" x="202" y="378">D03</text><rect class="fp-b" x="430" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="438" y="378">D06</text><rect class="fp-b" x="496" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="504" y="378">D07</text><rect class="fp-b" x="562" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="570" y="378">D08</text><rect class="fp-b" x="628" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="636" y="378">D09</text><rect class="fp-b" x="694" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="702" y="378">D10</text>
+        <path class="fp-route" d="M400 438 V240.0 H724.0 V218"/>
+        <rect class="fp-pulse" x="694" y="148" width="60" height="64" rx="8"/>
+        <rect class="fp-pulse fp-pulse--2" x="694" y="148" width="60" height="64" rx="8"/>
+        <rect class="fp-us" x="694" y="148" width="60" height="64" rx="8"/>
+        <text class="fp-us-n" x="724.0" y="182">B10</text>
+        <text class="fp-us-l" x="724.0" y="199">Meshy</text>
+        <g class="fp-in"><circle cx="400" cy="438" r="5"/><text x="400" y="462">入口</text></g>
+      </svg></div></section>
+
+<section class="art"><h2>C · 日历块</h2><p>左边一个日历图块放日期，右边写展会和场馆；展位单独一条浅绿底。</p>
+<div class="card c"><div>
+  <div class="cal"><div class="tile"><i>MAR</i><b>19–21</b><small>2027</small></div>
+    <div class="side"><div class="k">TCT Asia 2027</div><div class="v">上海世博展览馆</div><div class="muted" style="font-size:13px">周五至周日</div></div></div>
+  <div class="booth"><b>B10</b><span>免费体验 · 现场上手</span></div>
+  <a class="btn-go" href="#">预约体验 →</a>
+</div><svg class="fp" viewBox="0 0 800 470" role="img" aria-label="展位位置示意：B10 在 B 排">
+        <rect class="fp-hall" x="24" y="24" width="752" height="406" rx="18"/>
+        <path class="fp-door" d="M366 430 H434"/>
+        <rect class="fp-b" x="62" y="54" width="126" height="64" rx="6"/><text class="fp-n" x="70" y="70">A01</text><rect class="fp-b" x="194" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="202" y="70">A03</text><rect class="fp-b" x="260" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="268" y="70">A04</text><rect class="fp-b" x="326" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="334" y="70">A05</text><rect class="fp-b" x="430" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="438" y="70">A06</text><rect class="fp-b" x="496" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="504" y="70">A07</text><rect class="fp-b" x="562" y="54" width="126" height="64" rx="6"/><text class="fp-n" x="570" y="70">A08</text><rect class="fp-b" x="694" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="702" y="70">A10</text><rect class="fp-b" x="62" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="70" y="164">B01</text><rect class="fp-b" x="128" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="136" y="164">B02</text><rect class="fp-b" x="194" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="202" y="164">B03</text><rect class="fp-b" x="260" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="268" y="164">B04</text><rect class="fp-b" x="326" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="334" y="164">B05</text><rect class="fp-b" x="430" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="438" y="164">B06</text><rect class="fp-b" x="496" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="504" y="164">B07</text><rect class="fp-b" x="562" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="570" y="164">B08</text><rect class="fp-b" x="628" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="636" y="164">B09</text><rect class="fp-b" x="62" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="70" y="284">C01</text><rect class="fp-b" x="128" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="136" y="284">C02</text><rect class="fp-b" x="194" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="202" y="284">C03</text><rect class="fp-b" x="260" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="268" y="284">C04</text><rect class="fp-b" x="326" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="334" y="284">C05</text><rect class="fp-b" x="430" y="268" width="126" height="64" rx="6"/><text class="fp-n" x="438" y="284">C06</text><rect class="fp-b" x="562" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="570" y="284">C08</text><rect class="fp-b" x="628" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="636" y="284">C09</text><rect class="fp-b" x="694" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="702" y="284">C10</text><rect class="fp-b" x="62" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="70" y="378">D01</text><rect class="fp-b" x="128" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="136" y="378">D02</text><rect class="fp-b" x="194" y="362" width="192" height="64" rx="6"/><text class="fp-n" x="202" y="378">D03</text><rect class="fp-b" x="430" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="438" y="378">D06</text><rect class="fp-b" x="496" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="504" y="378">D07</text><rect class="fp-b" x="562" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="570" y="378">D08</text><rect class="fp-b" x="628" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="636" y="378">D09</text><rect class="fp-b" x="694" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="702" y="378">D10</text>
+        <path class="fp-route" d="M400 438 V240.0 H724.0 V218"/>
+        <rect class="fp-pulse" x="694" y="148" width="60" height="64" rx="8"/>
+        <rect class="fp-pulse fp-pulse--2" x="694" y="148" width="60" height="64" rx="8"/>
+        <rect class="fp-us" x="694" y="148" width="60" height="64" rx="8"/>
+        <text class="fp-us-n" x="724.0" y="182">B10</text>
+        <text class="fp-us-l" x="724.0" y="199">Meshy</text>
+        <g class="fp-in"><circle cx="400" cy="438" r="5"/><text x="400" y="462">入口</text></g>
+      </svg></div></section>
+
+<section class="art"><h2>D · 顶部信息条</h2><p>信息横排成一条，地图在下面占满宽度。最省纵向空间、最像官网活动页。</p>
+<div class="card d">
+  <div class="bar"><span class="tag">TCT Asia 2027</span>
+    <div class="f"><small>日期</small><b>3 月 19–21 日</b></div>
+    <div class="f"><small>场馆</small><b>上海世博展览馆</b></div>
+    <div class="f"><small>展位</small><b class="chip">B10</b><em>免费体验</em></div>
+    <a class="btn-go" href="#">预约体验 →</a></div>
+  <svg class="fp" viewBox="0 0 800 470" role="img" aria-label="展位位置示意：B10 在 B 排">
+        <rect class="fp-hall" x="24" y="24" width="752" height="406" rx="18"/>
+        <path class="fp-door" d="M366 430 H434"/>
+        <rect class="fp-b" x="62" y="54" width="126" height="64" rx="6"/><text class="fp-n" x="70" y="70">A01</text><rect class="fp-b" x="194" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="202" y="70">A03</text><rect class="fp-b" x="260" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="268" y="70">A04</text><rect class="fp-b" x="326" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="334" y="70">A05</text><rect class="fp-b" x="430" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="438" y="70">A06</text><rect class="fp-b" x="496" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="504" y="70">A07</text><rect class="fp-b" x="562" y="54" width="126" height="64" rx="6"/><text class="fp-n" x="570" y="70">A08</text><rect class="fp-b" x="694" y="54" width="60" height="64" rx="6"/><text class="fp-n" x="702" y="70">A10</text><rect class="fp-b" x="62" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="70" y="164">B01</text><rect class="fp-b" x="128" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="136" y="164">B02</text><rect class="fp-b" x="194" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="202" y="164">B03</text><rect class="fp-b" x="260" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="268" y="164">B04</text><rect class="fp-b" x="326" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="334" y="164">B05</text><rect class="fp-b" x="430" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="438" y="164">B06</text><rect class="fp-b" x="496" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="504" y="164">B07</text><rect class="fp-b" x="562" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="570" y="164">B08</text><rect class="fp-b" x="628" y="148" width="60" height="64" rx="6"/><text class="fp-n" x="636" y="164">B09</text><rect class="fp-b" x="62" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="70" y="284">C01</text><rect class="fp-b" x="128" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="136" y="284">C02</text><rect class="fp-b" x="194" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="202" y="284">C03</text><rect class="fp-b" x="260" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="268" y="284">C04</text><rect class="fp-b" x="326" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="334" y="284">C05</text><rect class="fp-b" x="430" y="268" width="126" height="64" rx="6"/><text class="fp-n" x="438" y="284">C06</text><rect class="fp-b" x="562" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="570" y="284">C08</text><rect class="fp-b" x="628" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="636" y="284">C09</text><rect class="fp-b" x="694" y="268" width="60" height="64" rx="6"/><text class="fp-n" x="702" y="284">C10</text><rect class="fp-b" x="62" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="70" y="378">D01</text><rect class="fp-b" x="128" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="136" y="378">D02</text><rect class="fp-b" x="194" y="362" width="192" height="64" rx="6"/><text class="fp-n" x="202" y="378">D03</text><rect class="fp-b" x="430" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="438" y="378">D06</text><rect class="fp-b" x="496" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="504" y="378">D07</text><rect class="fp-b" x="562" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="570" y="378">D08</text><rect class="fp-b" x="628" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="636" y="378">D09</text><rect class="fp-b" x="694" y="362" width="60" height="64" rx="6"/><text class="fp-n" x="702" y="378">D10</text>
+        <path class="fp-route" d="M400 438 V240.0 H724.0 V218"/>
+        <rect class="fp-pulse" x="694" y="148" width="60" height="64" rx="8"/>
+        <rect class="fp-pulse fp-pulse--2" x="694" y="148" width="60" height="64" rx="8"/>
+        <rect class="fp-us" x="694" y="148" width="60" height="64" rx="8"/>
+        <text class="fp-us-n" x="724.0" y="182">B10</text>
+        <text class="fp-us-l" x="724.0" y="199">Meshy</text>
+        <g class="fp-in"><circle cx="400" cy="438" r="5"/><text x="400" y="462">入口</text></g>
+      </svg>
+</div></section>
+
+</div></body></html>

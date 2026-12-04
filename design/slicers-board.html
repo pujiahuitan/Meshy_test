@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>切片软件 · 排版草稿</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css">
+<style>
+body { margin:0; background:#E9E8E2; font-family:var(--font-body); color:var(--ink); padding:40px 32px 80px; }
+h1 { font:700 28px var(--font-display); margin:0 0 6px; } .lead { color:var(--ink-3); margin:0 0 36px; max-width:880px; line-height:1.65; }
+.art { max-width:1180px; margin:0 auto 56px; }
+.art h2 { font:700 17px var(--font-display); margin:0 0 4px; } .art > p { margin:0 0 14px; color:var(--ink-3); font-size:13px; line-height:1.6; }
+.pg { background:#fff; border-radius:18px; padding:44px 48px; box-shadow:0 10px 30px -14px rgba(44,53,34,.25); }
+.sh { margin:0 0 22px; font:700 26px/1.2 var(--font-display); letter-spacing:-.01em; }
+.lg { width:40px; height:40px; object-fit:contain; flex:none; }
+.mono { display:grid; place-items:center; width:40px; height:40px; border-radius:10px; background:#2A2A2A; color:#fff; font:700 15px var(--font-display); flex:none; }
+.fmt { padding:4px 8px; border-radius:6px; background:#fff; font:600 11px/1 var(--font-mono); color:var(--ink-2); }
+.n { font:700 19px/1.2 var(--font-display); letter-spacing:-.01em; }
+
+/* A: cards, logo on top */
+.a { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+.a > div { position:relative; display:grid; gap:18px; padding:24px; border-radius:16px; background:#F5F5F0; }
+.a .fmt { position:absolute; right:18px; top:22px; }
+
+/* B: logo wall, centered, no format */
+.b { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid rgba(44,53,34,.1); border-left:1px solid rgba(44,53,34,.1); }
+.b > div { display:grid; justify-items:center; gap:14px; padding:34px 12px; border-right:1px solid rgba(44,53,34,.1); border-bottom:1px solid rgba(44,53,34,.1); }
+.b .lg, .b .mono { width:56px; height:56px; } .b .n { font-size:17px; }
+
+/* C: grouped by format */
+.c { display:grid; grid-template-columns:2fr 1fr 1fr; gap:16px; }
+.c > section { padding:24px; border-radius:16px; background:#F5F5F0; }
+.c h3 { margin:0 0 18px; display:flex; align-items:baseline; gap:10px; font:700 30px/1 var(--font-display); } .c h3 span { font:500 13px var(--font-body); color:var(--ink-3); }
+.c ul { list-style:none; margin:0; padding:0; display:grid; gap:14px; } .c section:first-child ul { grid-template-columns:1fr 1fr; }
+.c li { display:flex; align-items:center; gap:12px; } .c .lg, .c .mono { width:32px; height:32px; } .c .n { font-size:16px; }
+
+/* D: one strip */
+.d { display:grid; grid-template-columns:repeat(9,1fr); gap:8px; }
+.d > div { display:grid; justify-items:center; gap:12px; padding:22px 6px; border-radius:14px; background:#F5F5F0; text-align:center; }
+.d .n { font-size:13px; } .d .lg, .d .mono { width:44px; height:44px; }
+
+/* E: list rows, two columns */
+.e { display:grid; grid-template-columns:1fr 1fr; column-gap:48px; }
+.e > div { display:flex; align-items:center; gap:16px; padding:16px 0; border-bottom:1px solid rgba(44,53,34,.1); }
+.e .fmt { margin-left:auto; background:#F2F2EC; }
+
+/* F: dark panel, bigger logos */
+.f { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:10px; border-radius:22px; background:#20281A; }
+.f > div { display:flex; align-items:center; gap:16px; padding:22px; border-radius:14px; background:rgba(255,255,255,.06); }
+.f .n { color:#fff; } .f .fmt { margin-left:auto; background:rgba(205,240,105,.16); color:var(--lime); }
+.f .lg { width:44px; height:44px; padding:6px; border-radius:10px; background:#fff; box-sizing:border-box; }
+.f .mono { width:44px; height:44px; background:#fff; color:#20281A; }
+
+/* F2: light — same layout as F, warm grey panel + white tiles */
+.f2 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:10px; border-radius:22px; background:#F0F0EA; }
+.f2 > div { display:flex; align-items:center; gap:16px; padding:22px; border-radius:14px; background:#fff; }
+.f2 .fmt { margin-left:auto; background:#F0F0EA; }
+.f2 .lg, .f2 .mono { width:44px; height:44px; }
+/* F3: light with lime — pale lime panel, white tiles, lime format chip */
+.f3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:10px; border-radius:22px; background:#EEF8D2; }
+.f3 > div { display:flex; align-items:center; gap:16px; padding:22px; border-radius:14px; background:#fff; }
+.f3 .fmt { margin-left:auto; background:var(--lime); color:var(--ink); }
+.f3 .lg, .f3 .mono { width:44px; height:44px; }
+/* F4: no panel — white tiles with a thin border straight on the page */
+.f4 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.f4 > div { display:flex; align-items:center; gap:16px; padding:22px; border-radius:14px; background:#fff; border:1px solid rgba(44,53,34,.12); }
+.f4 .fmt { margin-left:auto; background:#F2F2EC; }
+.f4 .lg, .f4 .mono { width:44px; height:44px; }
+</style></head>
+<body>
+<h1>切片软件 · 排版草稿</h1>
+<p class="lead">小字说明都去掉了，每款只留 logo 和名字。logo 用的是 Meshy 官网 3D 打印页上的同一套图标；xTool Studio 官网上没有，先用黑色字母块占位，选定后我再找官方的。选一个编号就行。</p>
+
+<template id="apps">[["Bambu Studio","https://cdn.meshy.ai/webapp-build-assets/production/_next/static/media/Bambu-color.2l0v-nvbe9m9e.svg","3MF"],["OrcaSlicer","https://cdn.meshy.ai/webapp-build-assets/production/_next/static/media/OrcaSlicer-color.1j2xjij11rxwh.svg","3MF"],["Creality Print","https://cdn.meshy.ai/webapp-build-assets/production/_next/static/media/Creality-color.18l4unb_rngap.svg","3MF"],["Elegoo Slicer","https://cdn.meshy.ai/webapp-build-assets/production/_next/static/media/elegoo-slicer.2-kakivz8chl6.svg","3MF"],["Flash Studio","https://cdn.meshy.ai/webapp-build-assets/production/_next/static/media/flashforge.3j0exuetj1h89.svg","3MF"],["Snapmaker Orca","https://cdn.meshy.ai/webapp-build-assets/production/_next/static/media/Snapmaker_Orca.3uopgohdr6op7.svg","3MF"],["Ultimaker Cura","https://cdn.meshy.ai/landing-assets/images/icons/cura.png","STL"],["Lychee Slicer","https://cdn.meshy.ai/webapp-build-assets/production/_next/static/media/lychee-slicer.2jl3qs119rq_k.svg","STL"],["xTool Studio","","OBJ"]]</template>
+
+<section class="art"><h2>A · 卡片，logo 在上</h2><p>和现在的结构一样，只是小字换成 logo：logo 在上，名字在下，右上角保留格式标签。</p>
+  <div class="pg"><h3 class="sh">Send to Printer · 9 款软件</h3><div class="a" data-v="a"></div></div></section>
+
+<section class="art"><h2>B · logo 墙</h2><p>九宫格细线分隔，logo 放大居中，名字在下面，不放格式。最像「合作伙伴」那种 logo 墙，最干净。</p>
+  <div class="pg"><h3 class="sh">Send to Printer · 9 款软件</h3><div class="b" data-v="b"></div></div></section>
+
+<section class="art"><h2>C · 按格式分组</h2><p>按 Meshy 发过去的格式分成三组：3MF（6 款）、STL（2 款）、OBJ（1 款）。这样下面的「导出格式」也可以合并进来，不用再单独一块。</p>
+  <div class="pg"><h3 class="sh">Send to Printer · 9 款软件</h3><div class="c" data-v="c"></div></div></section>
+
+<section class="art"><h2>D · 一排九个</h2><p>一行排完，每格 logo + 名字。最省高度，适合放在「导出格式」上面当一条横带。</p>
+  <div class="pg"><h3 class="sh">Send to Printer · 9 款软件</h3><div class="d" data-v="d"></div></div></section>
+
+<section class="art"><h2>E · 列表两栏</h2><p>两栏列表，细线分隔：logo · 名字 · 右边格式。像软件设置里的「已连接应用」列表，信息最清楚。</p>
+  <div class="pg"><h3 class="sh">Send to Printer · 9 款软件</h3><div class="e" data-v="e"></div></div></section>
+
+<section class="art"><h2>F · 深色面板</h2><p>整块深橄榄底，logo 放在白色小方块里，格式用荧光绿。和页面里核心功能的深色卡片呼应，会比较跳。</p>
+  <div class="pg"><h3 class="sh">Send to Printer · 9 款软件</h3><div class="f" data-v="f"></div></div></section>
+
+<section class="art"><h2>F2 · 浅色：灰底白卡</h2><p>和 F 一样的排法，深色换成页面里常用的暖灰底，卡片白色。最安静，和页面其他浅色区块最统一。</p>
+  <div class="pg"><h3 class="sh">Send to Printer · 9 款软件</h3><div class="f2" data-v="f2"></div></div></section>
+
+<section class="art"><h2>F3 · 浅色：淡绿底</h2><p>底色换成很淡的荧光绿，格式标签用品牌绿。比 F2 更有品牌感，但不会像深色那么跳。</p>
+  <div class="pg"><h3 class="sh">Send to Printer · 9 款软件</h3><div class="f3" data-v="f3"></div></div></section>
+
+<section class="art"><h2>F4 · 浅色：无底板</h2><p>去掉外面那层底板，白卡加细边直接放在页面上。最轻。</p>
+  <div class="pg" style="background:#FAFAF6"><h3 class="sh">Send to Printer · 9 款软件</h3><div class="f4" data-v="f4"></div></div></section>
+
+<script>
+const apps = JSON.parse(document.getElementById('apps').innerHTML);
+const logo = (n, u) => u ? `<img class="lg" src="${u}" alt="${n}">` : `<span class="mono">x</span>`;
+const card = ([n, u, f], fmt = true) => `<div>${logo(n, u)}<span class="n">${n}</span>${fmt ? `<span class="fmt">${f}</span>` : ''}</div>`;
+document.querySelector('[data-v=a]').innerHTML = apps.map(a => card(a)).join('');
+document.querySelector('[data-v=b]').innerHTML = apps.map(a => card(a, false)).join('');
+document.querySelector('[data-v=d]').innerHTML = apps.map(a => card(a, false)).join('');
+document.querySelector('[data-v=e]').innerHTML = apps.map(a => card(a)).join('');
+document.querySelector('[data-v=f]').innerHTML = apps.map(a => card(a)).join('');
+['f2','f3','f4'].forEach(k => document.querySelector(`[data-v=${k}]`).innerHTML = apps.map(a => card(a)).join(''));
+const g = f => apps.filter(a => a[2] === f).map(([n, u]) => `<li>${logo(n, u)}<span class="n">${n}</span></li>`).join('');
+document.querySelector('[data-v=c]').innerHTML = ['3MF', 'STL', 'OBJ'].map(f => `<section><h3>${f}<span>${apps.filter(a => a[2] === f).length} 款</span></h3><ul>${g(f)}</ul></section>`).join('');
+</script>
+</body></html>

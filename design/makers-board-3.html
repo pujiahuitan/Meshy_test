@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Makers 草稿 3</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css">
+<style>
+body { margin: 0; background: #E9E8E2; font-family: var(--font-body); color: var(--ink); padding: 40px 32px 100px; }
+h1 { font: 700 28px var(--font-display); margin: 0 0 6px; } .lead { color: var(--ink-3); margin: 0 0 40px; max-width: 74ch; line-height: 1.6; }
+.board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 72px; max-width: 1240px; margin: 0 auto; } .art { min-width: 0; }
+.art > h2 { font: 700 16px var(--font-display); margin: 0 0 4px; } .art > p { margin: 0 0 14px; color: var(--ink-3); font-size: 13px; line-height: 1.6; max-width: 84ch; }
+.frame { position: relative; border-radius: 28px; overflow: hidden; background: #fff; user-select: none; }
+.ttl { font: 700 clamp(34px, 4vw, 54px)/1.05 var(--font-display); letter-spacing: -.02em; margin: 0; color: var(--ink); }
+.kick { font: 600 12px var(--font-mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--olive-500, #5B6B2E); margin: 0 0 14px; }
+.sub2 { color: var(--ink-3); font-size: 15px; line-height: 1.6; margin: 16px 0 0; max-width: 34ch; }
+.lime { background: var(--lime, #CDF069); }
+img { -webkit-user-drag: none; }
+
+/* ============ E · 模型 → 实物 ============ */
+.E { padding: 56px 52px; display: grid; grid-template-columns: 30% 1fr; gap: 40px; align-items: center; }
+.E .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.E .tile { position: relative; aspect-ratio: 4/5; border-radius: 16px; overflow: hidden; background: #F3F2EC; cursor: ew-resize; }
+.E .tile:nth-child(1), .E .tile:nth-child(6) { grid-row: span 2; aspect-ratio: auto; }
+.E .tile .ph, .E .tile .rd { position: absolute; inset: 0; width: 100%; height: 100%; }
+.E .tile .ph { object-fit: cover; clip-path: inset(var(--cut, 100%) 0 0 0); transition: clip-path .9s cubic-bezier(.6,.1,.2,1); }
+.E .tile .rd { object-fit: contain; padding: 14%; filter: drop-shadow(0 18px 18px rgba(44,53,34,.18)); }
+.E .tile::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(44,53,34,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(44,53,34,.05) 1px, transparent 1px); background-size: 18px 18px; }
+.E .tile .nz { position: absolute; left: 0; right: 0; top: var(--cut, 100%); height: 2px; background: #B6E03A; box-shadow: 0 0 14px 3px rgba(182,224,58,.8); transition: top .9s cubic-bezier(.6,.1,.2,1); z-index: 2; }
+.E .tile.done .nz { opacity: 0; transition: top .9s cubic-bezier(.6,.1,.2,1), opacity .3s .9s; }
+.E .tile .lb { position: absolute; left: 10px; bottom: 10px; z-index: 3; font: 600 11px var(--font-body); padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.92); }
+.E .tile .lb i { font-style: normal; color: var(--olive-500, #5B6B2E); }
+
+/* ============ F · 3D 旋转环 ============ */
+.F { height: 640px; perspective-origin: 50% 30%; background: radial-gradient(120% 80% at 50% 110%, #EEF6D2 0%, #fff 55%); perspective: 1500px; cursor: grab; }
+.F:active { cursor: grabbing; }
+.F .copy { position: absolute; left: 0; right: 0; top: 44px; text-align: center; z-index: 3; pointer-events: none; }
+.F .copy .sub2 { margin: 10px auto 0; }
+.F .ring { position: absolute; left: 50%; top: 60%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(-8deg) rotateY(var(--a, 0deg)); }
+.F .card { padding: 0; position: absolute; width: 170px; height: 220px; left: -85px; top: -110px; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 20px 30px -16px rgba(44,53,34,.4); backface-visibility: hidden; }
+.F .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.F .floor { position: absolute; left: 50%; top: 80%; width: 900px; height: 160px; margin-left: -450px; border-radius: 50%; background: radial-gradient(closest-side, rgba(44,53,34,.12), transparent); }
+.F .now { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 3; font: 600 13px var(--font-body); padding: 7px 14px; border-radius: 999px; background: var(--ink); color: #fff; }
+
+/* ============ G · 无限拖拽画布 ============ */
+.G { height: 640px; background: #F6F5F0; cursor: grab; touch-action: none; }
+.G:active { cursor: grabbing; }
+.G .canvas { position: absolute; left: 0; top: 0; will-change: transform; }
+.G .it { position: absolute; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 14px 26px -16px rgba(44,53,34,.45); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.G .it img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.G .it:hover { transform: scale(1.05); z-index: 2; }
+.G .it span { position: absolute; left: 8px; bottom: 8px; font: 600 11px var(--font-body); background: rgba(255,255,255,.92); padding: 3px 8px; border-radius: 999px; opacity: 0; transition: opacity .25s; }
+.G .it:hover span { opacity: 1; }
+.G .pill { position: absolute; left: 36px; bottom: 36px; z-index: 3; background: rgba(255,255,255,.94); backdrop-filter: blur(10px); border-radius: 24px; padding: 26px 28px; width: 360px; box-shadow: 0 20px 40px -20px rgba(44,53,34,.35); pointer-events: none; }
+.G .hint { position: absolute; right: 28px; top: 24px; z-index: 3; font: 600 12px var(--font-body); padding: 6px 12px; border-radius: 999px; background: var(--ink); color: #fff; pointer-events: none; }
+
+/* ============ H · 桌面拍立得 ============ */
+.H { height: 640px; background: #EFEDE5; background-image: radial-gradient(rgba(44,53,34,.08) 1px, transparent 1px); background-size: 22px 22px; }
+.H .copy { position: absolute; left: 52px; top: 52px; width: 300px; z-index: 1; }
+.H .pol { position: absolute; width: 190px; padding: 10px 10px 34px; background: #fff; border-radius: 6px; box-shadow: 0 2px 0 rgba(0,0,0,.04), 0 18px 30px -14px rgba(44,53,34,.45); cursor: grab; touch-action: none; transition: box-shadow .2s, transform .5s cubic-bezier(.2,.8,.2,1); }
+.H .pol.drag { cursor: grabbing; transition: box-shadow .2s; box-shadow: 0 40px 60px -20px rgba(44,53,34,.5); }
+.H .pol img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; pointer-events: none; }
+.H .pol span { position: absolute; left: 0; right: 0; bottom: 9px; text-align: center; font: 500 13px var(--font-body); color: var(--ink-2, #3C4434); }
+.H .shuffle { position: absolute; left: 52px; bottom: 52px; z-index: 1; }
+
+/* ============ I · 逐层打印走马灯 ============ */
+.I { height: 600px; background: #fff; }
+.I .copy { position: absolute; left: 52px; top: 52px; z-index: 3; }
+.I .track { position: absolute; left: 0; top: 200px; display: flex; gap: 22px; will-change: transform; }
+.I .slot { position: relative; flex: none; width: 250px; height: 320px; border-radius: 18px; overflow: hidden; background: #F3F2EC; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.I .slot::before { content: ""; position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, rgba(44,53,34,.06) 0 1px, transparent 1px 6px); }
+.I .slot .rd { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 16%; opacity: .55; filter: grayscale(1); }
+.I .slot .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(var(--p, 100%) 0 0 0); }
+.I .slot .nz { position: absolute; left: 0; right: 0; top: var(--p, 100%); height: 2px; background: #B6E03A; box-shadow: 0 0 16px 4px rgba(182,224,58,.85); opacity: var(--nz, 0); }
+.I .slot .pct { position: absolute; right: 10px; top: 10px; font: 600 11px var(--font-mono, ui-monospace, monospace); padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.92); }
+.I .slot .nm { position: absolute; left: 10px; bottom: 10px; font: 600 12px var(--font-body); padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.94); }
+.I .focus { transform: translateY(-14px) scale(1.04); box-shadow: 0 30px 50px -24px rgba(44,53,34,.5); }
+.I .line { position: absolute; left: 0; right: 0; top: 548px; height: 1px; background: rgba(44,53,34,.12); }
+</style></head><body>
+<h1>Makers 草稿 3 · 更多方式</h1>
+<p class="lead">同一组 20 张实物照片，换 5 种呈现。E 和 I 用到了 Meshy 生成时的模型渲染图（Maker Program 的 15 个案例都有），能直接讲“AI 模型 → 真实打印”。全部是浅色，和网站白纸 + 青柠的气质一致。</p>
+<div class="board">
+
+<section class="art"><h2>E · 模型 → 实物（悬停扫描）</h2><p>每格先显示 Meshy 生成的灰模，一条青柠色“喷嘴线”从下往上扫过，露出真实打印照片——像正在打印。自动轮播；鼠标在格子上左右移动可以手动拖动扫描线。最能讲清楚“从 AI 到实物”。</p>
+<div class="frame E" id="E">
+  <div><p class="kick">From model to print</p><h2 class="ttl">他们已经<br>在打了。</h2><p class="sub2">左边是 Meshy 生成的模型，右边是用户打印出来的样子。鼠标放上去试试。</p></div>
+  <div class="grid"></div>
+</div></section>
+
+<section class="art"><h2>F · 3D 旋转环</h2><p>20 张作品围成一个立体圆环缓慢旋转，可以左右拖动转圈（带惯性）。前面的大、后面的小，底部显示正对着的作品名。展示感最强，像展台转盘。</p>
+<div class="frame F" id="F">
+  <div class="copy"><p class="kick">Makers on Meshy</p><h2 class="ttl">他们已经在打了。</h2><p class="sub2">拖动转一圈，看看大家打出来了什么。</p></div>
+  <div class="floor"></div><div class="ring"></div><div class="now"></div>
+</div></section>
+
+<section class="art"><h2>G · 无限拖拽画布</h2><p>一张比画框大很多的作品墙，可以往任意方向拖着逛（松手带惯性，边缘无缝循环），不动时自己慢慢漂。悬停放大并显示作品名。像逛线上展厅。</p>
+<div class="frame G" id="G">
+  <div class="canvas"></div>
+  <div class="pill"><p class="kick">Makers on Meshy</p><h2 class="ttl" style="font-size:38px">他们已经在打了。</h2><p class="sub2" style="font-size:14px">真实用户、真实打印。随便拖着逛。</p></div>
+  <div class="hint">↔ 拖动浏览</div>
+</div></section>
+
+<section class="art"><h2>H · 桌面拍立得</h2><p>作品照片像拍立得一样散落在工作台上，每张都能拖着移动，点击会拿到最上面；“再洗一次”按钮会重新撒一遍。最轻松、最有人味，适合“用户在玩”的感觉。</p>
+<div class="frame H" id="H">
+  <div class="copy"><p class="kick">Makers on Meshy</p><h2 class="ttl">他们已经<br>在打了。</h2><p class="sub2">拖一拖这些照片，都是用户自己打印、自己拍的。</p></div>
+  <button class="btn btn-primary shuffle" id="Hs">再洗一次</button>
+</div></section>
+
+<section class="art"><h2>I · 逐层打印走马灯</h2><p>一排卡片横向缓慢流动，每张卡经过正中间时被“逐层打印”出来：先是灰模，喷嘴线从下往上走，百分比从 0% 涨到 100%，照片一层层露出来。动效最贴“3D 打印”这件事。</p>
+<div class="frame I" id="I">
+  <div class="copy"><p class="kick">Printing now</p><h2 class="ttl">他们已经在打了。</h2></div>
+  <div class="track"></div><div class="line"></div>
+</div></section>
+
+</div>
+<script>
+const R = 'meshy-webapp-assets/';
+// [photo, caption, render id (Maker Program cases only)]
+const P = [
+  ['_thumbs/rp/blog-voxel-bust', '体素半身像'],
+  ['maker-program/all/m10', '半人马骑士 · 微缩', 'm10'],
+  ['_thumbs/rp/111-smiling-child-patient-holding-3d-printed-superhero-toy', '孩子的超级英雄'],
+  ['_thumbs/rp/maker-tony-liu', '动物戒指'],
+  ['_thumbs/rp/maker-thorns-quote', 'Thorns Tavern · TTRPG 小队'],
+  ['maker-program/all/m128', '南瓜死神', 'm128'],
+  ['maker-program/all/m711', '枫叶镂空心形摆件', 'm711'],
+  ['maker-program/all/m47', '德古拉城堡', 'm47'],
+  ['maker-program/all/m271', '圣诞小矮人烛台', 'm271'],
+  ['maker-program/all/m534', '尖叫者 · 微缩', 'm534'],
+  ['_thumbs/rp/086-photos-of-meshy-generated-busts1', '大学课程 · 半身像'],
+  ['maker-program/all/m36', '骷髅药水瓶', 'm36'],
+  ['maker-program/all/m81', '毒蛇骷髅 · 上色', 'm81'],
+  ['maker-program/all/m686', '巨魔一家', 'm686'],
+  ['maker-program/all/m650', '烛光怪兽书架摆件', 'm650'],
+  ['maker-program/all/m275', '南瓜小屋', 'm275'],
+  ['maker-program/all/m423', '午夜绽放 · 半身像', 'm423'],
+  ['maker-program/all/m899', '镂空霸王龙头骨', 'm899'],
+  ['maker-program/all/m776', '西西里摩尔人头像花盆', 'm776'],
+  ['maker-program/all/m797', '低多边形嚎月狼', 'm797'],
+];
+const img = f => `${R + f}.webp`, rimg = r => `${R}maker-program/render/${r}.webp`;
+const WITH_R = P.filter(p => p[2]);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* E · model → print */
+(() => {
+  const root = document.getElementById('E'), grid = root.querySelector('.grid');
+  const pick = ['m128', 'm275', 'm899', 'm271', 'm81', 'm711', 'm47', 'm686', 'm776', 'm650'].map(r => WITH_R.find(p => p[2] === r));
+  grid.innerHTML = pick.map(([f, t, r]) => `<div class="tile"><img class="rd" src="${rimg(r)}" alt=""><img class="ph" src="${img(f)}" alt="${t}"><i class="nz"></i><span class="lb"><i>模型</i> → ${t}</span></div>`).join('');
+  const tiles = [...grid.children];
+  const set = (el, v) => { el.style.setProperty('--cut', v + '%'); el.classList.toggle('done', v <= 0); };
+  let k = 0, manual = null;
+  const step = () => { if (manual) return; const el = tiles[k % tiles.length]; set(el, 0); setTimeout(() => set(tiles[(k + tiles.length - 4) % tiles.length], 100), 0); k++; };
+  tiles.forEach((el, i) => { if (i % 2) set(el, 0); });
+  setInterval(step, 1400);
+  tiles.forEach(el => {
+    el.addEventListener('pointermove', e => { manual = el; const r = el.getBoundingClientRect(); el.style.transition = 'none';
+      el.querySelector('.ph').style.transition = 'none'; el.querySelector('.nz').style.transition = 'none';
+      const v = Math.max(0, Math.min(100, 100 - (e.clientX - r.left) / r.width * 100)); el.style.setProperty('--cut', v + '%'); el.classList.remove('done'); });
+    el.addEventListener('pointerleave', () => { manual = null; el.querySelector('.ph').style.transition = ''; el.querySelector('.nz').style.transition = ''; set(el, 0); });
+  });
+})();
+
+/* F · 3D ring */
+(() => {
+  const root = document.getElementById('F'), ring = root.querySelector('.ring'), now = root.querySelector('.now');
+  const n = P.length, step = 360 / n, rad = 520;
+  ring.innerHTML = P.map(([f, t], i) => `<div class="card" style="transform:rotateY(${i * step}deg) translateZ(${rad}px)"><img src="${img(f)}" alt="${t}"></div>`).join('');
+  let a = 0, v = reduce ? 0 : -0.06, drag = false, lx = 0, idle = true;
+  root.addEventListener('pointerdown', e => { drag = true; idle = false; lx = e.clientX; root.setPointerCapture(e.pointerId); });
+  root.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - lx; lx = e.clientX; v = dx * 0.12; a += v; });
+  root.addEventListener('pointerup', () => { drag = false; setTimeout(() => idle = true, 1800); });
+  const tick = () => {
+    if (!drag) { a += v; v *= 0.95; if (idle && Math.abs(v) < 0.06) v += (-0.06 - v) * 0.05; }
+    ring.style.setProperty('--a', a + 'deg');
+    const front = ((Math.round(-a / step) % n) + n) % n; now.textContent = P[front][1];
+    requestAnimationFrame(tick);
+  };
+  tick();
+})();
+
+/* G · infinite drag canvas */
+(() => {
+  const root = document.getElementById('G'), cv = root.querySelector('.canvas');
+  const CW = 230, GAP = 18, COLS = 6;
+  // one tile block: 6 masonry columns of mixed heights, repeated 3×3 for seamless wrap
+  const hs = [280, 220, 320, 250, 300, 230, 260];
+  let html = '', colH = Array(COLS).fill(0), k = 0;
+  for (let round = 0; round < 2; round++) P.forEach(([f, t]) => {
+    const c = colH.indexOf(Math.min(...colH)), h = hs[k++ % hs.length];
+    html += `<div class="it" style="left:${c * (CW + GAP)}px;top:${colH[c]}px;width:${CW}px;height:${h}px"><img src="${img(f)}" alt="${t}" draggable="false"><span>${t}</span></div>`;
+    colH[c] += h + GAP;
+  });
+  const BW = COLS * (CW + GAP), BH = Math.max(...colH);
+  let all = '';
+  for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) all += `<div style="position:absolute;left:${x * BW}px;top:${y * BH}px">${html}</div>`;
+  cv.innerHTML = all;
+  let x = 0, y = 0, vx = reduce ? 0 : -0.25, vy = reduce ? 0 : -0.12, drag = false, lx, ly, idle = true;
+  root.addEventListener('pointerdown', e => { drag = true; idle = false; lx = e.clientX; ly = e.clientY; root.setPointerCapture(e.pointerId); });
+  root.addEventListener('pointermove', e => { if (!drag) return; vx = e.clientX - lx; vy = e.clientY - ly; lx = e.clientX; ly = e.clientY; x += vx; y += vy; });
+  root.addEventListener('pointerup', () => { drag = false; setTimeout(() => idle = true, 2000); });
+  const tick = () => {
+    if (!drag) { x += vx; y += vy; vx *= .94; vy *= .94; if (idle && !reduce) { vx += (-0.25 - vx) * .03; vy += (-0.12 - vy) * .03; } }
+    x = ((x % BW) + BW) % BW - BW; y = ((y % BH) + BH) % BH - BH;
+    cv.style.transform = `translate(${x + BW}px, ${y + BH}px)`;
+    requestAnimationFrame(tick);
+  };
+  tick();
+})();
+
+/* H · polaroids on a desk */
+(() => {
+  const root = document.getElementById('H');
+  const pols = P.slice(0, 14).map(([f, t]) => { const d = document.createElement('div'); d.className = 'pol'; d.innerHTML = `<img src="${img(f)}" alt="${t}"><span>${t}</span>`; root.appendChild(d); return d; });
+  let z = 10;
+  const scatter = () => {
+    const W = root.clientWidth, H = root.clientHeight;
+    pols.forEach((d, i) => {
+      const x = 380 + Math.random() * (W - 380 - 230), y = 20 + Math.random() * (H - 280), r = (Math.random() - .5) * 26;
+      d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.transform = `rotate(${r}deg)`; d.dataset.r = r; d.style.zIndex = ++z;
+    });
+  };
+  pols.forEach(d => {
+    let sx, sy, ox, oy;
+    d.addEventListener('pointerdown', e => { d.setPointerCapture(e.pointerId); d.classList.add('drag'); d.style.zIndex = ++z; sx = e.clientX; sy = e.clientY; ox = parseFloat(d.style.left); oy = parseFloat(d.style.top);
+      d.style.transform = `rotate(${d.dataset.r * .3}deg) scale(1.06)`; });
+    d.addEventListener('pointermove', e => { if (!d.classList.contains('drag')) return; d.style.left = ox + e.clientX - sx + 'px'; d.style.top = oy + e.clientY - sy + 'px'; });
+    d.addEventListener('pointerup', () => { d.classList.remove('drag'); d.dataset.r = (Math.random() - .5) * 18; d.style.transform = `rotate(${d.dataset.r}deg)`; });
+  });
+  document.getElementById('Hs').onclick = scatter;
+  scatter();
+})();
+
+/* I · layer-by-layer print marquee */
+(() => {
+  const root = document.getElementById('I'), track = root.querySelector('.track');
+  const list = [...P, ...P];
+  track.innerHTML = list.map(([f, t, r]) => `<div class="slot">${r ? `<img class="rd" src="${rimg(r)}" alt="">` : ''}<img class="ph" src="${img(f)}" alt="${t}"><i class="nz"></i><span class="pct">0%</span><span class="nm">${t}</span></div>`).join('');
+  const slots = [...track.children], SW = 250 + 22, LOOP = P.length * SW;
+  let x = 0;
+  const tick = () => {
+    x -= reduce ? 0 : 0.55; if (x < -LOOP) x += LOOP;
+    track.style.transform = `translateX(${x}px)`;
+    const mid = root.clientWidth * .62;
+    slots.forEach((s, i) => {
+      const cx = x + i * SW + 125;            // card centre on screen
+      const t = Math.max(0, Math.min(1, (cx - (mid + 260)) / -420)); // 0 before the zone, 1 after it
+      const p = 100 - t * 100;
+      s.style.setProperty('--p', p + '%'); s.style.setProperty('--nz', t > 0 && t < 1 ? 1 : 0);
+      s.querySelector('.pct').textContent = Math.round(t * 100) + '%';
+      s.classList.toggle('focus', t > 0 && t < 1);
+    });
+    requestAnimationFrame(tick);
+  };
+  tick();
+})();
+</script>
+</body></html>

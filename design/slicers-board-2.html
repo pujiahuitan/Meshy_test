@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>切片软件 · 更有画面的三版</title>
+<base href="../">
+<link rel="stylesheet" href="css/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #EDEDE8; color: var(--ink); font-family: var(--font-body);
+    background-image: radial-gradient(rgba(44,53,34,.12) 1px, transparent 1px); background-size: 22px 22px; }
+  .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: baseline; gap: 16px; padding: 14px 28px; background: rgba(237,237,232,.92); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(44,53,34,.08); }
+  .top b { font: 700 16px var(--font-display); } .top span { font-size: 13px; color: var(--ink-3); }
+  .art { max-width: 1240px; margin: 40px auto 0; padding: 0 28px; }
+  .art > h2 { margin: 0 0 4px; font: 700 17px var(--font-display); } .art > p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.65; color: var(--ink-3); max-width: 900px; }
+  .pg { position: relative; overflow: hidden; border-radius: 14px; background: #fff; padding: 64px 56px; box-shadow: 0 18px 40px -24px rgba(44,53,34,.35); }
+  .pg > canvas.bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .h { position: relative; margin: 0 0 36px; font: 800 clamp(30px, 3.4vw, 46px)/1.08 var(--font-display); letter-spacing: -.03em; color: #3E5414; }
+  .lg { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .x { display: grid; place-items: center; width: 100%; height: 100%; font: 800 13px var(--font-display); letter-spacing: -.02em; color: #1d1d1d; }
+  .dark { position: relative; border-radius: 24px; background: #1E1F1C; overflow: hidden; }
+  .dark img.m { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .mono { font: 600 11px/1 var(--font-mono); letter-spacing: .06em; }
+
+  /* ---------- A · orbit ---------- */
+  .A { position: relative; display: grid; grid-template-columns: 1fr 1.25fr; gap: 40px; align-items: center; }
+  .A .stage { position: relative; aspect-ratio: 1; }
+  .A .core { position: absolute; left: 50%; top: 50%; width: 34%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; }
+  .A .ring { position: absolute; left: 50%; top: 50%; border: 1px solid #D9D2C1; border-radius: 50%; transform: translate(-50%, -50%); animation: spin var(--d) linear infinite; }
+  .A .ring > b { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); padding: 5px 9px; border-radius: 999px; background: #fff; border: 1px solid #E5E0D2; color: #6A9419; }
+  .A .dot { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px; padding: 10px; border-radius: 50%; background: #fff; box-shadow: 0 8px 20px -10px rgba(44,53,34,.45), 0 0 0 1px rgba(44,53,34,.06); }
+  .A .dot > * { animation: spin var(--d) linear infinite reverse; }
+  @keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+  .A .dot > * { transform-origin: center; }
+  @keyframes counter { to { transform: rotate(-360deg); } }
+  .A .fm { display: grid; gap: 18px; }
+  .A .fm div { display: grid; grid-template-columns: 74px 1fr; align-items: baseline; gap: 14px; padding-top: 16px; border-top: 1px solid #E5E0D2; }
+  .A .fm b { font: 800 26px/1 var(--font-display); letter-spacing: -.02em; color: #3E5414; }
+  .A .fm span { font-size: 14px; color: var(--ink-2); }
+
+  /* ---------- B · send panel ---------- */
+  .B { position: relative; display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: stretch; }
+  .B .dark { min-height: 460px; }
+  .B .bar { position: absolute; left: 22px; right: 22px; bottom: 22px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.08); color: #fff; font-size: 13px; }
+  .B .bar i { flex: 1; height: 4px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .B .bar i u { display: block; height: 100%; width: 0; background: var(--lime); animation: send 3s ease-in-out infinite; }
+  @keyframes send { 0% { width: 0 } 70%, 100% { width: 100% } }
+  .B .bar img { width: 22px; height: 22px; }
+  .B .menu { align-self: center; padding: 10px; border-radius: 20px; background: #fff; box-shadow: 0 30px 60px -30px rgba(44,53,34,.45), 0 0 0 1px rgba(44,53,34,.07); }
+  .B .menu .t { display: flex; justify-content: space-between; padding: 10px 12px 12px; color: var(--ink-3); }
+  .B .menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .B .menu li { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 12px; font: 600 15px var(--font-display); color: var(--ink); transition: background .3s; }
+  .B .menu li .ic { width: 28px; height: 28px; flex: none; }
+  .B .menu li em { margin-left: auto; font-style: normal; color: var(--ink-3); }
+  .B .menu li.on { background: #EEF8D2; }
+  .B .menu li.on em { color: #4A6418; }
+
+  /* ---------- C · format stacks ---------- */
+  .C { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .C .dark { min-height: 440px; }
+  .C .dark .scan { position: absolute; left: 12%; right: 12%; height: 2px; background: var(--lime); box-shadow: 0 0 18px var(--lime); animation: scan 4s ease-in-out infinite alternate; }
+  @keyframes scan { from { top: 78% } to { top: 26% } }
+  .C .st { display: grid; gap: 12px; align-content: center; }
+  .C .row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 18px; padding: 22px 26px; border-radius: 20px; background: #F5F5F0; }
+  .C .row b { display: block; font: 800 34px/1 var(--font-display); letter-spacing: -.03em; color: #3E5414; }
+  .C .row span { display: block; margin-top: 8px; font-size: 13.5px; color: var(--ink-2); }
+  .C .av { display: flex; }
+  .C .av > div { width: 46px; height: 46px; margin-left: -12px; padding: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #F5F5F0, 0 6px 14px -8px rgba(44,53,34,.5); }
+  .C .av > div:first-child { margin-left: 0; }
+  .C .row:hover .av > div { margin-left: 4px; } .C .av > div { transition: margin .35s var(--ease-out); }
+  .note { margin-top: 10px; font-size: 13px; color: var(--ink-3); }
+</style>
+</head>
+<body>
+<div class="top"><b>切片软件 · 更有画面的三版</b><span>少文字、多画面，用网站已有的元素：等高线、深色模型卡、荧光绿。下面的「导出格式」都合并进来了，不再单独一块。logo 仍是 Meshy 官网那套，xTool 暂时用字母占位。</span></div>
+
+<section class="art"><h2>A · 等高线轨道</h2><p>中间是切片中的龙，外面三圈等高线就是三种格式：内圈 3MF（6 款）、中圈 STL（2 款）、外圈 OBJ（1 款），logo 停在线上慢慢转。和背景的等高线是同一个语言，最「像这个网站」。</p>
+<div class="pg"><canvas class="bg"></canvas><h2 class="h">一键发送到你的切片软件。</h2>
+  <div class="A">
+    <div class="fm">
+      <div><b>3MF</b><span>保留颜色和分件信息，多色打印用它。</span></div>
+      <div><b>STL</b><span>只有几何形状，主流切片软件都能读。</span></div>
+      <div><b>OBJ</b><span>带贴图和材质。</span></div>
+    </div>
+    <div class="stage" id="orbit"><div class="dark core"><img class="m" src="assets/print/wf-6-slice.webp" alt=""></div></div>
+  </div></div></section>
+
+<section class="art"><h2>B · 发送面板</h2><p>左边是和「核心功能」一样的深色模型卡，底下一条发送进度；右边是 Meshy 里「Send to Printer」那个弹出菜单的样子，高亮会一款款轮过去。像在看真实产品，文字只剩软件名和格式。</p>
+<div class="pg"><canvas class="bg"></canvas><h2 class="h">一键发送到你的切片软件。</h2>
+  <div class="B">
+    <div class="dark"><img class="m" src="assets/print/wf-6-slice.webp" alt=""><div class="bar"><img id="barLogo" alt=""><span id="barName" class="mono">BAMBU STUDIO</span><i><u></u></i><span class="mono" id="barFmt">3MF</span></div></div>
+    <div class="menu"><div class="t mono"><span>SEND TO PRINTER</span><span>9</span></div><ul id="menu"></ul></div>
+  </div></div></section>
+
+<section class="art"><h2>C · 格式分组 + logo 叠排</h2><p>左边深色卡里一条荧光绿扫描线在切片；右边三行就是三种格式，每行右边是这个格式能发去的软件 logo，叠成一排（像头像组），鼠标放上去会散开。</p>
+<div class="pg"><canvas class="bg"></canvas><h2 class="h">一键发送到你的切片软件。</h2>
+  <div class="C">
+    <div class="dark"><img class="m" src="assets/print/wf-4-color.webp" alt=""><i class="scan"></i></div>
+    <div class="st" id="stacks"></div>
+  </div></div></section>
+<div style="height:80px"></div>
+
+<script>
+const C = 'https://cdn.meshy.ai/webapp-build-assets/production/_next/static/media/';
+const APPS = [
+  ['Bambu Studio', C + 'Bambu-color.2l0v-nvbe9m9e.svg', '3MF'], ['OrcaSlicer', C + 'OrcaSlicer-color.1j2xjij11rxwh.svg', '3MF'],
+  ['Creality Print', C + 'Creality-color.18l4unb_rngap.svg', '3MF'], ['Elegoo Slicer', C + 'elegoo-slicer.2-kakivz8chl6.svg', '3MF'],
+  ['Flash Studio', C + 'flashforge.3j0exuetj1h89.svg', '3MF'], ['Snapmaker Orca', C + 'Snapmaker_Orca.3uopgohdr6op7.svg', '3MF'],
+  ['Ultimaker Cura', 'https://cdn.meshy.ai/landing-assets/images/icons/cura.png', 'STL'], ['Lychee Slicer', C + 'lychee-slicer.2jl3qs119rq_k.svg', 'STL'],
+  ['xTool Studio', '', 'OBJ']];
+const logo = (n, u) => u ? `<img class="lg" src="${u}" alt="${n}" title="${n}">` : `<span class="x" title="${n}">xTool</span>`;
+
+/* A · rings: 3MF inner, STL middle, OBJ outer */
+const orbit = document.getElementById('orbit');
+[['3MF', 58, 46], ['STL', 78, 70], ['OBJ', 97, 96]].forEach(([f, size, dur], ri) => {
+  const ring = document.createElement('div'); ring.className = 'ring'; ring.style.cssText = `width:${size}%;height:${size}%;--d:${dur}s`;
+  ring.innerHTML = `<b class="mono">${f}</b>`;
+  const list = APPS.filter(a => a[2] === f);
+  list.forEach((a, i) => {
+    const ang = (i / list.length) * Math.PI * 2 + 0.6 + ri * 0.9;
+    const d = document.createElement('div'); d.className = 'dot'; d.style.setProperty('--d', dur + 's');
+    d.style.left = 50 + 50 * Math.cos(ang) + '%'; d.style.top = 50 + 50 * Math.sin(ang) + '%';
+    d.innerHTML = `<div style="width:100%;height:100%;animation:counter ${dur}s linear infinite">${logo(a[0], a[1])}</div>`;
+    ring.append(d);
+  });
+  orbit.prepend(ring);
+});
+
+/* B · menu with a highlight that steps through the apps */
+const menu = document.getElementById('menu');
+menu.innerHTML = APPS.map(a => `<li><span class="ic">${logo(a[0], a[1])}</span>${a[0]}<em class="mono">${a[2]}</em></li>`).join('');
+let on = 0; const items = [...menu.children];
+const step = () => { items.forEach((li, i) => li.classList.toggle('on', i === on)); const a = APPS[on];
+  const bl = document.getElementById('barLogo'); if (a[1]) { bl.src = a[1]; bl.style.display = ''; } else bl.style.display = 'none';
+  document.getElementById('barName').textContent = a[0].toUpperCase(); document.getElementById('barFmt').textContent = a[2]; on = (on + 1) % APPS.length; };
+step(); setInterval(step, 3000);
+
+/* C · stacks */
+const desc = { '3MF': '保留颜色和分件信息，多色打印用它。', 'STL': '只有几何形状，主流切片软件都能读。', 'OBJ': '带贴图和材质。' };
+document.getElementById('stacks').innerHTML = ['3MF', 'STL', 'OBJ'].map(f => `<div class="row"><div><b>${f}</b><span>${desc[f]}</span></div><div class="av">${APPS.filter(a => a[2] === f).map(a => `<div>${logo(a[0], a[1])}</div>`).join('')}</div></div>`).join('');
+
+/* faint contour background in each page, like the site */
+document.querySelectorAll('canvas.bg').forEach(cv => {
+  const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = r.width * d; cv.height = r.height * d;
+  const c = cv.getContext('2d'); c.scale(d, d); c.strokeStyle = '#DDD6C6';
+  const cx = r.width * 0.92, cy = r.height * 0.15;
+  for (let k = 1; k < 60; k++) { c.globalAlpha = Math.max(0.04, 0.5 - k * 0.012); c.beginPath(); c.ellipse(cx, cy, k * 16 * 1.25, k * 16, -0.3, 0, 7); c.stroke(); }
+});
+</script>
+</body>
+</html>

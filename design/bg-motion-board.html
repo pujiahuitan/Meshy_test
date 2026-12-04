@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>背景等高线动效 · 草稿</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css">
+<style>
+body { margin:0; background:#E9E8E2; font-family:var(--font-body); color:var(--ink); padding:40px 32px 80px; }
+h1 { font:700 28px var(--font-display); margin:0 0 6px; } .lead { color:var(--ink-3); margin:0 0 32px; max-width:920px; line-height:1.7; }
+.board { display:grid; gap:44px; max-width:1240px; margin:0 auto; }
+.art > h2 { font:700 18px var(--font-display); margin:0 0 4px; } .art > p { margin:0 0 12px; color:var(--ink-3); font-size:14px; line-height:1.65; max-width:940px; }
+.stage { position:relative; height:520px; border-radius:16px; overflow:hidden; background:#FDFDFB; box-shadow:0 10px 30px -14px rgba(44,53,34,.3); cursor:crosshair; }
+.stage canvas { position:absolute; inset:0; width:100%; height:100%; }
+.stage[data-mode="kv"] { height:720px; }
+.stage .copy { position:absolute; left:56px; top:50%; transform:translateY(-50%); pointer-events:none; }
+.stage .copy b { display:block; font:700 56px/1.08 var(--font-display); letter-spacing:.01em; background:linear-gradient(90deg,#7DAA1C,#3E5414); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.stage .hint { position:absolute; right:16px; bottom:14px; font:500 12px var(--font-body); color:#A3A08F; pointer-events:none; }
+</style></head>
+<body>
+<h1>背景等高线 · 六种动效</h1>
+<p class="lead">六种做法共用同一个底形：一座圆润、慢慢呼吸的“小山”，线条是它的等高线，不再用椅子那种两瓣形状，滚动时也不往右滑。差别在鼠标怎么和线条互动。<b>把鼠标移进每个框里动一动</b>，快速划过和停住的感觉都试一下。</p>
+<div class="board" id="b"></div>
+<script>
+const V = [
+  ['E2 · 手电筒 + 参考图的形状', '形状按你给的参考图：右边一大片留白，边缘有一个凹口，线条从左上一层层贴着它流过去，右下角再露一小簇。平时很淡，鼠标附近被“照亮”：变深、变绿、稍粗。底形很慢地漂动。', 'kv'],
+  ['A · 鼠标是一座小山', '鼠标所在的地方鼓起一座小山，周围的等高线绕着它弯过去，和主山的线连在一起，移开后慢慢平复。最像“地形图”，互动感最直接。', 'hill'],
+  ['B · 水波', '鼠标划过时，从指针处向外荡开一圈圈波纹，经过的等高线跟着起伏，然后平静下来。动感最强，停住不动时没有效果。', 'ripple'],
+  ['C · 磁铁推开', '线条被鼠标轻轻推开，绕出一个空的圆；移走后像有弹性一样弹回原位。最克制，像手指拨开线。', 'repel'],
+  ['D · 整座山跟着鼠标倾斜', '形状不变形，整组等高线像一座立体的山，朝鼠标方向轻轻偏过去：里圈移得多、外圈移得少，有一点 3D 视差的感觉。最安静、最高级。', 'tilt'],
+  ['E · 手电筒', '线条平时很淡，鼠标附近的一圈被“照亮”：变深、变绿、稍微变粗。形状完全不动，只是看清楚了，像拿手电筒照地形图。', 'light'],
+  ['F · 拖尾', '鼠标划过的路径会留下一串小山包，等高线顺着轨迹拉出一条尾巴，再慢慢平复。像在沙地上划过一道。', 'trail'],
+];
+const CELL = 7, GAP = 14;
+document.getElementById('b').innerHTML = V.map(([t, d, m]) => `<section class="art"><h2>${t}</h2><p>${d}</p>
+  <div class="stage" data-mode="${m}"><canvas></canvas><div class="copy"><b>一句话生成模型，<br>直接可打印。</b></div><span class="hint">移动鼠标试试</span></div></section>`).join('');
+
+function engine(stage) {
+  const mode = stage.dataset.mode, cv = stage.querySelector('canvas'), ctx = cv.getContext('2d');
+  let W, H, dpr, cols, rows, field;
+  const m = { x: -999, y: -999, tx: -999, ty: -999, a: 0, ta: 0, vx: 0, vy: 0 };   // pointer (eased) + strength
+  const waves = [];   // ripple: {x, y, t0, amp}
+  const trail = [];   // trail: {x, y, t0}
+  let lastEmit = 0, on = false, t = 0, prev = performance.now();
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 2); const r = stage.getBoundingClientRect(); W = r.width; H = r.height;
+    cv.width = W * dpr; cv.height = H * dpr; cols = Math.ceil(W / CELL) + 1; rows = Math.ceil(H / CELL) + 1; field = new Float32Array(cols * rows);
+  }
+  // the reference shape as a distance field: lumps merged with a smooth minimum, so the inside stays empty
+  // and the lines run evenly spaced along its outline
+  function kvDist(px, py) {
+    const L = [[.84, .66, .25, .44, 0], [.55, .66, .1, .24, 1], [.76, .06, .11, .3, 2], [.97, .1, .14, .4, 5], [.66, .98, .13, .13, 3], [.995, 1.05, .045, .07, 4]];
+    let d = 1e9;
+    for (const [cx, cy, rx0, ry0, k] of L) {
+      const rx = rx0 * W, ry = ry0 * H, x = px - cx * W - Math.sin(t * .13 + k * 1.7) * W * .015, y = py - cy * H - Math.cos(t * .11 + k * 2.3) * H * .015;
+      const k0 = Math.hypot(x / rx, y / ry), k1 = Math.hypot(x / (rx * rx), y / (ry * ry));
+      const e = k0 * (k0 - 1) / (k1 + 1e-9);                     // approx. distance to the ellipse (px)
+      if (k === 4) { d = Math.min(d, e); continue; }             // the little corner one stays separate
+      const sk = 140, h = Math.max(sk - Math.abs(d - e), 0) / sk; d = Math.min(d, e) - h * h * sk / 4;
+    }
+    return d;
+  }
+  // the hill: three soft lumps that drift very slowly, so the rings breathe and never look like a perfect circle
+  function hill(px, py) {
+    const cx = W * .68, cy = H * .5, R = Math.min(W, H) * .30;
+    const l = [[cx + Math.sin(t * .23) * R * .18, cy + Math.cos(t * .19) * R * .12, R * 1.05, R * .85],
+               [cx + R * .35 + Math.cos(t * .17) * R * .15, cy - R * .25 + Math.sin(t * .21) * R * .1, R * .7, R * .6],
+               [cx - R * .3 + Math.sin(t * .15) * R * .12, cy + R * .3, R * .65, R * .55]];
+    let f = 0;
+    for (const [x, y, rx, ry] of l) { const u = (px - x) / rx, v = (py - y) / ry; f = f + Math.exp(-(u * u + v * v)) - f * Math.exp(-(u * u + v * v)); }   // soft union
+    return f;
+  }
+  function compute() {
+    const ref = mode === 'kv' ? Math.min(W, H) * .2 : Math.min(W, H) * .3 * .9;
+    const pr = 110, pr2 = 1 / (pr * pr);
+    let i = 0;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++, i++) {
+      let px = x * CELL, py = y * CELL;
+      if (mode === 'tilt' && m.a > .001) {            // the whole hill leans toward the pointer: inner rings shift more than outer ones
+        const cx = W * .68, cy = H * .5, R = Math.min(W, H) * .3, dx = px - cx, dy = py - cy;
+        const g = Math.exp(-(dx * dx + dy * dy) / (2 * R * R * 2.2)) * m.a;
+        px -= (m.x - cx) * .22 * g; py -= (m.y - cy) * .22 * g;
+      }
+      if (mode === 'repel' && m.a > .001) {           // push the sampling point toward the pointer => lines bend away from it
+        const dx = px - m.x, dy = py - m.y, d2 = dx * dx + dy * dy, k = m.a * 70 * Math.exp(-d2 / (2 * 95 * 95));
+        const d = Math.sqrt(d2) + 1e-3; px -= dx / d * k; py -= dy / d * k;
+      }
+      let f = hill(px, py);
+      if (mode === 'trail') for (const b of trail) {
+        const k = Math.exp(-(t - b.t0) * 1.1) * .75; if (k < .02) continue;
+        const dx = px - b.x, dy = py - b.y, g = k * Math.exp(-(dx * dx + dy * dy) / (60 * 60)); f = f + g - f * g;
+      }
+      if (mode === 'hill' && m.a > .001) { const dx = px - m.x, dy = py - m.y; const g = Math.exp(-(dx * dx + dy * dy) * pr2); f = f + m.a * .9 * g - f * m.a * .9 * g; }
+      let dist = mode === 'kv' ? kvDist(px, py) : Math.sqrt(-Math.log(Math.min(f, .9999) + 1e-12)) * ref;
+      if (mode === 'ripple') for (const w of waves) {
+        const age = t - w.t0, r = Math.hypot(px - w.x, py - w.y), front = age * 260;
+        const env = Math.exp(-Math.pow((r - front) / 70, 2)) * Math.exp(-age * 1.6) * w.amp;
+        dist += Math.sin((r - front) / 16) * 10 * env;
+      }
+      field[i] = dist;
+    }
+    return ref;
+  }
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const kv = mode === 'kv', GAP = kv ? 9 : 14;
+    const ref = compute(), G0 = kv ? 2 : ref * .55, BANDS = 8, LEVELS = kv ? 110 : 60, bands = Array.from({ length: BANDS }, () => new Path2D());
+    for (let y = 0; y < rows - 1; y++) {
+      const r0 = y * cols, r1 = r0 + cols, py = y * CELL;
+      for (let x = 0; x < cols - 1; x++) {
+        const a = field[r0 + x], b = field[r0 + x + 1], c = field[r1 + x + 1], d = field[r1 + x];
+        let k0 = Math.ceil((Math.min(a, b, c, d) - G0) / GAP), k1 = Math.floor((Math.max(a, b, c, d) - G0) / GAP);
+        if (k1 < 0 || k0 >= LEVELS) continue; k0 = Math.max(0, k0); k1 = Math.min(LEVELS - 1, k1);
+        const px = x * CELL, R = px + CELL, B = py + CELL;
+        for (let k = k0; k <= k1; k++) {
+          const lv = G0 + k * GAP, idx = (a < lv) | ((b < lv) << 1) | ((c < lv) << 2) | ((d < lv) << 3);
+          if (idx === 0 || idx === 15) continue;
+          const p = bands[Math.min(BANDS - 1, Math.floor(k / LEVELS * BANDS * (kv ? 1.1 : 1.8)))];
+          const tx = px + CELL * (lv - a) / (b - a), ry = py + CELL * (lv - b) / (c - b), bx = px + CELL * (lv - d) / (c - d), ly = py + CELL * (lv - a) / (d - a);
+          switch (idx) {
+            case 1: case 14: p.moveTo(px, ly); p.lineTo(tx, py); break;
+            case 2: case 13: p.moveTo(tx, py); p.lineTo(R, ry); break;
+            case 3: case 12: p.moveTo(px, ly); p.lineTo(R, ry); break;
+            case 4: case 11: p.moveTo(R, ry); p.lineTo(bx, B); break;
+            case 6: case 9: p.moveTo(tx, py); p.lineTo(bx, B); break;
+            case 7: case 8: p.moveTo(px, ly); p.lineTo(bx, B); break;
+            case 5: p.moveTo(px, ly); p.lineTo(tx, py); p.moveTo(R, ry); p.lineTo(bx, B); break;
+            case 10: p.moveTo(tx, py); p.lineTo(R, ry); p.moveTo(px, ly); p.lineTo(bx, B); break;
+          }
+        }
+      }
+    }
+    // colour: warm grey, turning lime around the pointer
+    let s = '#C9C1AC';
+    if (m.a > .01 && mode !== 'light' && mode !== 'kv') { const g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 220); g.addColorStop(0, `rgba(140,186,31,${.95 * m.a})`); g.addColorStop(.6, `rgba(170,196,110,${.6 * m.a})`); g.addColorStop(1, '#C9C1AC'); s = g; }
+    ctx.strokeStyle = s; ctx.lineWidth = 1;
+    const dim = mode === 'light' ? .4 : 1;
+    bands.forEach((p, i) => { ctx.globalAlpha = kv ? .2 + .45 * Math.pow(1 - i / (BANDS - 1), 1.3) : (.06 + .85 * Math.pow(1 - i / (BANDS - 1), 1.6)) * dim; ctx.stroke(p); });
+    if ((mode === 'light' || mode === 'kv') && m.a > .01) {                // the same lines again, darker and greener, inside a soft circle round the pointer
+      const g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 200);
+      g.addColorStop(0, `rgba(110,154,24,${m.a})`); g.addColorStop(.55, `rgba(140,186,31,${.7 * m.a})`); g.addColorStop(1, 'rgba(140,186,31,0)');
+      ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.globalAlpha = 1;
+      bands.forEach(p => ctx.stroke(p));
+    }
+    ctx.globalAlpha = 1;
+  }
+  function tick(now) {
+    const dt = Math.min(.05, (now - prev) / 1000); prev = now; t += dt;
+    const e = 1 - Math.pow(1 - .16, dt * 60);
+    if (m.x < -900) { m.x = m.tx; m.y = m.ty; }
+    m.x += (m.tx - m.x) * e; m.y += (m.ty - m.y) * e;
+    m.a += (m.ta - m.a) * (1 - Math.pow(1 - .08, dt * 60));
+    for (let i = waves.length - 1; i >= 0; i--) if (t - waves[i].t0 > 2.6) waves.splice(i, 1);
+    while (trail.length && t - trail[0].t0 > 3.5) trail.shift();
+    draw();
+    if (on) requestAnimationFrame(tick);
+  }
+  stage.addEventListener('pointermove', ev => {
+    const r = stage.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+    const sp = Math.hypot(x - m.tx, y - m.ty);
+    m.tx = x; m.ty = y; m.ta = 1;
+    if (mode === 'trail' && t - lastEmit > .03 && sp > 1) { trail.push({ x, y, t0: t }); lastEmit = t; if (trail.length > 60) trail.shift(); }
+    if (mode === 'ripple' && t - lastEmit > .09 && sp > 2) { waves.push({ x, y, t0: t, amp: Math.min(1, .35 + sp / 30) }); lastEmit = t; if (waves.length > 14) waves.shift(); }
+  });
+  stage.addEventListener('pointerleave', () => { m.ta = 0; });
+  new IntersectionObserver(es => es.forEach(en => { const was = on; on = en.isIntersecting; if (on && !was) { prev = performance.now(); requestAnimationFrame(tick); } })).observe(stage);
+  addEventListener('resize', size); size(); draw();
+}
+document.fonts.ready.then(() => document.querySelectorAll('.stage').forEach(engine));
+</script>
+</body></html>

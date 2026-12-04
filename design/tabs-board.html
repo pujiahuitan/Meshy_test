@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tab 行样式 · 草稿</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css">
+<style>
+body { margin:0; background:#E9E8E2; font-family:var(--font-body); color:var(--ink); padding:40px 32px 80px; overflow-x:visible; }
+h1 { font:700 28px var(--font-display); margin:0 0 6px; } .lead { color:var(--ink-3); margin:0 0 32px; max-width:860px; line-height:1.65; }
+.board { display:grid; gap:36px; max-width:1180px; margin:0 auto; }
+.art h2 { font:700 17px var(--font-display); margin:0 0 4px; } .art > p { margin:0 0 12px; color:var(--ink-3); font-size:13px; line-height:1.6; max-width:860px; }
+.pg { position:relative; border-radius:14px; background:#fff; overflow:hidden; box-shadow:0 10px 30px -14px rgba(44,53,34,.3); }
+.hd { height:64px; display:flex; align-items:center; gap:18px; padding:0 40px; background:#fff; }
+.hd .logo { height:22px; } .hd .sp { margin-left:auto; color:var(--ink-3); font-size:14px; } .hd .sp b { color:var(--ink); }
+.hd .cta { padding:10px 16px; border-radius:9px; background:var(--lime); font:600 14px var(--font-body); color:var(--ink); }
+.body { height:120px; padding:26px 40px 0; background:linear-gradient(#fff, #FAFAF7); }
+.body i { display:block; height:26px; width:46%; border-radius:6px; background:var(--ink); opacity:.82; margin-bottom:12px; }
+.body i + i { height:10px; width:28%; opacity:.16; }
+.row { position:relative; display:flex; align-items:center; justify-content:center; gap:40px; height:56px; background:#fff; box-shadow:0 8px 20px -18px rgba(30,36,22,.35); font:500 15px var(--font-body); color:var(--ink-3); white-space:nowrap; }
+.row span { position:relative; display:flex; align-items:center; height:100%; }
+.row span.on { color:var(--ink); font-weight:600; }
+
+/* 1 underline */
+.s1 span.on::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--ink); border-radius:2px; }
+/* 2 soft pill */
+.s2 { gap:8px; } .s2 span { height:36px; padding:0 16px; border-radius:999px; } .s2 span.on { background:#F0F0EA; }
+/* 3 lime pill */
+.s3 { gap:8px; } .s3 span { height:36px; padding:0 16px; border-radius:999px; } .s3 span.on { background:var(--lime); }
+/* 4 numbered */
+.s4 span { gap:8px; } .s4 span em { font:500 11px var(--font-mono); font-style:normal; color:rgba(44,53,34,.35); }
+.s4 span.on em { color:var(--olive-500); } .s4 span.on::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--olive-500); }
+/* 5 progress segments */
+.s5 { gap:0; justify-content:stretch; padding:0 40px; } .s5 span { flex:1; justify-content:center; }
+.s5 span::after { content:""; position:absolute; left:6px; right:6px; bottom:10px; height:3px; border-radius:3px; background:rgba(44,53,34,.08); }
+.s5 span.done::after { background:var(--ink); opacity:.55; }
+.s5 span.on::after { background:linear-gradient(90deg, var(--olive-500) 0 45%, rgba(44,53,34,.08) 45%); }
+.s5 span.done { color:var(--ink-2); }
+/* 6 left aligned + mini CTA when stuck */
+.s6 { justify-content:flex-start; padding:0 40px; gap:32px; } .s6 span.on::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:var(--ink); }
+.s6 .mini { margin-left:auto; padding:8px 14px; border-radius:8px; background:var(--ink); color:#fff; font:600 13px var(--font-body); }
+/* 7 folder tabs */
+.s7 { align-items:flex-end; gap:4px; background:#F3F3EE; box-shadow:none; height:52px; }
+.s7 span { height:40px; padding:0 20px; border-radius:12px 12px 0 0; }
+.s7 span.on { background:#fff; box-shadow:0 -6px 16px -12px rgba(30,36,22,.4); }
+.s7 + .body { background:#fff; }
+/* 8 dark band */
+.s8 { background:var(--ink); color:rgba(255,255,255,.55); box-shadow:none; }
+.s8 span.on { color:#fff; } .s8 span.on::after { content:""; position:absolute; left:0; right:0; bottom:0; height:3px; background:var(--lime); }
+/* 9 dot */
+.s9 span { gap:8px; } .s9 span::before { content:""; width:6px; height:6px; border-radius:50%; background:transparent; }
+.s9 span.on::before { background:var(--olive-500); box-shadow:0 0 0 4px rgba(116,160,64,.15); }
+</style></head>
+<body>
+<h1>Tab 行 · 九种样子</h1>
+<p class="lead">每张都是「往下滚后贴在顶栏下面」的状态，当前停在「核心功能」。选一个编号就行，也可以说「4 的编号 + 2 的高亮」这样组合。</p>
+<div class="board" id="b"></div>
+<script>
+const names = ['打印作品', '核心功能', '用户案例', '在线体验', '展会信息'];
+const S = [
+  ['1 · 下划线（现在的）', '文字 + 当前下面一条深色短线。最常见、最安静。', 's1'],
+  ['2 · 浅灰胶囊', '当前那个垫一块浅灰圆角底，像按钮被按下。比下划线更容易一眼看到。', 's2'],
+  ['3 · 品牌绿胶囊', '和 2 一样，但用品牌荧光绿，跟右上角预约按钮呼应，最醒目。', 's3'],
+  ['4 · 编号 + 绿线', '每个前面一个小编号 01–05，当前编号和下划线变成橄榄绿。有点杂志目录感。', 's4'],
+  ['5 · 阅读进度条', '每个 tab 下面一段小进度条：看过的是深色，当前这段按读到哪里慢慢填满，没到的是浅灰。', 's5'],
+  ['6 · 靠左对齐', 'tab 不居中，和 Logo、正文的左边对齐，读起来像一条目录。', 's6'],
+  ['7 · 文件夹标签', '一条浅灰底，当前那个是白色、圆角往上凸出来，和下面的内容连成一片，像抽屉索引。', 's7'],
+  ['8 · 深色条', '整条深橄榄色，当前文字白色、下面一条荧光绿。和白色顶栏反差大，很有存在感。', 's8'],
+  ['9 · 小圆点', '当前那个左边一颗带光晕的绿点，没有线也没有底色。最轻。', 's9'],
+];
+document.getElementById('b').innerHTML = S.map(([t, d, c]) => `
+  <section class="art"><h2>${t}</h2><p>${d}</p>
+    <div class="pg">
+      <div class="hd"><img class="logo" src="../assets/meshy-logo.png" alt="Meshy" onerror="this.outerHTML='<b style=&quot;font:800 18px var(--font-display)&quot;>Meshy</b>'"><span class="sp"><b>中</b> / EN</span><span class="cta">预约 B10 体验</span></div>
+      <div class="row ${c}">${names.map((n, i) => `<span class="${i === 1 ? 'on' : i < 1 ? 'done' : ''}">${c === 's4' ? `<em>0${i + 1}</em>` : ''}${n}</span>`).join('')}</div>
+      <div class="body"><i></i><i></i></div>
+    </div></section>`).join('');
+</script>
+</body></html>

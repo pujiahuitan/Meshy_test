@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Makers 草稿 6 · 拖拽画布加强版</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css">
+<style>
+body { margin: 0; background: #E9E8E2; font-family: var(--font-body); color: var(--ink); padding: 40px 32px 100px; }
+h1 { font: 700 28px var(--font-display); margin: 0 0 6px; } .lead { color: var(--ink-3); margin: 0 0 40px; max-width: 80ch; line-height: 1.6; }
+.board { display: grid; gap: 72px; max-width: 1240px; margin: 0 auto; } .art { min-width: 0; }
+.art > h2 { font: 700 16px var(--font-display); margin: 0 0 4px; } .art > p { margin: 0 0 14px; color: var(--ink-3); font-size: 13px; line-height: 1.6; max-width: 90ch; }
+:root { --mono: var(--font-mono, ui-monospace, SFMono-Regular, monospace); --mute: #8A8F80; }
+.cv { position: relative; height: 680px; border-radius: 28px; overflow: hidden; background: #F6F5F0; touch-action: none; cursor: none; user-select: none; }
+.cv.sphere { background: radial-gradient(ellipse at 50% 50%, #FBFAF6 0%, #ECEBE3 100%); perspective: 900px; }
+.cv .layer { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.cv .it { position: absolute; left: 0; top: 0; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 18px 30px -18px rgba(44,53,34,.5); will-change: transform; transition: opacity .45s, filter .45s; }
+.cv .it img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; }
+.cv .it .n { position: absolute; left: 8px; top: 8px; font: 600 10px var(--mono); color: #fff; mix-blend-mode: difference; }
+.cv .it .c { position: absolute; left: 8px; right: 8px; bottom: 8px; font: 600 12px/1.3 var(--font-display); background: rgba(255,255,255,.94); padding: 6px 9px; border-radius: 8px; opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .3s; }
+.cv .it.lit .c { opacity: 1; transform: none; }
+.cv .it.off { opacity: .12; filter: grayscale(1); }
+/* custom cursor */
+.cv .cur { position: absolute; left: 0; top: 0; z-index: 20; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font: 600 13px var(--font-body); pointer-events: none; transform: scale(var(--cs, 0)); transition: transform .35s cubic-bezier(.2,.8,.2,1), background .25s, color .25s; }
+.cv .cur.view { background: var(--lime, #CDF069); color: var(--ink); }
+.cv .cur.down { --cs: .7 !important; }
+.cv.open .cur { opacity: 0; }
+/* overlays */
+.cv .pill { position: absolute; left: 28px; top: 28px; z-index: 10; pointer-events: none; background: rgba(255,255,255,.92); backdrop-filter: blur(10px); border-radius: 20px; padding: 20px 24px; max-width: 320px; box-shadow: 0 20px 40px -24px rgba(44,53,34,.4); }
+.cv .pill p { margin: 0 0 6px; font: 600 11px var(--mono); letter-spacing: .12em; color: var(--mute); }
+.cv .pill b { font: 700 26px/1.12 var(--font-display); letter-spacing: -.01em; display: block; }
+.cv .hud { position: absolute; right: 24px; bottom: 22px; z-index: 10; font: 600 11px var(--mono); color: var(--mute); letter-spacing: .08em; pointer-events: none; }
+.cv .chips { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 12; display: flex; gap: 6px; padding: 6px; border-radius: 999px; background: rgba(255,255,255,.92); backdrop-filter: blur(10px); box-shadow: 0 14px 30px -18px rgba(44,53,34,.5); cursor: default; }
+.cv .chips button { border: 0; background: transparent; padding: 9px 15px; border-radius: 999px; font: 600 13px var(--font-body); color: var(--ink-2, #4A5240); cursor: pointer; }
+.cv .chips button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.cv .chips button span { font: 600 10px var(--mono); opacity: .6; margin-left: 4px; }
+/* detail */
+.cv .dim { position: absolute; inset: 0; z-index: 14; background: rgba(246,245,240,.86); backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .45s; cursor: default; }
+.cv.open .dim { opacity: 1; pointer-events: auto; }
+.cv .fly { position: absolute; z-index: 15; border-radius: 10px; overflow: hidden; box-shadow: 0 40px 70px -30px rgba(30,36,23,.55); transition: all .6s cubic-bezier(.2,.85,.2,1); pointer-events: none; }
+.cv .fly img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cv .info { position: absolute; z-index: 16; right: 56px; top: 50%; width: 330px; transform: translate(20px, -50%); opacity: 0; transition: all .5s .15s cubic-bezier(.2,.8,.2,1); pointer-events: none; cursor: default; }
+.cv.open .info { opacity: 1; transform: translate(0, -50%); pointer-events: auto; }
+.cv .info .bign { font: 700 110px/1 var(--font-display); letter-spacing: -.04em; color: #E2E5D5; }
+.cv .info h3 { font: 700 32px/1.1 var(--font-display); margin: 14px 0 6px; } .cv .info i { color: var(--mute); }
+.cv .info dl { display: grid; grid-template-columns: 56px 1fr; gap: 8px 10px; margin: 24px 0 28px; font-size: 13px; } .cv .info dt { color: var(--mute); } .cv .info dd { margin: 0; }
+.cv .info .nav { display: flex; gap: 8px; } .cv .info button { height: 42px; min-width: 42px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(44,53,34,.15); background: #fff; cursor: pointer; font: 600 14px var(--font-body); }
+.cv .info .x { margin-left: auto; }
+</style></head><body>
+<h1>Makers 草稿 6 · 无限拖拽画布，交互加强</h1>
+<p class="lead">在 G（无限拖拽画布）的基础上把“手感”做重。三个版本共用这些：自定义光标（平时显示“拖动”，停在作品上变成“查看”）、按住时整张画布轻轻缩远、拖得越快作品越往运动方向倾斜、松手带惯性，进入视野时作品从中心依次弹出。点击任意作品会从原位置飞到中间展开展品页（编号 / 作品名 / 作者 / 章节），可左右切换，Esc 关闭。</p>
+<div class="board">
+<section class="art"><h2>G1 · 放大镜画布</h2><p>光标附近的作品会被“吸”大，周围的作品被挤开，像在 Dock 栏上划过。拖着走时一路放大经过的作品，最有“在翻东西”的感觉。</p><div class="cv lens" id="G1"></div></section>
+<section class="art"><h2>G2 · 球面画布</h2><p>作品贴在一个往外鼓的球面上：中间正对你，越往边缘越向后转、越远。拖动就像在转一颗球，快拖时整体还会顺着方向侧倾。空间感最强。</p><div class="cv sphere" id="G2"></div></section>
+<section class="art"><h2>G3 · 章节筛选画布</h2><p>底部是 4 个章节按钮。点一个章节，其它作品褪成灰影，画布自动滑到最近的一件；悬停的作品会跟着光标做 3D 倾斜。最适合“按主题逛”。</p><div class="cv filter" id="G3"></div></section>
+</div>
+<script>
+const R = 'meshy-webapp-assets/';
+const CH = [
+  ['Ⅰ', '暗面与万圣', '骷髅、南瓜、古堡和怪物——打印最爱的那一面。'],
+  ['Ⅱ', '桌游与收藏', '跑团小队、战棋微缩、奇幻棋子，拿在手里的角色。'],
+  ['Ⅲ', '人像与雕塑', '半身像、石膏感的雕塑和镂空结构。'],
+  ['Ⅳ', '生活与节日', '摆件、烛台、糖果碗、戒指，还有孩子的超级英雄。'],
+];
+// [path, 中文名, 原名, 作者, chapter]
+const P = [
+  ['maker-program/all/m128', '南瓜死神', 'Pumpkin Grim Reaper', 'molder3k', 0],
+  ['maker-program/all/m899', '镂空霸王龙头骨', 'Voronoi T-Rex Skull', 'swotaricz', 0],
+  ['maker-program/all/m47', '德古拉城堡', 'Castillo de Drácula', 'michellmesa29', 0],
+  ['maker-program/all/m81', '毒蛇骷髅', 'Viper Skull', 'Dutch', 0],
+  ['maker-program/all/m275', '南瓜小屋', 'Spooky Pumpkin House', 'Zonique2k', 0],
+  ['maker-program/all/m484', '遗骨圣杯', 'Forsaken Bone Chalice', 'james.burt1992', 0],
+  ['maker-program/all/m36', '骷髅药水瓶', 'Skull Potion Bottle', 'jonathan.sirard21', 0],
+  ['maker-program/all/m650', '烛光怪兽', 'Candlemaw Shelf Sitter', 'townsendtribe', 0],
+  ['_thumbs/rp/106-thorns-tavern-meshy-ai-halloween-miniatures', '万圣节微缩', 'Halloween miniatures', 'Thorns Tavern', 0],
+  ['maker-program/all/m10', '半人马骑士', 'Centaur Knight Miniature', 'ruike850624', 1],
+  ['_thumbs/rp/maker-thorns-quote', 'TTRPG 冒险小队', 'Party miniatures', 'Thorns Tavern', 1],
+  ['maker-program/all/m686', '巨魔一家', 'Troll family series – No.1', 'chainsawsql', 1],
+  ['_thumbs/rp/maker-yuchen', '奇幻棋组', 'Fantasy chess set', 'Meshy 社区创作者', 1],
+  ['maker-program/all/m534', '尖叫者', 'Screamers', 'chainsawsql', 1],
+  ['_thumbs/rp/maker-harlequinn', '手绘面具', 'Hand-painted mask', 'Meshy 社区创作者', 1],
+  ['maker-program/all/m1', '埃舍尔楼梯半身像', 'Inside Her Mind – Escher Stairs Bust', 'molder3k', 2],
+  ['maker-program/all/m740', '堕落天使', 'Fallen Angel', 'jonathan.sirard21', 2],
+  ['maker-program/all/m423', '午夜绽放', 'Midnight Bloom', 'ONLYPOP', 2],
+  ['_thumbs/rp/blog-voxel-bust', '体素半身像', 'Voxel bust', 'Meshy 博客案例', 2],
+  ['maker-program/all/m685', '内在小孩', 'Inner Child Woman Bust', 'molder3k', 2],
+  ['maker-program/all/m776', '摩尔人头像花盆', "Moor's Head Planter", 'siino.marco', 2],
+  ['_thumbs/rp/086-photos-of-meshy-generated-busts1', '课堂里的半身像', 'Student busts', 'Meshy 博客案例', 2],
+  ['_thumbs/rp/maker-lifelongeng', '黑猫摆件', 'Black cat', 'Meshy 社区创作者', 3],
+  ['maker-program/all/m711', '枫叶镂空心', 'Maple Leaf Heart Decoration', 'Duo3DPrint', 3],
+  ['maker-program/all/m712', '融化的向日葵', 'Melting Sunflower Sculpture', 'Lynj', 3],
+  ['maker-program/all/m271', '小矮人烛台', 'Christmas Gnome Candle Holder', 'Duo3DPrint', 3],
+  ['maker-program/all/m168', '圣诞树糖果碗', 'Christmas Tree Candy Bowl', 'Duo3DPrint', 3],
+  ['maker-program/all/m797', '低多边形嚎月狼', 'Low-Poly Howling Wolf', '3DMartos', 3],
+  ['_thumbs/rp/maker-tony-liu', '动物戒指', 'Animal rings', 'Meshy 社区创作者', 3],
+  ['_thumbs/rp/111-smiling-child-patient-holding-3d-printed-superhero-toy', '孩子的超级英雄', 'Superhero toy', 'Meshy 博客案例', 3],
+];
+
+const img = f => `${R + f}.webp`, nn = i => String(i + 1).padStart(2, '0');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RAT = [];
+const mod = (a, n) => ((a % n) + n) % n, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = t => 1 - Math.pow(1 - t, 3);
+
+function canvas(root, mode) {
+  const C = 6, RW = 5, CW = 262, CHH = 300, TW = C * CW, TH = RW * CHH;
+  root.innerHTML = `<div class="layer"></div><div class="pill"><p>MESHY MAKERS · 30 WORKS</p><b>他们已经<br>在打了。</b></div><div class="hud">拖动画布 · 点击查看</div><div class="cur">拖动</div><div class="dim"></div><div class="info"><div class="bign"></div><h3></h3><i></i><dl></dl><div class="nav"><button data-d="-1" aria-label="上一件">←</button><button data-d="1" aria-label="下一件">→</button><button class="x">关闭</button></div></div>`;
+  const layer = root.querySelector('.layer'), cur = root.querySelector('.cur');
+  const WS = [196, 224, 206, 236, 214];
+  const items = P.map((p, i) => {
+    const slot = (i * 7) % 30, col = slot % C, row = Math.floor(slot / C);
+    const w = WS[i % 5], h = clamp(Math.round(w / RAT[i]), 170, 282);
+    const x = col * CW + (CW - w) / 2 + ((i * 37) % 28 - 14), y = row * CHH + (col % 2 ? 120 : 0) + (CHH - h) / 2 + ((i * 53) % 28 - 14);
+    const el = document.createElement('div'); el.className = 'it'; el.dataset.i = i; el.style.width = w + 'px'; el.style.height = h + 'px';
+    el.innerHTML = `<img src="${img(p[0])}" alt="${p[1]}" draggable="false"><span class="n">${nn(i)}</span><span class="c">${p[1]}</span>`;
+    layer.appendChild(el); return { el, x, y, w, h, i, ch: p[4], born: 0, tilt: [0, 0] };
+  });
+  let ox = -TW / 2 + 620, oy = -TH / 2 + 340, vx = 0, vy = 0, drag = false, lx = 0, ly = 0, moved = 0, downIt = null;
+  let mx = -9999, my = -9999, inside = false, lastMove = 0, glideX = 0, glideY = 0, active = -1, t0 = 0, hoverEl = null;
+  const W = () => root.clientWidth, H = () => root.clientHeight;
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting && !t0) { t0 = performance.now(); io.disconnect(); } }, { threshold: .3 }); io.observe(root);
+  const local = e => { const r = root.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  root.addEventListener('pointerenter', () => { inside = true; cur.style.setProperty('--cs', 1); });
+  root.addEventListener('pointerleave', () => { inside = false; cur.style.setProperty('--cs', 0); mx = my = -9999; });
+  root.addEventListener('pointerdown', e => { if (root.classList.contains('open') || e.target.closest('.chips')) return; drag = true; moved = 0; [lx, ly] = local(e); downIt = e.target.closest('.it'); root.setPointerCapture(e.pointerId); cur.classList.add('down'); layer.style.transform = 'scale(.92)'; glideX = glideY = 0; });
+  root.addEventListener('pointermove', e => { [mx, my] = local(e); cur.style.left = mx + 'px'; cur.style.top = my + 'px'; lastMove = performance.now();
+    if (drag) { const dx = mx - lx, dy = my - ly; ox += dx; oy += dy; vx = dx; vy = dy; lx = mx; ly = my; moved += Math.abs(dx) + Math.abs(dy); }
+    const over = !drag && document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.it'); const v = !!over && !root.classList.contains('open');
+    cur.classList.toggle('view', v); cur.textContent = v ? '查看' : '拖动'; if (root.classList.contains('open') || e.target.closest('.chips')) cur.style.setProperty('--cs', 0); else if (inside) cur.style.setProperty('--cs', 1);
+    hoverEl = over || null; });
+  const up = () => { if (!drag) return; drag = false; cur.classList.remove('down'); layer.style.transform = ''; if (moved < 6 && downIt) openAt(+downIt.dataset.i, downIt); };
+  root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up);
+
+  // nearest copy of an item to the frame centre (with wrap)
+  const screenPos = it => [mod(it.x + ox + CW, TW) - CW, mod(it.y + oy + CHH, TH) - CHH];
+  function frame(now) {
+    const w = W(), h = H(), cx = w / 2, cy = h / 2;
+    if (!drag) { ox += vx; oy += vy; vx *= .93; vy *= .93;
+      if (glideX || glideY) { const sx = glideX * .09, sy = glideY * .09; ox += sx; oy += sy; glideX -= sx; glideY -= sy; if (Math.abs(glideX) + Math.abs(glideY) < .5) glideX = glideY = 0; }
+      else if (!reduce && !root.classList.contains('open') && now - lastMove > 1800) { ox -= .22; oy -= .1; } }
+    const sk = clamp(vx * .35, -10, 10), sky = clamp(vy * .25, -8, 8);
+    const elapsed = t0 ? now - t0 : -1;
+    const lx0 = inside && !drag ? mx : cx, ly0 = inside && !drag ? my : cy;
+    let best = null, bestF = 0;
+    for (const it of items) {
+      let [px, py] = screenPos(it);
+      let ccx = px + it.w / 2, ccy = py + it.h / 2;
+      // intro pop: delay by distance from centre
+      let a = 1; if (!reduce) { if (elapsed < 0) a = 0; else { const d0 = Math.hypot(ccx - cx, ccy - cy); a = ease(clamp((elapsed - d0 * .9) / 600, 0, 1)); } }
+      let s = .4 + .6 * a, tf = '', op = a;
+      if (mode === 'lens') {
+        const dx = ccx - lx0, dy = ccy - ly0, d = Math.hypot(dx, dy) || 1, f = inside ? Math.exp(-(d * d) / (2 * 150 * 150)) : 0;
+        ccx += dx / d * 80 * f * clamp(d / 150, 0, 1); ccy += dy / d * 80 * f * clamp(d / 150, 0, 1);
+        s *= 1 + .7 * f; if (f > bestF) { bestF = f; best = it; }
+        it.el.style.zIndex = Math.round(f * 100);
+        tf = `translate3d(${ccx - it.w / 2}px, ${ccy - it.h / 2}px, 0) skew(${-sk}deg, ${-sky * .4}deg) scale(${s})`;
+      } else if (mode === 'sphere') {
+        const nx = (ccx - cx) / (w * .55), ny = (ccy - cy) / (h * .7), r2 = nx * nx + ny * ny;
+        const tz = -r2 * 320, ry = nx * 38 + sk * 1.6, rx = -ny * 30 - sky * 1.4;
+        op *= clamp(1.35 - Math.sqrt(r2) * .55, 0, 1);
+        it.el.style.zIndex = Math.round(100 - r2 * 40);
+        tf = `translate3d(${ccx - it.w / 2}px, ${ccy - it.h / 2}px, ${tz}px) rotateY(${ry}deg) rotateX(${rx}deg) scale(${s})`;
+        it.el.classList.toggle('lit', r2 < .04 && !drag);
+      } else {
+        const on = active < 0 || it.ch === active; const hv = hoverEl === it.el && !drag;
+        let tx = 0, ty = 0;
+        if (hv) { const r = it.el.getBoundingClientRect(), rr = root.getBoundingClientRect(); tx = ((mx + rr.left - r.left) / r.width - .5) * 2; ty = ((my + rr.top - r.top) / r.height - .5) * 2; }
+        it.tilt[0] += (tx - it.tilt[0]) * .15; it.tilt[1] += (ty - it.tilt[1]) * .15;
+        s *= on ? (hv ? 1.08 : 1) : .82; if (!on) op *= .18; it.el.style.zIndex = hv ? 50 : on ? 2 : 1;
+        tf = `perspective(700px) translate3d(${ccx - it.w / 2}px, ${ccy - it.h / 2}px, 0) skewX(${-sk}deg) rotateY(${it.tilt[0] * 14}deg) rotateX(${-it.tilt[1] * 14}deg) scale(${s})`;
+        it.el.classList.toggle('off', !on); it.el.classList.toggle('lit', hv);
+      }
+      it.el.style.transform = tf; it.el.style.opacity = op;
+    }
+    if (mode === 'lens') items.forEach(it => it.el.classList.toggle('lit', it === best && bestF > .75 && !drag));
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // detail
+  const fly = document.createElement('div'); fly.className = 'fly'; fly.innerHTML = '<img alt="">'; fly.hidden = true; root.appendChild(fly);
+  const info = root.querySelector('.info'); let k = 0, srcEl = null;
+  const target = i => { const w = W(), h = H(), r = RAT[i], maxW = w - 330 - 56 - 120, maxH = h - 96; let fw = maxW, fh = fw / r; if (fh > maxH) { fh = maxH; fw = fh * r; } return { left: 64 + (maxW - fw) / 2, top: (h - fh) / 2, width: fw, height: fh }; };
+  const setRect = o => { for (const k2 in o) fly.style[k2] = o[k2] + 'px'; };
+  const fill = i => { const p = P[i]; info.querySelector('.bign').textContent = nn(i); info.querySelector('h3').textContent = p[1]; info.querySelector('i').textContent = p[2];
+    info.querySelector('dl').innerHTML = `<dt>作者</dt><dd>${p[3]}</dd><dt>章节</dt><dd>${CH[p[4]][0]} · ${CH[p[4]][1]}</dd><dt>照片</dt><dd>实物打印，创作者拍摄</dd>`; };
+  function openAt(i, el) {
+    k = i; srcEl = el; const rr = root.getBoundingClientRect(), r = el.getBoundingClientRect();
+    fly.style.transition = 'none'; fly.querySelector('img').src = img(P[i][0]); fly.hidden = false;
+    setRect({ left: r.left - rr.left, top: r.top - rr.top, width: r.width, height: r.height }); el.style.visibility = 'hidden';
+    fly.offsetWidth; fly.style.transition = ''; setRect(target(i)); fill(i); root.classList.add('open'); vx = vy = 0;
+  }
+  function step(d) { k = mod(k + d, P.length); if (srcEl) srcEl.style.visibility = ''; srcEl = items[k].el; srcEl.style.visibility = 'hidden';
+    fly.style.opacity = 0; setTimeout(() => { fly.style.transition = 'none'; fly.querySelector('img').src = img(P[k][0]); setRect(target(k)); fly.offsetWidth; fly.style.transition = ''; fly.style.opacity = 1; fill(k); }, 200); }
+  function close() { if (!root.classList.contains('open')) return; root.classList.remove('open');
+    // glide the canvas so the current work sits in the middle, then fly back into it
+    const it = items[k], [px, py] = screenPos(it); const gx = W() / 2 - (px + it.w / 2), gy = H() / 2 - (py + it.h / 2); ox += gx; oy += gy;
+    requestAnimationFrame(() => requestAnimationFrame(() => { const rr = root.getBoundingClientRect(), r = it.el.getBoundingClientRect(); setRect({ left: r.left - rr.left, top: r.top - rr.top, width: r.width, height: r.height });
+      setTimeout(() => { fly.hidden = true; if (srcEl) srcEl.style.visibility = ''; it.el.style.visibility = ''; }, 600); })); }
+  root.querySelector('.dim').addEventListener('click', close);
+  info.querySelector('.nav').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('x')) close(); else step(+b.dataset.d); });
+  addEventListener('keydown', e => { if (!root.classList.contains('open')) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+
+  if (mode === 'filter') {
+    const bar = document.createElement('div'); bar.className = 'chips';
+    bar.innerHTML = `<button aria-pressed="true" data-c="-1">全部<span>30</span></button>` + CH.map((c, ci) => `<button aria-pressed="false" data-c="${ci}">${c[1]}<span>${P.filter(p => p[4] === ci).length}</span></button>`).join('');
+    root.appendChild(bar);
+    bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; active = +b.dataset.c; bar.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (active < 0) return;
+      let bd = 1e9, g = [0, 0]; for (const it of items) if (it.ch === active) { const [px, py] = screenPos(it); const dx = W() / 2 - (px + it.w / 2), dy = H() / 2 - (py + it.h / 2), d = Math.hypot(dx, dy); if (d < bd) { bd = d; g = [dx, dy]; } }
+      vx = vy = 0; glideX = g[0]; glideY = g[1]; });
+    root.querySelector('.hud').style.display = 'none';
+  }
+}
+Promise.all(P.map((p, i) => new Promise(res => { const im = new Image(); im.onload = () => { RAT[i] = im.naturalWidth / im.naturalHeight; res(); }; im.onerror = () => { RAT[i] = .8; res(); }; im.src = img(p[0]); }))).then(() => {
+  canvas(document.getElementById('G1'), 'lens'); canvas(document.getElementById('G2'), 'sphere'); canvas(document.getElementById('G3'), 'filter');
+});
+</script>
+</body></html>

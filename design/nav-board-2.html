@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>章节导航 · 其他做法</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css">
+<style>
+body { margin:0; background:#E9E8E2; font-family:var(--font-body); color:var(--ink); padding:40px 32px 80px; }
+h1 { font:700 28px var(--font-display); margin:0 0 6px; } .lead { color:var(--ink-3); margin:0 0 32px; max-width:860px; line-height:1.65; }
+.board { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:44px 32px; max-width:1300px; margin:0 auto; }
+@media (max-width:1000px){ .board{ grid-template-columns:1fr; } }
+.art h2 { font:700 17px var(--font-display); margin:0 0 4px; } .art > p { margin:0 0 14px; color:var(--ink-3); font-size:13px; line-height:1.65; }
+.art ul { margin:12px 0 0; padding-left:18px; color:var(--ink-2); font-size:13px; line-height:1.7; }
+
+.pg { position:relative; aspect-ratio:16/10; border-radius:16px; background:#fff; overflow:hidden; box-shadow:0 10px 30px -14px rgba(44,53,34,.3); font-size:10.5px; }
+.tn { position:absolute; inset:0 0 auto; height:38px; display:flex; align-items:center; gap:18px; padding:0 18px; border-bottom:1px solid rgba(44,53,34,.08); background:#fff; z-index:3; color:var(--ink-3); white-space:nowrap; }
+.tn b { font:800 12px var(--font-display); color:var(--ink); }
+.tn .sp { margin-left:auto; } .tn .cta { padding:6px 10px; border-radius:6px; background:var(--lime); color:var(--ink); font-weight:600; }
+.tn .on { color:var(--ink); font-weight:600; height:38px; display:flex; align-items:center; box-shadow:inset 0 -2px var(--olive-500); }
+.ct { position:absolute; inset:38px 0 0; padding:26px 48px 0; }
+.h { height:15px; width:46%; border-radius:4px; background:var(--ink); opacity:.85; margin-bottom:9px; }
+.s { height:7px; width:28%; border-radius:4px; background:rgba(44,53,34,.18); margin-bottom:16px; }
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; } .g2 div { aspect-ratio:4/3; border-radius:10px; background:#F1F1EC; }
+.note { position:absolute; z-index:6; padding:4px 8px; border-radius:6px; background:var(--ink); color:#fff; font-size:9.5px; white-space:nowrap; }
+
+/* A: chapter switcher in the top bar */
+.cur { display:flex; align-items:center; gap:7px; padding:5px 10px; border-radius:7px; background:#F2F2EC; color:var(--ink); font-weight:600; }
+.cur em { font:500 9.5px var(--font-mono); font-style:normal; color:var(--olive-500); }
+.cur::after { content:"▾"; color:var(--ink-3); font-size:9px; }
+.menu { position:absolute; z-index:5; top:42px; left:50%; transform:translateX(-50%); width:200px; padding:6px; border-radius:10px; background:#fff; box-shadow:0 16px 36px -12px rgba(0,0,0,.3); border:1px solid rgba(44,53,34,.08); }
+.menu div { display:flex; gap:10px; padding:7px 9px; border-radius:6px; color:var(--ink-2); }
+.menu div em { font:500 9.5px var(--font-mono); font-style:normal; color:var(--ink-3); width:18px; }
+.menu div.on { background:#F2F2EC; color:var(--ink); font-weight:600; } .menu div.on em { color:var(--olive-500); }
+.thin { position:absolute; left:0; right:0; top:37px; height:2px; z-index:4; } .thin i { display:block; height:100%; width:34%; background:#C4E36A; }
+
+/* B: bottom floating tab pill */
+.pill { position:absolute; z-index:5; left:50%; bottom:16px; transform:translateX(-50%); display:flex; gap:2px; padding:4px; border-radius:999px; background:rgba(44,53,34,.92); box-shadow:0 12px 28px -10px rgba(0,0,0,.45); white-space:nowrap; }
+.pill span { padding:6px 11px; border-radius:999px; color:rgba(255,255,255,.62); }
+.pill span.on { background:#fff; color:var(--ink); font-weight:600; }
+
+/* C: top bar links back, booth info opens as a drawer */
+.drawer { position:absolute; z-index:5; top:38px; right:0; bottom:0; width:36%; background:#fff; box-shadow:-12px 0 30px -12px rgba(0,0,0,.25); padding:14px; box-sizing:border-box; }
+.drawer h3 { font:700 12.5px var(--font-display); margin:0 0 8px; }
+.fpm { display:grid; grid-template-columns:repeat(8,1fr); gap:3px; padding:8px; border-radius:8px; background:#F7F7F3; border:1px solid rgba(44,53,34,.1); }
+.fpm span { aspect-ratio:1; border-radius:2px; background:#E8E7E0; } .fpm span.us { background:var(--lime); }
+.kv { display:grid; gap:5px; margin:10px 0; } .kv div { display:flex; justify-content:space-between; color:var(--ink-3); } .kv b { color:var(--ink); }
+.scrim { position:absolute; inset:38px 0 0; background:rgba(44,53,34,.16); z-index:4; }
+
+/* D: no chapter nav; headings carry the number, only a progress line */
+.num { font:500 10px var(--font-mono); color:var(--olive-500); margin-bottom:6px; }
+.next { position:absolute; z-index:5; right:18px; bottom:16px; display:flex; align-items:center; gap:8px; padding:7px 12px; border-radius:999px; background:#fff; border:1px solid rgba(44,53,34,.12); color:var(--ink-2); box-shadow:0 8px 20px -10px rgba(0,0,0,.25); }
+.next b { color:var(--ink); }
+</style></head>
+<body>
+<h1>章节导航 · 另外四种做法</h1>
+<p class="lead">左侧电梯放在这个页面里确实别扭：内容是满宽的大图和卡片，左边硬挤出一条竖栏就显得多余。下面四种都不占左右空间，信息照旧只用中文原文。</p>
+<div class="board">
+
+  <section class="art">
+    <h2>A · 顶栏中间显示「当前章节 ▾」（推荐）</h2>
+    <p>顶栏中间只有一个小块，写着现在看到哪一章，比如「02 核心功能」。点开是完整目录，可以跳到前面或后面任何一章。顶栏底下一条细线表示读到哪了。</p>
+    <div class="pg">
+      <div class="tn"><b>Meshy</b><span style="margin-left:auto;margin-right:auto" class="cur"><em>02</em>核心功能</span><span>中 / EN</span><span class="cta">预约 B10 体验</span></div>
+      <div class="thin"><i></i></div>
+      <div class="menu"><div><em>01</em>打印作品</div><div class="on"><em>02</em>核心功能</div><div><em>03</em>用户案例</div><div><em>04</em>在线体验</div><div><em>05</em>展会信息</div><div><em>06</em>预约体验</div></div>
+      <div class="ct"><div class="h"></div><div class="s"></div><div class="g2"><div></div><div></div></div></div>
+    </div>
+    <ul><li>顶栏还是干净的三样东西，章节藏在一个按钮里。</li><li>手机上也能用，同一个按钮。</li></ul>
+  </section>
+
+  <section class="art">
+    <h2>B · 底部悬浮章节条</h2>
+    <p>过了首屏，页面底部中间浮起一条深色小胶囊，里面是各章节名，当前那个是白底。滚到预约区时自动收起，不挡表单。</p>
+    <div class="pg">
+      <div class="tn"><b>Meshy</b><span class="sp">中 / EN</span><span class="cta">预约 B10 体验</span></div>
+      <div class="ct"><div class="h"></div><div class="s"></div><div class="g2"><div></div><div></div></div></div>
+      <div class="pill"><span>打印作品</span><span class="on">核心功能</span><span>用户案例</span><span>在线体验</span><span>展会信息</span></div>
+    </div>
+    <ul><li>一眼能看到全部章节，来回跳最方便。</li><li>会盖住一点底部内容。</li></ul>
+  </section>
+
+  <section class="art">
+    <h2>C · 顶栏链接放回去，展会信息改成抽屉</h2>
+    <p>回到之前的顶栏链接，滚动时当前章节下面有绿线。唯一的变化是「展会信息」不再滚到页面底部，而是从右边滑出抽屉：平面图、日期、场馆、预约。</p>
+    <div class="pg">
+      <div class="tn"><b>Meshy</b><span>打印作品</span><span>核心功能</span><span>用户案例</span><span>在线体验</span><span class="on">展会信息</span><span class="sp">中 / EN</span><span class="cta">预约 B10 体验</span></div>
+      <div class="ct"><div class="h"></div><div class="s"></div><div class="g2"><div></div><div></div></div></div>
+      <div class="scrim"></div>
+      <div class="drawer"><h3>展会信息</h3>
+        <div class="fpm"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="us"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="kv"><div>日期<b>3 月 19–21 日</b></div><div>场馆<b>上海世博展览馆</b></div><div>展位<b>B10</b></div></div>
+      </div>
+    </div>
+    <ul><li>最常见、用户最熟悉。</li><li>直接解决「点展会信息就跳到最底」的问题。</li></ul>
+  </section>
+
+  <section class="art">
+    <h2>D · 不放章节导航，只给「下一章」</h2>
+    <p>顶栏只有 Logo、语言、预约。每章标题上方带编号「02 / 05」。右下角一个小按钮「下一章：用户案例 ↓」，像翻页一样往下走。</p>
+    <div class="pg">
+      <div class="tn"><b>Meshy</b><span class="sp">中 / EN</span><span class="cta">预约 B10 体验</span></div>
+      <div class="thin"><i></i></div>
+      <div class="ct"><div class="num">02 / 05</div><div class="h"></div><div class="s"></div><div class="g2"><div></div><div></div></div></div>
+      <div class="next">下一章：<b>用户案例</b> ↓</div>
+    </div>
+    <ul><li>最简洁，引导用户按顺序看完。</li><li>想跳回前面只能往上滚。</li></ul>
+  </section>
+
+</div>
+</body></html>

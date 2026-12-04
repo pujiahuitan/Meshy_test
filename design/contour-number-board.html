@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>等高线编号 · 收敛版 · 草稿</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css">
+<style>
+:root { --line:#CFC7B4; }
+body { margin:0; background:#E9E8E2; font-family:var(--font-body); color:var(--ink); padding:40px 32px 80px; }
+h1 { font:700 28px var(--font-display); margin:0 0 6px; } .lead { color:var(--ink-3); margin:0 0 36px; max-width:900px; line-height:1.7; }
+.board { display:grid; gap:44px; max-width:1180px; margin:0 auto; }
+.art > h2 { font:700 17px var(--font-display); margin:0 0 4px; } .art > p { margin:0 0 12px; color:var(--ink-3); font-size:13px; line-height:1.6; max-width:900px; }
+.pg { background:#fff; border-radius:14px; box-shadow:0 10px 30px -14px rgba(44,53,34,.3); padding:8px 56px 24px; }
+.fl { padding:48px 0 8px; } .fl + .fl { border-top:1px dashed #EFEFEA; }
+.mock { display:grid; grid-template-columns:2fr 1fr 1fr; gap:12px; margin-top:28px; height:72px; }
+.mock i { border-radius:12px; background:#F3F3EE; } .mock i:first-child { background:#1a1a1a; }
+.hd { display:flex; align-items:center; gap:22px; }
+.t { font-family:var(--font-display); font-weight:700; margin:0; color:var(--ink); letter-spacing:.02em; line-height:1.15; font-size:52px; white-space:nowrap; }
+.tag { font:500 13px var(--font-body); color:var(--ink-3); margin:0 0 6px; }
+svg.num { flex:none; overflow:visible; }
+.v4 .ey { display:flex; align-items:center; gap:10px; margin:0 0 10px; } .v4 .tag { margin:0; }
+</style></head>
+<body>
+<h1>等高线编号 · 收敛版</h1>
+<p class="lead">保留「数字外面一圈圈等高线」的想法，但数字更小、圈更少、颜色更淡、不用荧光绿。从 A 到 D 越来越安静。</p>
+<div class="board" id="b"></div>
+<script>
+const F = [ { n: '01', tag: '打印作品', t: '从一句话，到手里的实物。' }, { n: '02', tag: '核心功能', t: '四大核心功能。' }, { n: '03', tag: '用户案例', t: '社区里的真实打印。' } ];
+const NS = 'http://www.w3.org/2000/svg';
+const el = (n, a = {}) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+// number with `rings` evenly spaced outlines (gap px), drawn by stacking strokes
+function num(n, { size, rings, gap, ringOp, fill, stroke = 'none', sw = 0 }) {
+  const pad = rings * gap + 4, w = size * 1.25 + pad * 2, h = size * .95 + pad * 2;
+  const s = el('svg', { class: 'num', width: w, height: h, viewBox: `0 0 ${w} ${h}` });
+  const tx = a => { const t = el('text', { x: w / 2, y: h / 2 + size * .36, 'text-anchor': 'middle', 'font-family': 'Inter Tight, Inter, sans-serif', 'font-weight': 700, 'font-size': size, 'letter-spacing': -size * .04, 'stroke-linejoin': 'round', ...a }); t.textContent = n; s.appendChild(t); };
+  for (let k = rings; k >= 1; k--) { tx({ fill: 'none', stroke: 'var(--line)', 'stroke-width': k * gap * 2 + 1, opacity: ringOp[k - 1] }); tx({ fill: 'none', stroke: '#fff', 'stroke-width': k * gap * 2 - 1 }); }
+  tx({ fill, stroke, 'stroke-width': sw });
+  return s.outerHTML;
+}
+const V = [
+  ['A · 小一号，两圈', '数字从 96px 缩到 56px，只留两圈线，最外圈更淡；数字本身是细描边、深灰色，不再是绿色。', 'v1',
+    f => `<div class="hd">${num(f.n, { size: 56, rings: 2, gap: 9, ringOp: [.9, .45], fill: 'none', stroke: '#9AA383', sw: 1.2 })}<div><p class="tag">${f.tag}</p><h2 class="t">${f.t}</h2></div></div>`],
+  ['B · 实心数字，一圈', '数字改成实心深色，外面只描一圈暖灰线。像地图上一个带等高线的标号，干净、好认。', 'v2',
+    f => `<div class="hd">${num(f.n, { size: 44, rings: 1, gap: 8, ringOp: [.95], fill: 'var(--ink)' })}<div><p class="tag">${f.tag}</p><h2 class="t">${f.t}</h2></div></div>`],
+  ['C · 淡色实心，两圈细线', '数字是浅灰实心、比标题弱很多，两圈线也很淡，只当一个背景感的标记。', 'v3',
+    f => `<div class="hd">${num(f.n, { size: 48, rings: 2, gap: 7, ringOp: [.8, .4], fill: '#C6CCB8' })}<div><p class="tag">${f.tag}</p><h2 class="t">${f.t}</h2></div></div>`],
+  ['D · 缩成眉标', '编号缩到和眉标一样小（22px），一圈线，放在标题上方那一行。几乎不抢眼，只是一个小细节。', 'v4',
+    f => `<div class="ey">${num(f.n, { size: 20, rings: 1, gap: 5, ringOp: [1], fill: 'var(--ink)' })}<p class="tag">${f.tag}</p></div><h2 class="t">${f.t}</h2>`],
+];
+document.fonts.ready.then(() => {
+  document.getElementById('b').innerHTML = V.map(([t, d, c, h]) => `<section class="art"><h2>${t}</h2><p>${d}</p>
+    <div class="pg ${c}">${F.map(f => `<div class="fl">${h(f)}<div class="mock"><i></i><i></i><i></i></div></div>`).join('')}</div></section>`).join('');
+});
+</script>
+</body></html>

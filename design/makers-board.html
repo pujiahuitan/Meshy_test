@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Makers 草稿</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css">
+<style>
+body { margin: 0; background: #E9E8E2; font-family: var(--font-body); color: var(--ink); padding: 40px 32px 100px; }
+h1 { font: 700 28px var(--font-display); margin: 0 0 6px; } .lead { color: var(--ink-3); margin: 0 0 40px; max-width: 70ch; line-height: 1.6; }
+.board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 64px; max-width: 1240px; margin: 0 auto; } .art { min-width: 0; }
+.art > h2 { font: 700 16px var(--font-display); margin: 0 0 4px; } .art > p { margin: 0 0 14px; color: var(--ink-3); font-size: 13px; line-height: 1.6; max-width: 80ch; }
+.frame { position: relative; border-radius: 28px; overflow: hidden; background: #fff; }
+.ttl { font: 700 clamp(34px, 4vw, 56px)/1.05 var(--font-display); letter-spacing: -.02em; margin: 0; color: var(--ink); }
+.q { font: 500 17px/1.6 var(--font-body); color: var(--ink); margin: 0; }
+.by { font-size: 13px; color: var(--ink-3); margin-top: 10px; } .by b { color: var(--ink); font-weight: 600; }
+T { display: none; }
+
+/* ============ A · 无限展墙 ============ */
+.A { padding: 56px 0 48px; background: #fff; }
+.A .head { display: flex; justify-content: space-between; align-items: end; padding: 0 48px 28px; gap: 24px; }
+.A .head p { margin: 0; color: var(--ink-3); max-width: 32ch; font-size: 14px; line-height: 1.6; }
+.A .row { display: flex; gap: 16px; width: max-content; padding: 8px 0; animation: mq var(--d, 60s) linear infinite; }
+.A .row.r { animation-direction: reverse; }
+.A .rows { display: grid; gap: 8px; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.A .rows:hover .row { animation-play-state: paused; }
+@keyframes mq { to { transform: translateX(-50%); } }
+.A .t { flex: none; width: 210px; height: 210px; border-radius: 18px; overflow: hidden; background: #1d1e1f; transition: transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s; }
+.A .t img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.A .t.w { width: 320px; } .A .t.ph { background: #EEE; }
+.A .t:hover { transform: translateY(-6px) scale(1.03); box-shadow: 0 20px 40px rgba(44,53,34,.22); }
+.A .qc { flex: none; width: 340px; height: 210px; border-radius: 18px; padding: 22px 24px; box-sizing: border-box; background: var(--ink); color: #fff; display: grid; align-content: space-between; }
+.A .qc .q { color: #fff; font-size: 15.5px; } .A .qc .by { color: rgba(255,255,255,.6); margin: 0; } .A .qc .by b { color: var(--lime); }
+.A .qc.l { background: var(--lime); } .A .qc.l .q { color: var(--ink); } .A .qc.l .by { color: var(--olive-600); } .A .qc.l .by b { color: var(--ink); }
+
+/* ============ B · 输入 / 成品 对比 ============ */
+.B { display: grid; grid-template-columns: 340px 1fr; background: var(--paper-2); min-height: 560px; }
+.B .side { padding: 48px 36px; display: grid; align-content: space-between; gap: 24px; }
+.B .tabs { display: grid; gap: 6px; }
+.B .tab { all: unset; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 14px; font: 600 16px var(--font-display); color: var(--ink-3); transition: background .3s, color .3s; }
+.B .tab small { font: 400 12px var(--font-body); }
+.B .tab.on { background: #fff; color: var(--ink); box-shadow: 0 6px 18px rgba(44,53,34,.08); }
+.B .tab .bar { position: relative; height: 2px; width: 48px; background: rgba(44,53,34,.1); border-radius: 2px; overflow: hidden; }
+.B .tab .bar i { position: absolute; inset: 0; background: var(--lime-deep); transform-origin: left; transform: scaleX(0); }
+.B .tab.on .bar i { animation: fill 5s linear forwards; }
+@keyframes fill { to { transform: scaleX(1); } }
+.B .stage { position: relative; overflow: hidden; cursor: ew-resize; background: #111; }
+.B .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .6s; }
+.B .stage .in { clip-path: inset(0 calc(100% - var(--x, 50%)) 0 0); background: #f6f4ef; object-fit: contain; }
+.B .handle { position: absolute; top: 0; bottom: 0; left: var(--x, 50%); width: 2px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+.B .handle::after { content: "⟷"; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 44px; height: 44px; border-radius: 50%; background: var(--lime); display: grid; place-items: center; font: 700 16px var(--font-display); color: var(--ink); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.B .lab { position: absolute; bottom: 18px; padding: 7px 12px; border-radius: 999px; font: 600 12px var(--font-body); background: rgba(255,255,255,.9); color: var(--ink); }
+.B .lab.l { left: 18px; } .B .lab.r { right: 18px; background: var(--ink); color: var(--lime); }
+
+/* ============ C · Maker 故事 横滑 ============ */
+.C { background: var(--ink); color: #fff; padding: 52px 0 40px; }
+.C .head { display: flex; justify-content: space-between; align-items: end; padding: 0 48px 26px; }
+.C .ttl { color: #fff; }
+.C .ctr { font: 600 14px var(--font-mono, monospace); color: rgba(255,255,255,.5); } .C .ctr b { color: var(--lime); }
+.C .track { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 48px 8px; scrollbar-width: none; cursor: grab; }
+.C .track::-webkit-scrollbar { display: none; }
+.C .st { position: relative; flex: none; width: min(78%, 860px); aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; scroll-snap-align: center; }
+.C .st img { position: absolute; inset: -4% -10%; width: 120%; height: 108%; object-fit: cover; transform: translateX(var(--px, 0px)); will-change: transform; }
+.C .st::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,24,16,.86) 0%, rgba(20,24,16,.55) 42%, rgba(20,24,16,0) 70%); }
+.C .st .txt { position: absolute; z-index: 1; left: 36px; bottom: 34px; max-width: 46%; }
+.C .st .q { color: #fff; font: 500 clamp(18px, 1.7vw, 23px)/1.5 var(--font-display); }
+.C .st .by { color: rgba(255,255,255,.65); } .C .st .by b { color: var(--lime); }
+.C .st .tag { position: absolute; z-index: 1; top: 22px; left: 36px; font: 600 12px var(--font-body); padding: 6px 11px; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; backdrop-filter: blur(8px); }
+.C .dots { display: flex; gap: 6px; padding: 22px 48px 0; } .C .dots i { width: 22px; height: 3px; border-radius: 3px; background: rgba(255,255,255,.2); transition: background .3s, width .3s; } .C .dots i.on { background: var(--lime); width: 44px; }
+
+/* ============ D · 倾斜 3D 展墙 ============ */
+.D { height: 620px; background: radial-gradient(120% 90% at 70% 50%, #2a2d27 0%, #121411 70%); perspective: 1400px; }
+.D .wall { position: absolute; left: 30%; top: -55%; width: 1250px; transform-style: preserve-3d; transform: rotateX(38deg) rotateZ(-20deg) rotateY(var(--ry, 0deg)) rotateX(var(--rx, 0deg)); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.D .cols { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+.D .col { display: grid; gap: 18px; animation: up 40s linear infinite; } .D .col:nth-child(2n) { animation-duration: 52s; animation-direction: reverse; }
+@keyframes up { to { transform: translateY(-50%); } }
+.D .tile { border-radius: 16px; overflow: hidden; aspect-ratio: 1; background: #1d1e1f; box-shadow: 0 30px 40px rgba(0,0,0,.35); transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s; transform: translateZ(0); }
+.D .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.D .tile:hover { transform: translateZ(60px) scale(1.06); box-shadow: 0 60px 60px rgba(0,0,0,.5), 0 0 0 2px var(--lime); }
+.D .copy { position: absolute; z-index: 2; left: 48px; top: 50%; transform: translateY(-50%); width: 34%; color: #fff; }
+.D .copy .ttl { color: #fff; }
+.D .copy .qbox { margin-top: 28px; min-height: 150px; }
+.D .copy .q { color: #fff; transition: opacity .5s, transform .5s; } .D .copy .by { color: rgba(255,255,255,.6); } .D .copy .by b { color: var(--lime); }
+.D .copy .q.out { opacity: 0; transform: translateY(8px); }
+.D::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, #121411 0%, rgba(18,20,17,.9) 34%, rgba(18,20,17,0) 56%); }
+</style></head><body>
+<h1>用户案例 · 草稿</h1>
+<p class="lead">素材新增了 Meshy 3D 打印落地页的社区作品（showcase-13~24：彩色马克杯、面具、机器人、小屋、女王…）和输入 → 打印成品对照图。四个方向，都能直接上手交互：A 悬停暂停、B 拖动对比、C 横向拖滑、D 鼠标晃动视角。</p>
+<div class="board">
+
+<!-- A -->
+<section class="art"><h2>A · 无限展墙</h2><p>三行作品反向循环滚动，三条用户评价夹在作品中间，像展会的作品墙。悬停暂停、作品上浮。气场最足、信息最多。</p>
+<div class="frame A">
+  <div class="head"><h3 class="ttl">他们已经在打了。</h3><p>从桌面模型到工作室量产，用户每天都在用 Meshy 出图、出件。</p></div>
+  <div class="rows" id="rowsA"></div>
+</div></section>
+
+<!-- B -->
+<section class="art"><h2>B · 输入 → 成品 对比</h2><p>左边选题材，右边一张大图：拖动中线看"给 Meshy 的图"和"打出来的实物"。不拖时自动来回扫。最能证明"真的能打"。</p>
+<div class="frame B">
+  <div class="side"><h3 class="ttl">他们已经在打了。</h3>
+    <div class="tabs" id="tabsB"></div>
+    <p style="margin:0;font-size:13px;color:var(--ink-3)">拖动图片中线对比</p></div>
+  <div class="stage" id="stageB"><img class="out" alt=""><img class="in" alt=""><span class="handle"></span><span class="lab l">给 Meshy 的图</span><span class="lab r">打印成品</span></div>
+</div></section>
+
+<!-- C -->
+<section class="art"><h2>C · Maker 故事横滑</h2><p>每位用户一整张大图，评价压在图上，下一张露一角。横向拖动 / 滚轮切换，图片有轻微视差。深色底，和前面的白色区块拉开节奏。</p>
+<div class="frame C">
+  <div class="head"><h3 class="ttl">他们已经在打了。</h3><span class="ctr"><b id="ctrC">01</b> / 03</span></div>
+  <div class="track" id="trackC">
+    <article class="st"><img src="../assets/showcase/maker-chad.webp" alt=""><span class="tag">桌面战棋 · 28/32mm</span><div class="txt"><p class="q">“有了 Meshy，我就能在 28mm 或 32mm 尺寸下为自己的角色做出全新设计——从想法到拿到手里，用时少于一天。”</p><p class="by"><b>Chad Hunter</b> · 3D 打印艺术家</p></div></article>
+    <article class="st"><img src="../assets/showcase/maker-thorns.webp" alt=""><span class="tag">TTRPG 工作室</span><div class="txt"><p class="q">“Meshy 现在是我们生产流程的核心：把用户上传的设计转换成 3D 模型，并大幅缩短从概念到定稿的时间。”</p><p class="by"><b>Thorns Tavern</b> · 定制 3D 打印</p></div></article>
+    <article class="st"><img src="../assets/showcase/maker-westedge.webp" alt=""><span class="tag">Polyjet 人偶</span><div class="txt"><p class="q">“生成的模型具备逼真的细节与阴影，使用 Polyjet 系统打印时，效果可媲美最优秀的手工上色人偶。”</p><p class="by"><b>West Edge 3D</b> · 澳大利亚</p></div></article>
+  </div>
+  <div class="dots" id="dotsC"><i class="on"></i><i></i><i></i></div>
+</div></section>
+
+<!-- D -->
+<section class="art"><h2>D · 倾斜 3D 展墙</h2><p>作品铺成一面倾斜的立体墙，一列向上一列向下缓慢流动；鼠标移动时整面墙跟着转一点角度，悬停的作品浮起来、带青柠描边。左边轮播三条评价。最炫。</p>
+<div class="frame D" id="D">
+  <div class="copy"><h3 class="ttl">他们已经<br>在打了。</h3><div class="qbox"><p class="q" id="qD"></p><p class="by" id="byD"></p></div></div>
+  <div class="wall" id="wallD"><div class="cols" id="colsD"></div></div>
+</div></section>
+
+</div>
+<script>
+const TH = 'meshy-webapp-assets/_thumbs/';
+const COLOR = [13,14,15,16,17,18,19,20,21,22,23,24].map(i => TH + 'showcase-' + i + '.webp');
+const CLAY = ['1','2','3','4','5','6','7','8-1','9','10-1','11','12','25'].map(i => TH + 'showcase-' + i + '.webp');
+const PRINTS = ['cat','dragon-print','town-print','villager-print-1','story-2','redhair-lscp','sculpture-landscape','wearables-lscp','phonecase-lscp'].map(n => TH + n + '.webp');
+const QUOTES = [
+  ['“有了 Meshy，我就能在 28mm 或 32mm 尺寸下为自己的角色做出全新设计——从想法到拿到手里，用时少于一天。”', 'Chad Hunter', '3D 打印艺术家'],
+  ['“Meshy 现在是我们生产流程的核心：把用户上传的设计转换成 3D 模型，并大幅缩短从概念到定稿的时间。”', 'Thorns Tavern', 'TTRPG 工作室'],
+  ['“生成的模型具备逼真的细节与阴影，使用 Polyjet 系统打印时，效果可媲美最优秀的手工上色人偶。”', 'West Edge 3D', 'Polyjet 人偶工作室'],
+];
+const img = (s, cls = 't') => `<div class="${cls}"><img src="${s}" alt="" decoding="async"></div>`;
+
+/* A */
+(() => {
+  const q = (i, l) => `<div class="qc${l ? ' l' : ''}"><p class="q">${QUOTES[i][0]}</p><p class="by"><b>${QUOTES[i][1]}</b> · ${QUOTES[i][2]}</p></div>`;
+  const rows = [
+    [...COLOR.slice(0, 4).map(s => img(s)), q(0), ...COLOR.slice(4, 8).map(s => img(s))],
+    [...PRINTS.slice(0, 3).map(s => img(s, 't w ph')), q(1, true), ...PRINTS.slice(3, 6).map(s => img(s, 't w ph'))],
+    [...CLAY.slice(0, 4).map(s => img(s)), q(2), ...COLOR.slice(8).map(s => img(s)), ...CLAY.slice(4, 7).map(s => img(s))],
+  ];
+  document.getElementById('rowsA').innerHTML = rows.map((r, i) => `<div class="row${i === 1 ? ' r' : ''}" style="--d:${[70, 80, 64][i]}s">${r.join('')}${r.join('')}</div>`).join('');
+})();
+
+/* B */
+(() => {
+  const SETS = [
+    ['角色手办', 'red-hair-promt', 'redhair-lscp'], ['石膏雕塑', 'sculpture-prompt', 'sculpture-landscape'],
+    ['可穿戴', 'wearables-prompt', 'wearables-lscp'], ['手机壳', 'phone-case-input', 'phonecase-lscp']];
+  const tabs = document.getElementById('tabsB'), st = document.getElementById('stageB');
+  const inp = st.querySelector('.in'), out = st.querySelector('.out');
+  tabs.innerHTML = SETS.map((s, i) => `<button class="tab" data-i="${i}">${s[0]}<span class="bar"><i></i></span></button>`).join('');
+  let cur = -1, timer, dragging = false, idle = true, t0 = performance.now();
+  function go(i) {
+    cur = i; [...tabs.children].forEach((b, k) => { b.classList.remove('on'); if (k === i) { void b.offsetWidth; b.classList.add('on'); } });
+    inp.src = TH + SETS[i][1] + '.webp'; out.src = TH + SETS[i][2] + '.webp';
+    clearTimeout(timer); timer = setTimeout(() => go((cur + 1) % SETS.length), 5000);
+  }
+  tabs.onclick = e => { const b = e.target.closest('.tab'); if (b) go(+b.dataset.i); };
+  const set = x => { const r = st.getBoundingClientRect(); st.style.setProperty('--x', Math.max(4, Math.min(96, (x - r.left) / r.width * 100)) + '%'); };
+  st.addEventListener('pointermove', e => { idle = false; set(e.clientX); clearTimeout(timer); });
+  st.addEventListener('pointerleave', () => { idle = true; t0 = performance.now(); timer = setTimeout(() => go((cur + 1) % SETS.length), 3000); });
+  (function sweep(now) { if (idle) st.style.setProperty('--x', (50 + 28 * Math.sin((now - t0) / 1400)) + '%'); requestAnimationFrame(sweep); })(performance.now());
+  go(0);
+})();
+
+/* C */
+(() => {
+  const tr = document.getElementById('trackC'), ctr = document.getElementById('ctrC'), dots = [...document.querySelectorAll('#dotsC i')];
+  const cards = [...tr.children];
+  const upd = () => {
+    const mid = tr.scrollLeft + tr.clientWidth / 2; let best = 0, bd = 1e9;
+    cards.forEach((c, i) => { const cm = c.offsetLeft + c.offsetWidth / 2, d = cm - mid; c.querySelector('img').style.setProperty('--px', (-d * 0.12).toFixed(1) + 'px'); if (Math.abs(d) < bd) { bd = Math.abs(d); best = i; } });
+    ctr.textContent = String(best + 1).padStart(2, '0'); dots.forEach((d, i) => d.classList.toggle('on', i === best));
+  };
+  tr.addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true }); upd();
+  let down = false, sx = 0, sl = 0;
+  tr.addEventListener('pointerdown', e => { down = true; sx = e.clientX; sl = tr.scrollLeft; tr.style.scrollSnapType = 'none'; tr.setPointerCapture(e.pointerId); });
+  tr.addEventListener('pointermove', e => { if (down) tr.scrollLeft = sl - (e.clientX - sx); });
+  tr.addEventListener('pointerup', () => { down = false; tr.style.scrollSnapType = ''; });
+  tr.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { tr.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+})();
+
+/* D */
+(() => {
+  const all = [...COLOR, ...CLAY.slice(0, 8), ...PRINTS.slice(0, 4)];
+  const cols = [0, 1, 2, 3, 4].map(c => all.filter((_, i) => i % 5 === c));
+  document.getElementById('colsD').innerHTML = cols.map(c => `<div class="col">${[...c, ...c].map(s => img(s, 'tile')).join('')}</div>`).join('');
+  const D = document.getElementById('D'), wall = document.getElementById('wallD');
+  D.addEventListener('pointermove', e => { const r = D.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; wall.style.setProperty('--ry', (x * 10).toFixed(2) + 'deg'); wall.style.setProperty('--rx', (-y * 8).toFixed(2) + 'deg'); });
+  D.addEventListener('pointerleave', () => { wall.style.setProperty('--ry', '0deg'); wall.style.setProperty('--rx', '0deg'); });
+  const q = document.getElementById('qD'), by = document.getElementById('byD'); let i = 0;
+  const show = () => { q.textContent = QUOTES[i][0]; by.innerHTML = `<b>${QUOTES[i][1]}</b> · ${QUOTES[i][2]}`; };
+  show(); setInterval(() => { q.classList.add('out'); setTimeout(() => { i = (i + 1) % 3; show(); q.classList.remove('out'); }, 500); }, 5200);
+})();
+</script>
+</body></html>

@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电梯导航 · 草稿 2</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #F5F5F2; color: var(--ink); font-family: var(--font-body); }
+  header.board { max-width: 1280px; margin: 0 auto; padding: 48px 32px 8px; }
+  header.board h1 { font: 700 34px/1.15 var(--font-display); margin: 0 0 8px; color: var(--olive-700); }
+  header.board p { margin: 0; color: var(--ink-3); font-size: 15px; line-height: 1.6; max-width: 760px; }
+  .grid { max-width: 1280px; margin: 0 auto; padding: 24px 32px 80px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+  .card h2 { font: 600 18px/1.3 var(--font-display); margin: 0 0 4px; }
+  .card .note { margin: 0 0 12px; color: var(--ink-3); font-size: 13px; line-height: 1.55; }
+
+  /* a mini page: its own scroll, its own floors */
+  .stage { position: relative; height: 460px; border-radius: 22px; background: #fff; overflow: hidden; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 18px 40px -24px rgba(39,51,18,.25); }
+  .scroller { position: absolute; inset: 0; overflow-y: auto; scroll-behavior: smooth; scrollbar-width: none; }
+  .scroller::-webkit-scrollbar { display: none; }
+  .floor { min-height: 300px; padding: 48px 120px 48px 48px; border-bottom: 1px dashed #ECECE7; }
+  .floor .n { font: 700 13px var(--font-mono); color: var(--olive-500); letter-spacing: .08em; }
+  .floor h3 { margin: 8px 0 14px; font: 700 30px/1.15 var(--font-display); color: var(--olive-700); }
+  .floor .ph { height: 120px; border-radius: 14px; background: #F5F5F2; }
+  .floor.dark { background: var(--plate); } .floor.dark h3 { color: #fff; } .floor.dark .ph { background: #3A3936; }
+  .stage .hint { position: absolute; left: 16px; bottom: 12px; font: 500 11px var(--font-mono); color: var(--ink-3); letter-spacing: .06em; pointer-events: none; }
+
+  /* ---------- A · 电梯按钮面板 ---------- */
+  .A { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); display: grid; gap: 8px; padding: 10px; border-radius: 999px; background: rgba(255,255,255,.86); backdrop-filter: blur(10px); box-shadow: 0 10px 30px -14px rgba(39,51,18,.35), inset 0 0 0 1px #ECECE7; }
+  .A button { position: relative; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid #DCD8CC; background: #fff; font: 600 13px var(--font-mono); color: var(--ink-2); cursor: pointer; transition: all .35s cubic-bezier(.16,1,.3,1); }
+  .A button:hover { border-color: var(--olive-500); }
+  .A button.on { background: var(--lime); border-color: var(--lime-deep); color: var(--ink); box-shadow: 0 0 0 4px rgba(201,245,74,.35), 0 0 18px rgba(201,245,74,.9); }
+  .A button::after { content: attr(data-name); position: absolute; right: 50px; top: 50%; transform: translate(6px,-50%); white-space: nowrap; padding: 6px 10px; border-radius: 999px; background: var(--plate); color: #fff; font: 500 12px var(--font-body); opacity: 0; pointer-events: none; transition: .25s; }
+  .A button:hover::after, .A button.on::after { opacity: 1; transform: translate(0,-50%); }
+  .A button.on::after { background: var(--ink); }
+
+  /* ---------- B · 楼层显示屏 ---------- */
+  .B { position: absolute; right: 20px; bottom: 20px; }
+  .B .scr { display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 12px; border-radius: 16px; background: var(--plate); color: #fff; cursor: pointer; box-shadow: 0 14px 30px -14px rgba(0,0,0,.5); border: 0; font: inherit; }
+  .B .num { position: relative; width: 52px; height: 40px; overflow: hidden; font: 700 32px/40px var(--font-mono); color: var(--lime); text-shadow: 0 0 10px rgba(201,245,74,.6); text-align: center; }
+  .B .num span { position: absolute; inset: 0; transition: transform .5s cubic-bezier(.16,1,.3,1), opacity .5s; }
+  .B .arr { width: 14px; font-size: 12px; color: var(--lime); opacity: .9; transition: transform .3s; }
+  .B .lbl { display: grid; text-align: left; } .B .lbl b { font: 600 14px var(--font-display); } .B .lbl i { font: 500 10px var(--font-mono); font-style: normal; letter-spacing: .1em; color: #9C9A93; }
+  .B .menu { position: absolute; right: 0; bottom: calc(100% + 10px); width: 220px; padding: 8px; border-radius: 16px; background: #fff; box-shadow: 0 20px 40px -18px rgba(39,51,18,.45), inset 0 0 0 1px #ECECE7; display: grid; gap: 2px; transform-origin: 100% 100%; transform: scale(.92); opacity: 0; pointer-events: none; transition: .3s cubic-bezier(.16,1,.3,1); }
+  .B.open .menu { transform: none; opacity: 1; pointer-events: auto; }
+  .B .menu a { display: flex; gap: 12px; padding: 9px 10px; border-radius: 10px; color: var(--ink-2); text-decoration: none; font-size: 14px; cursor: pointer; }
+  .B .menu a i { font: 600 12px var(--font-mono); font-style: normal; color: var(--ink-3); width: 20px; }
+  .B .menu a:hover { background: #F5F5F2; } .B .menu a.on { background: var(--lime-soft); color: var(--ink); } .B .menu a.on i { color: var(--olive-600); }
+
+  /* ---------- C · 电梯井 + 轿厢 ---------- */
+  .C { position: absolute; right: 26px; top: 40px; bottom: 40px; width: 64px; }
+  .C .shaft { position: absolute; right: 9px; top: 0; bottom: 0; width: 2px; background: repeating-linear-gradient(#DCD8CC 0 4px, transparent 4px 8px); }
+  .C a { position: absolute; right: 0; transform: translateY(-50%); display: flex; align-items: center; gap: 8px; font: 600 11px var(--font-mono); color: var(--ink-3); text-decoration: none; cursor: pointer; transition: color .3s; }
+  .C a::after { content: ""; width: 8px; height: 2px; background: #C9C1AC; margin-right: 6px; }
+  .C a.on { color: var(--olive-700); }
+  .C .car { position: absolute; right: 1px; width: 18px; height: 28px; margin-top: -14px; border-radius: 6px; background: var(--lime); box-shadow: 0 0 0 3px #fff, 0 6px 14px -4px rgba(39,51,18,.45); pointer-events: none; }
+  .C .car::before, .C .car::after { content: ""; position: absolute; top: 5px; bottom: 5px; width: 1.5px; background: var(--ink); opacity: .55; }
+  .C .car::before { left: 6px; } .C .car::after { right: 6px; }
+  .C .tag { position: absolute; right: 30px; margin-top: -13px; padding: 5px 10px; border-radius: 999px; background: var(--ink); color: #fff; font: 500 12px var(--font-body); white-space: nowrap; pointer-events: none; transition: opacity .3s; }
+
+  /* ---------- D · 描边数字楼层（接站点的 01–05 数字） ---------- */
+  .D { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); display: grid; gap: 2px; justify-items: end; }
+  .D a { display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none; }
+  .D svg { width: 46px; height: 34px; overflow: visible; }
+  .D text { font: 800 30px var(--font-display); fill: transparent; stroke: #C9C1AC; stroke-width: 1.1px; paint-order: stroke; transition: all .5s cubic-bezier(.16,1,.3,1); }
+  .D a span { font: 600 12px var(--font-body); color: var(--olive-700); opacity: 0; transform: translateX(6px); transition: .35s; white-space: nowrap; }
+  .D a:hover text { stroke: var(--olive-500); }
+  .D a.on text { fill: url(#gD); stroke: transparent; }
+  .D a.on span, .D a:hover span { opacity: 1; transform: none; }
+
+  /* ---------- E · 门缝开合（切换楼层时的过渡） ---------- */
+  .E { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); display: grid; gap: 6px; }
+  .E a { width: 34px; height: 26px; display: grid; place-items: center; border-radius: 8px; font: 600 12px var(--font-mono); color: var(--ink-3); cursor: pointer; transition: .3s; }
+  .E a:hover { background: #F5F5F2; } .E a.on { background: var(--ink); color: var(--lime); }
+  .stage .doors { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+  .stage .doors i { position: absolute; top: 0; bottom: 0; width: 50%; background: #F5F5F2; transition: transform .45s cubic-bezier(.7,0,.3,1); }
+  .stage .doors i:first-child { left: 0; transform: translateX(-101%); border-right: 1px solid #DCD8CC; }
+  .stage .doors i:last-child { right: 0; transform: translateX(101%); border-left: 1px solid #DCD8CC; }
+  .stage.closing .doors i { transform: none; }
+  .stage .doors b { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); font: 700 46px var(--font-mono); color: var(--olive-500); opacity: 0; transition: opacity .2s; z-index: 1; }
+  .stage.closing .doors b { opacity: 1; transition-delay: .3s; }
+
+  /* ---------- F · 手机：底部电梯键 ---------- */
+  .stage.phone { width: 300px; height: 520px; margin: 0 auto; border-radius: 34px; box-shadow: 0 0 0 8px #2A2927, 0 24px 50px -24px rgba(0,0,0,.5); }
+  .stage.phone .floor { padding: 40px 24px; min-height: 360px; } .stage.phone .floor h3 { font-size: 24px; }
+  .F { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; background: var(--plate); box-shadow: 0 14px 30px -12px rgba(0,0,0,.6); }
+  .F button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: #3A3936; color: #fff; font-size: 13px; cursor: pointer; }
+  .F button:active { background: var(--lime); color: var(--ink); }
+  .F .cur { min-width: 118px; padding: 0 10px; text-align: center; color: #fff; display: grid; }
+  .F .cur b { font: 700 14px var(--font-mono); color: var(--lime); } .F .cur span { font: 500 11px var(--font-body); color: #B8B6AE; }
+
+  /* ---------- 左侧刻度系列 (G–L) ---------- */
+  .stage.left .floor { padding: 48px 48px 48px 190px; }
+  .stage.left .hint { left: auto; right: 16px; }
+  .tick-ease { transition: width .36s cubic-bezier(.16,1,.3,1), background .26s, color .26s, font-size .26s; }
+
+  /* G · 现在网站里那版（参考） */
+  .G { position: absolute; left: 26px; top: 50%; transform: translateY(-50%); display: grid; gap: 4px; }
+  .G a { position: relative; display: flex; align-items: center; height: 28px; padding-left: 54px; font: 400 12.5px/1 var(--font-body); color: rgba(44,53,34,.4); white-space: nowrap; cursor: pointer; transition: color .26s, font-size .26s; }
+  .G a::before { content: ""; position: absolute; left: 0; top: 50%; margin-top: -1px; width: 16px; height: 2px; border-radius: 2px; background: rgba(44,53,34,.2); transition: width .36s cubic-bezier(.16,1,.3,1), background .26s; }
+  .G a.past { color: rgba(44,53,34,.55); } .G a.past::before { background: rgba(44,53,34,.42); }
+  .G a.on { color: var(--ink); font-size: 14px; font-weight: 600; } .G a.on::before { width: 38px; background: var(--olive-500); }
+
+  /* H · 尺子：细刻度 + 楼层大刻度 + 连续移动的指针 */
+  .H { position: absolute; left: 26px; top: 34px; bottom: 34px; width: 150px; }
+  .H .rule { position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: repeating-linear-gradient(to bottom, rgba(44,53,34,.16) 0 1px, transparent 1px 7px); }
+  .H a { position: absolute; left: 0; transform: translateY(-50%); display: flex; align-items: center; gap: 10px; font: 600 10px var(--font-mono); color: rgba(44,53,34,.35); cursor: pointer; text-decoration: none; }
+  .H a::before { content: ""; width: 20px; height: 1.5px; background: rgba(44,53,34,.35); }
+  .H a span { font: 500 12px var(--font-body); color: var(--ink); opacity: 0; transform: translateX(-4px); transition: .3s; }
+  .H a.on { color: var(--olive-600); } .H a.on span, .H a:hover span { opacity: 1; transform: none; }
+  .H .needle { position: absolute; left: -6px; width: 34px; height: 2px; margin-top: -1px; background: var(--olive-500); border-radius: 2px; pointer-events: none; }
+  .H .needle::before { content: ""; position: absolute; left: -2px; top: -4px; border: 5px solid transparent; border-left: 6px solid var(--olive-500); border-right: 0; }
+
+  /* I · 刻度 + 当前楼层大号描边数字 */
+  .I { position: absolute; left: 26px; top: 50%; transform: translateY(-50%); display: grid; grid-template-columns: auto auto; align-items: center; gap: 18px; }
+  .I .big { width: 92px; height: 72px; overflow: hidden; position: relative; }
+  .I .big svg { position: absolute; inset: 0; width: 92px; height: 72px; overflow: visible; transition: transform .55s cubic-bezier(.16,1,.3,1), opacity .4s; }
+  .I .big text { font: 800 64px var(--font-display); fill: url(#gD); }
+  .I .ticks { display: grid; gap: 9px; }
+  .I .ticks a { display: block; width: 12px; height: 2px; border-radius: 2px; background: rgba(44,53,34,.2); cursor: pointer; transition: width .36s cubic-bezier(.16,1,.3,1), background .26s; }
+  .I .ticks a.past { background: rgba(44,53,34,.42); } .I .ticks a.on { width: 30px; background: var(--olive-500); }
+  .I .name { grid-column: 1 / -1; margin-top: -8px; font: 600 13px var(--font-body); color: var(--ink); }
+
+  /* J · 竖向进度线：已走过的一段变绿 */
+  .J { position: absolute; left: 30px; top: 50%; transform: translateY(-50%); display: grid; gap: 18px; padding-left: 18px; }
+  .J .track, .J .fill { position: absolute; left: 0; top: 6px; width: 2px; border-radius: 2px; }
+  .J .track { bottom: 6px; background: rgba(44,53,34,.12); }
+  .J .fill { background: var(--olive-500); height: 0; transition: height .2s linear; }
+  .J a { position: relative; font: 400 12.5px/1 var(--font-body); color: rgba(44,53,34,.4); cursor: pointer; white-space: nowrap; transition: color .26s; }
+  .J a::before { content: ""; position: absolute; left: -22px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px rgba(44,53,34,.25); transition: .3s; }
+  .J a.past { color: rgba(44,53,34,.6); } .J a.past::before { box-shadow: inset 0 0 0 1.5px var(--olive-500); }
+  .J a.on { color: var(--ink); font-weight: 600; } .J a.on::before { background: var(--lime); box-shadow: inset 0 0 0 1.5px var(--olive-600), 0 0 0 4px rgba(201,245,74,.35); }
+
+  /* K · 平时只有刻度，鼠标靠近展开成带名字的面板 */
+  .K { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); padding: 12px 14px 12px 10px; border-radius: 16px; transition: background .3s, box-shadow .3s; }
+  .K a { display: flex; align-items: center; gap: 12px; height: 26px; font: 400 12.5px/1 var(--font-body); color: transparent; white-space: nowrap; cursor: pointer; transition: color .26s; }
+  .K a::before { content: ""; width: 14px; height: 2px; border-radius: 2px; background: rgba(44,53,34,.22); transition: width .36s cubic-bezier(.16,1,.3,1), background .26s; flex: none; }
+  .K a i { font: 600 10px var(--font-mono); font-style: normal; color: transparent; width: 16px; }
+  .K a.on::before { width: 28px; background: var(--olive-500); }
+  .K:hover { background: rgba(255,255,255,.92); box-shadow: 0 16px 36px -18px rgba(39,51,18,.4), inset 0 0 0 1px #ECECE7; backdrop-filter: blur(8px); }
+  .K:hover a { color: var(--ink-3); } .K:hover a i { color: rgba(44,53,34,.35); }
+  .K:hover a.on { color: var(--ink); font-weight: 600; } .K:hover a.on i { color: var(--olive-600); }
+  .K:hover a:hover { color: var(--ink); }
+
+  /* L · 刻度走在左边缘，像墙上的楼层标尺 */
+  .L { position: absolute; left: 0; top: 0; bottom: 0; width: 64px; border-right: 1px solid #ECECE7; background: linear-gradient(90deg, #FAFAF7, #fff); }
+  .L a { position: absolute; left: 0; right: 0; transform: translateY(-50%); display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding-right: 0; font: 600 11px var(--font-mono); color: rgba(44,53,34,.32); cursor: pointer; transition: color .3s; }
+  .L a::after { content: ""; width: 10px; height: 1.5px; background: rgba(44,53,34,.25); transition: width .36s cubic-bezier(.16,1,.3,1), background .26s; }
+  .L a.on { color: var(--olive-700); } .L a.on::after { width: 20px; background: var(--olive-500); }
+  .L .minor { position: absolute; right: 0; width: 5px; height: 1px; background: rgba(44,53,34,.14); }
+  .L .flag { position: absolute; left: 72px; margin-top: -12px; padding: 5px 10px; border-radius: 0 999px 999px 0; background: var(--ink); color: #fff; font: 500 12px var(--font-body); white-space: nowrap; pointer-events: none; transition: top .45s cubic-bezier(.16,1,.3,1); }
+  .stage.left-L .floor { padding-left: 130px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gD" x1="0" x2="1"><stop offset="0" stop-color="#7DAA1C"/><stop offset=".45" stop-color="#5A7E16"/><stop offset="1" stop-color="#3E5414"/></linearGradient></defs></svg>
+
+<header class="board">
+  <h1>电梯导航 · 草稿 2</h1>
+  <p>每个框是一个小页面，可以滚动，也可以点导航跳楼层。上面是左侧刻度系列（G–L），下面是右侧 / 其他（A–F）。楼层跟现在网站一致：01–05 是内容楼层，后面是展会信息和预约讲解。只是草稿，还没有放进网站。</p>
+</header>
+
+<div class="grid">
+  <section class="card" style="grid-column:1/-1"><h2 style="font-size:20px;margin-top:4px">左侧刻度系列</h2><p class="note">G 是之前做过、现在网站里藏着的那版；H–L 在它的基础上往“电梯”方向再推。</p></section>
+
+  <section class="card"><h2>G · 之前那版（参考）</h2><p class="note">左边短横线 + 楼层名，当前那道变长变绿、名字加粗；走过的稍深。网站里现在就是这套，只是没打开。</p>
+    <div class="stage left" data-v="G"><div class="scroller"></div><nav class="G"></nav><span class="hint">滚动或点击</span></div></section>
+
+  <section class="card"><h2>H · 尺子 + 指针</h2><p class="note">左边一把细刻度尺，楼层是长刻度，绿色指针跟着滚动连续移动（不是一层一层跳）。只有当前层显示名字。</p>
+    <div class="stage left" data-v="H"><div class="scroller"></div><nav class="H"><div class="rule"></div><div class="needle"></div></nav><span class="hint">滚动看指针</span></div></section>
+
+  <section class="card"><h2>I · 刻度 + 大号楼层数</h2><p class="note">刻度旁边放一个大号楼层数（标题同款渐变），换层时数字上下滚动，下面一行楼层名。电梯感最强的一版刻度。</p>
+    <div class="stage left" data-v="I"><div class="scroller"></div><nav class="I"><div class="big"></div><div class="ticks"></div><div class="name"></div></nav><span class="hint">滚动看数字翻动</span></div></section>
+
+  <section class="card"><h2>J · 进度线</h2><p class="note">一根竖线连着每层的小圆点，已经走过的一段线变绿、圆点描绿，当前层亮柠檬绿。能看出“走到哪了、还剩多少”。</p>
+    <div class="stage left" data-v="J"><div class="scroller"></div><nav class="J"><i class="track"></i><i class="fill"></i></nav><span class="hint">滚动看进度</span></div></section>
+
+  <section class="card"><h2>K · 平时只是刻度，靠近才展开</h2><p class="note">平时只有几道短刻度，几乎看不到；鼠标移过去展开成白色小面板，带编号和楼层名。最不打扰阅读。</p>
+    <div class="stage left" data-v="K"><div class="scroller"></div><nav class="K"></nav><span class="hint">鼠标移到左边</span></div></section>
+
+  <section class="card"><h2>L · 墙边楼层标尺</h2><p class="note">刻度贴着页面左边缘，像电梯井墙上的楼层标尺，中间夹着细小刻度；当前层旁边伸出一面深色小旗写楼层名，跟着滑动。</p>
+    <div class="stage left left-L" data-v="L"><div class="scroller"></div><nav class="L"><div class="flag"></div></nav><span class="hint">滚动看小旗</span></div></section>
+
+  <section class="card" style="grid-column:1/-1"><h2 style="font-size:20px;margin-top:12px">右侧 / 其他</h2></section>
+  <section class="card"><h2>A · 电梯按钮面板</h2><p class="note">右侧一排圆形楼层键，当前楼层像电梯按钮一样亮起柠檬绿，旁边显示楼层名。最像真实电梯。</p>
+    <div class="stage" data-v="A"><div class="scroller"></div><nav class="A"></nav><span class="hint">滚动或点击 →</span></div></section>
+
+  <section class="card"><h2>B · 楼层显示屏</h2><p class="note">右下角一块深色小屏，像电梯门口的楼层显示：数字翻动 + ▲▼ 方向。点开是楼层列表。最省地方。</p>
+    <div class="stage" data-v="B"><div class="scroller"></div><div class="B"><div class="menu"></div><button class="scr" type="button"><span class="num"><span>01</span></span><span class="arr">▲</span><span class="lbl"><i>FLOOR</i><b>整体流程</b></span></button></div><span class="hint">点右下角屏幕</span></div></section>
+
+  <section class="card"><h2>C · 电梯井 + 轿厢</h2><p class="note">右侧一条虚线电梯井，柠檬绿小轿厢跟着滚动上下走，停在哪层就亮哪层的名字。能看出“在整栋楼的哪里”。</p>
+    <div class="stage" data-v="C"><div class="scroller"></div><nav class="C"><div class="shaft"></div><div class="car"></div><div class="tag"></div></nav><span class="hint">滚动看轿厢移动</span></div></section>
+
+  <section class="card"><h2>D · 描边数字楼层</h2><p class="note">直接用网站里 01–05 的描边大数字做楼层键，当前层填上标题同款绿色渐变，悬停出现名字。和页面标题最统一。</p>
+    <div class="stage" data-v="D"><div class="scroller"></div><nav class="D"></nav><span class="hint">悬停看名字</span></div></section>
+
+  <section class="card"><h2>E · 点击时电梯门开合</h2><p class="note">楼层键很简单；点击跳层时两扇“门”合上、显示目标楼层号、再打开到新楼层。有趣但只适合点击跳转，滚动时不触发。</p>
+    <div class="stage" data-v="E"><div class="scroller"></div><div class="doors"><i></i><i></i><b>01</b></div><nav class="E"></nav><span class="hint">点右侧数字</span></div></section>
+
+  <section class="card"><h2>F · 手机：底部电梯键</h2><p class="note">手机上放底部胶囊：▲ / ▼ 上下一层，中间显示当前楼层。可以和 A–E 任意一个桌面方案搭配。</p>
+    <div class="stage phone" data-v="F"><div class="scroller"></div><div class="F"><button type="button" data-d="-1" aria-label="上一层">▲</button><div class="cur"><b>01</b><span>整体流程</span></div><button type="button" data-d="1" aria-label="下一层">▼</button></div></div></section>
+</div>
+
+<script>
+const FLOORS = [
+  ['01', '整体流程', '从一句话，到手里的实物。'],
+  ['02', '核心功能', '四大核心功能。'],
+  ['03', '用户案例', '社区里的真实打印。'],
+  ['04', '切片软件', '一键发送到你的切片软件。'],
+  ['05', '在线体验', '用一句话拆一个模型。', 'dark'],
+  ['06', '展会信息', '四大核心功能，3 月在 B10 等你来试。'],
+  ['07', '预约讲解', '三月，上海，B10 见。'],
+];
+document.querySelectorAll('.stage').forEach(stage => {
+  const v = stage.dataset.v, sc = stage.querySelector('.scroller');
+  sc.innerHTML = FLOORS.map(([n, name, h, cls]) => `<section class="floor ${cls || ''}"><div class="n">${n} · ${name}</div><h3>${h}</h3><div class="ph"></div></section>`).join('');
+  const secs = [...sc.querySelectorAll('.floor')];
+  const go = i => sc.scrollTo({ top: secs[i].offsetTop, behavior: 'smooth' });
+  let cur = -1, last = 0;
+  const links = [];
+
+  if (v === 'A') { const nav = stage.querySelector('.A'); FLOORS.forEach(([n, name], i) => { const b = document.createElement('button'); b.textContent = n; b.dataset.name = name; b.onclick = () => go(i); nav.append(b); links.push(b); }); }
+  if (v === 'B') {
+    const box = stage.querySelector('.B'), menu = box.querySelector('.menu');
+    FLOORS.forEach(([n, name], i) => { const a = document.createElement('a'); a.innerHTML = `<i>${n}</i>${name}`; a.onclick = () => { go(i); box.classList.remove('open'); }; menu.append(a); links.push(a); });
+    box.querySelector('.scr').onclick = () => box.classList.toggle('open');
+  }
+  if (v === 'C') { const nav = stage.querySelector('.C'); FLOORS.forEach(([n], i) => { const a = document.createElement('a'); a.textContent = n; a.style.top = (i / (FLOORS.length - 1) * 100) + '%'; a.onclick = () => go(i); nav.append(a); links.push(a); }); }
+  if (v === 'D') { const nav = stage.querySelector('.D'); FLOORS.forEach(([n, name], i) => { const a = document.createElement('a'); a.innerHTML = `<span>${name}</span><svg viewBox="0 0 46 34"><text x="46" y="28" text-anchor="end">${n}</text></svg>`; a.onclick = () => go(i); nav.append(a); links.push(a); }); }
+  if (v === 'E') {
+    const nav = stage.querySelector('.E'), num = stage.querySelector('.doors b');
+    FLOORS.forEach(([n], i) => { const a = document.createElement('a'); a.textContent = n; a.onclick = () => {
+      if (stage.classList.contains('closing')) return;
+      num.textContent = n; stage.classList.add('closing');
+      setTimeout(() => { sc.style.scrollBehavior = 'auto'; sc.scrollTop = secs[i].offsetTop; sc.style.scrollBehavior = ''; }, 520);
+      setTimeout(() => stage.classList.remove('closing'), 900);
+    }; nav.append(a); links.push(a); });
+  }
+  const mk = (sel, html, i, tag = 'a') => { const a = document.createElement(tag); a.innerHTML = html; a.onclick = () => go(i); stage.querySelector(sel).append(a); links.push(a); return a; };
+  if (v === 'G') FLOORS.forEach(([n, name], i) => mk('.G', name, i));
+  if (v === 'H') FLOORS.forEach(([n, name], i) => { const a = mk('.H', n + '<span>' + name + '</span>', i); a.style.top = (i / (FLOORS.length - 1) * 100) + '%'; });
+  if (v === 'I') FLOORS.forEach(([n], i) => mk('.I .ticks', '', i));
+  if (v === 'J') FLOORS.forEach(([n, name], i) => mk('.J', name, i));
+  if (v === 'K') FLOORS.forEach(([n, name], i) => mk('.K', '<i>' + n + '</i>' + name, i));
+  if (v === 'L') {
+    const nav = stage.querySelector('.L');
+    for (let k = 0; k <= (FLOORS.length - 1) * 5; k++) if (k % 5) { const m = document.createElement('i'); m.className = 'minor'; m.style.top = (8 + k / ((FLOORS.length - 1) * 5) * 84) + '%'; nav.append(m); }
+    FLOORS.forEach(([n], i) => { const a = mk('.L', n, i); a.style.top = (8 + i / (FLOORS.length - 1) * 84) + '%'; });
+  }
+  if (v === 'F') stage.querySelectorAll('.F button').forEach(b => b.onclick = () => go(Math.max(0, Math.min(FLOORS.length - 1, cur + +b.dataset.d))));
+
+  function update() {
+    const y = sc.scrollTop, dir = y >= last ? 1 : -1; last = y;
+    let i = 0; secs.forEach((s, k) => { if (s.offsetTop - sc.clientHeight * .4 <= y) i = k; });
+    if (v === 'C') {
+      // the car moves continuously, not floor by floor
+      const max = sc.scrollHeight - sc.clientHeight, p = max ? y / max : 0, nav = stage.querySelector('.C');
+      const car = nav.querySelector('.car'), tag = nav.querySelector('.tag');
+      car.style.top = tag.style.top = (p * 100) + '%';
+      tag.textContent = FLOORS[i][1];
+    }
+    if (v === 'H' || v === 'J') {
+      const max = sc.scrollHeight - sc.clientHeight, p = max ? y / max : 0;
+      if (v === 'H') stage.querySelector('.H .needle').style.top = (p * 100) + '%';
+      if (v === 'J') { const t = links[0], b = links[links.length - 1]; stage.querySelector('.J .fill').style.height = (t.offsetTop + (b.offsetTop - t.offsetTop) * p) + 'px'; }
+    }
+    if (i === cur) return;
+    const prev = cur; cur = i;
+    links.forEach((l, k) => { l.classList.toggle('on', k === i); l.classList.toggle('past', k < i); });
+    if (v === 'I') {
+      const box = stage.querySelector('.I .big'), old = box.firstElementChild, up = i > prev;
+      const nu = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); nu.setAttribute('viewBox', '0 0 92 72');
+      nu.innerHTML = '<text x="0" y="62">' + FLOORS[i][0] + '</text>'; nu.style.transform = 'translateY(' + (up ? 100 : -100) + '%)'; box.append(nu);
+      requestAnimationFrame(() => requestAnimationFrame(() => { nu.style.transform = 'none'; if (old) { old.style.transform = 'translateY(' + (up ? -100 : 100) + '%)'; old.style.opacity = 0; } }));
+      if (old) setTimeout(() => old.remove(), 600);
+      stage.querySelector('.I .name').textContent = FLOORS[i][1];
+    }
+    if (v === 'L') { const fl = stage.querySelector('.L .flag'); fl.textContent = FLOORS[i][1]; fl.style.top = links[i].style.top; }
+    if (v === 'B') {
+      const num = stage.querySelector('.B .num'), old = num.firstElementChild, nu = document.createElement('span'), up = i > prev;
+      nu.textContent = FLOORS[i][0]; nu.style.transform = `translateY(${up ? 100 : -100}%)`; num.append(nu);
+      requestAnimationFrame(() => { nu.style.transform = 'none'; old.style.transform = `translateY(${up ? -100 : 100}%)`; old.style.opacity = 0; });
+      setTimeout(() => old.remove(), 520);
+      stage.querySelector('.B .arr').textContent = up ? '▲' : '▼';
+      stage.querySelector('.B .lbl b').textContent = FLOORS[i][1];
+    }
+    if (v === 'F') { stage.querySelector('.F .cur b').textContent = FLOORS[i][0]; stage.querySelector('.F .cur span').textContent = FLOORS[i][1]; }
+  }
+  sc.addEventListener('scroll', update, { passive: true }); update();
+});
+</script>
+</body>
+</html>

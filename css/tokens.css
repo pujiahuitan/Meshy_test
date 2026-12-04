@@ -15,19 +15,19 @@
   --contour:      #DCD8CC;   /* topographic line motif */
 
   /* ---------- Color · Ink (olive family) ---------- */
-  --ink:          #2C3522;   /* primary text, deep olive-black */
-  --ink-2:        #4E5744;   /* body text */
+  --ink:          #273312;   /* primary text, deep olive-black */
+  --ink-2:        #485433;   /* body text */
   --ink-3:        #858B7B;   /* captions, meta */
-  --olive-700:    #455033;   /* headline bottom, "Print out." */
-  --olive-600:    #5B7A35;
-  --olive-500:    #74A040;   /* headline top, "One sentence in." */
+  --olive-700:    #3E5414;   /* headline bottom, "Print out." */
+  --olive-600:    #6A9419;
+  --olive-500:    #82AD1F;   /* headline top, "One sentence in." */
   --olive-300:    #B9CC95;   /* outline on info card */
 
   /* ---------- Color · Signal (lime wireframe) ---------- */
-  --lime:         #CDF069;   /* CTA fill, booth chip, wireframe */
-  --lime-hi:      #DDF78E;   /* hover */
-  --lime-deep:    #A8D43A;   /* wireframe stroke on light bg */
-  --lime-soft:    #F0F9D2;   /* tint background */
+  --lime:         #C9F54A;   /* CTA fill, booth chip, wireframe */
+  --lime-hi:      #BDEE2E;   /* hover */
+  --lime-deep:    #9FD12A;   /* wireframe stroke on light bg */
+  --lime-soft:    #EEFAC8;   /* tint background */
 
   /* ---------- Color · Hardware (printer & plate) ---------- */
   --plate:        #2A2927;   /* build plate, dark surfaces */
@@ -41,7 +41,7 @@
 
   /* ---------- Gradients ---------- */
   --grad-headline: linear-gradient(180deg, var(--olive-500) 0%, var(--olive-700) 100%);
-  --grad-lime:     linear-gradient(135deg, #DDF78E 0%, #B9E64B 100%);
+  --grad-lime:     linear-gradient(135deg, #D6F86B 0%, #B4E531 100%);
   --grad-plate:    linear-gradient(180deg, #34332F 0%, #1F1E1C 100%);
 
   /* ---------- Typography ---------- */

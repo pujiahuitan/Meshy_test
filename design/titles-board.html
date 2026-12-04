@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>楼层标题 · 草稿</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css">
+<style>
+body { margin:0; background:#E9E8E2; font-family:var(--font-body); color:var(--ink); padding:40px 32px 80px; }
+h1 { font:700 28px var(--font-display); margin:0 0 6px; } .lead { color:var(--ink-3); margin:0 0 12px; max-width:900px; line-height:1.7; }
+.why { max-width:900px; background:#fff; border-radius:12px; padding:16px 20px; margin:0 0 36px; font-size:14px; line-height:1.75; color:var(--ink-2, #4A5536); }
+.why b { color:var(--ink); }
+.board { display:grid; gap:44px; max-width:1180px; margin:0 auto; }
+.art > h2 { font:700 17px var(--font-display); margin:0 0 4px; } .art > p { margin:0 0 12px; color:var(--ink-3); font-size:13px; line-height:1.6; max-width:900px; }
+.art > p i { font-style:normal; color:var(--olive-500); }
+.pg { background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 10px 30px -14px rgba(44,53,34,.3); padding:8px 56px 24px; }
+.fl { padding:48px 0 8px; } .fl + .fl { border-top:1px dashed #ECECE7; }
+.mock { display:grid; grid-template-columns:2fr 1fr 1fr; gap:12px; margin-top:28px; height:84px; }
+.mock i { border-radius:12px; background:#F3F3EE; } .mock i:first-child { background:#1a1a1a; }
+.t { font-family:var(--font-display); font-weight:700; margin:0; color:var(--ink); letter-spacing:.02em; line-height:1.15; }
+.g { color:var(--ink-3); }
+.d { color:var(--ink-3); font-size:16px; line-height:1.7; margin:0; }
+
+/* 1 统一 */
+.s1 .t { font-size:56px; white-space:nowrap; color:var(--olive-700, #3E5414); }
+/* 2 编号眉标 */
+.s2 .ey { font:500 13px var(--font-mono); color:var(--olive-500); letter-spacing:.04em; margin:0 0 14px; display:flex; gap:10px; align-items:center; }
+.s2 .ey::before { content:""; width:22px; height:2px; background:var(--olive-500); }
+.s2 .t { font-size:52px; }
+/* 3 两色句子 */
+.s3 .t { font-size:52px; white-space:nowrap; }
+/* 4 左右分栏 */
+.s4 .hd { display:grid; grid-template-columns:3fr 2fr; gap:48px; align-items:end; border-top:1px solid var(--ink); padding-top:20px; }
+.s4 .t { font-size:44px; white-space:nowrap; } .s4 .d { max-width:28em; }
+.s4 .n { font:500 12px var(--font-mono); color:var(--ink-3); margin:0 0 16px; display:block; }
+/* 5 小标题索引 */
+.s5 .hd { display:flex; align-items:baseline; gap:16px; border-bottom:1px solid #E2E2DA; padding-bottom:14px; }
+.s5 .t { font-size:28px; } .s5 .n { margin-left:auto; font:500 13px var(--font-mono); color:var(--ink-3); }
+.s5 .d { font-size:14px; }
+.s5 .mock { height:150px; }
+/* 6 居中 + 胶囊 */
+.s6 .hd { text-align:center; }
+.s6 .pill { display:inline-block; padding:6px 14px; border-radius:999px; background:var(--lime-soft); color:var(--olive-700, #3E5414); font-size:13px; font-weight:600; margin:0 0 16px; }
+.s6 .t { font-size:52px; } .s6 .d { margin-top:12px; }
+/* 7 荧光笔 */
+.s7 .t { font-size:56px; }
+.s7 mark { background:linear-gradient(transparent 58%, var(--lime) 58% 92%, transparent 92%); color:inherit; padding:0 .04em; }
+/* 8 宋体点缀 */
+.s8 .t { font-size:52px; }
+.s8 em { font-style:normal; font-family:"Songti SC","Noto Serif SC","STSong",serif; font-weight:600; color:var(--olive-500); letter-spacing:.04em; }
+/* 9 大号编号 */
+.s9 .hd { display:grid; grid-template-columns:168px 1fr; gap:28px; align-items:center; }
+.s9 .big { font:800 120px/0.8 var(--font-display); color:transparent; -webkit-text-stroke:1.5px #CFD3C6; letter-spacing:-.04em; }
+.s9 .t { font-size:48px; } .s9 .tag { font-size:13px; color:var(--olive-500); font-weight:600; margin:0 0 8px; }
+</style></head>
+<body>
+<h1>楼层标题 · 九种做法</h1>
+<p class="lead">每个草稿都用真实标题，从上往下排了三层楼（打印作品 / 核心功能 / 用户案例），方便看出整页的节奏。灰色副标题是占位文案，选定后再一起定。</p>
+<div class="why"><b>为什么现在看起来大大小小：</b>在 1440 宽下，6 个楼层标题都是 75px，只有「从一句话，到手里的实物。」被单独缩到了 46px；另外有的标题手动断成两行（「一键发送到 / 你的切片软件。」「用一句话 / 拆一个模型。」），有的是一行，所以标题块高度在 86px 和 172px 之间跳。下面每一种都按「同一字号 + 统一一行」来做。</div>
+<div class="board" id="b"></div>
+<script>
+const F = [
+  { n: '01', tag: '打印作品', a: '从一句话，', b: '到手里的实物。', hl: '实物', em: '实物', d: '输入一句话，看它生成模型，再打印出来。' },
+  { n: '02', tag: '核心功能', a: '四大核心功能。', b: '拆件、上色、修复、编辑。', hl: '四大', em: '四大', d: '自动拆件、多色打印、检测与修复、局部编辑。' },
+  { n: '03', tag: '用户案例', a: '社区里的', b: '真实打印。', hl: '真实打印', em: '真实', d: '社区用户用 Meshy 生成、再打印出来的作品。' },
+];
+const mark = (s, w, tag) => s.replace(w, `<${tag}>${w}</${tag}>`);
+const mock = '<div class="mock"><i></i><i></i><i></i></div>';
+const S = [
+  ['1 · 只修尺寸（最小改动）', '现在的样子，但所有楼层同一个字号、都写成一行。改动最小，问题马上消失。', 's1',
+    f => `<h2 class="t">${f.a}${f.b === '拆件、上色、修复、编辑。' ? '' : f.b}</h2>`],
+  ['2 · 编号眉标', '标题上面一行小字「01 — 打印作品」，和顶部 tab 名字对上，读者知道自己在第几层。<i>Curated 里很多功能区块都这样做。</i>', 's2',
+    f => `<p class="ey">${f.n} &nbsp;${f.tag}</p><h2 class="t">${f.a}${f.b === '拆件、上色、修复、编辑。' ? '' : f.b}</h2>`],
+  ['3 · 两色句子', '前半句深色、后半句灰色，一句话里分主次，不用额外加副标题。<i>参考 Curated 里「Run On Facts, Not Guesswork.」这一类。</i>', 's3',
+    f => `<h2 class="t">${f.a}<span class="g">${f.b}</span></h2>`],
+  ['4 · 左标题 + 右说明', '一条细线开头，左边标题、右边一段灰色说明，像杂志栏目页。标题可以小一点，信息更完整。<i>参考 Curated 里「Own Your Pipeline」这一类左右分栏。</i>', 's4',
+    f => `<div class="hd"><div><span class="n">${f.n} / ${f.tag}</span><h2 class="t">${f.a}${f.b === '拆件、上色、修复、编辑。' ? '' : f.b}</h2></div><p class="d">${f.d}</p></div>`],
+  ['5 · 小标题索引', '标题缩到 28px，下面一条细线、右边是编号，内容本身当主角。很安静，像目录。<i>参考 Curated 作品集里「Education.」「Writing.」这种小标题。</i>', 's5',
+    f => `<div class="hd"><h2 class="t">${f.a}${f.b === '拆件、上色、修复、编辑。' ? '' : f.b}</h2><span class="n">${f.n}</span></div>`],
+  ['6 · 居中 + 胶囊标签', '浅绿胶囊写楼层名，标题和一行灰色说明都居中。最「落地页」的做法，每层很整齐。', 's6',
+    f => `<div class="hd"><span class="pill">${f.tag}</span><h2 class="t">${f.a}${f.b === '拆件、上色、修复、编辑。' ? '' : f.b}</h2><p class="d">${f.d}</p></div>`],
+  ['7 · 荧光笔重点', '每个标题挑一个关键词，底下垫一道品牌荧光绿，像用记号笔划过。和右上角预约按钮呼应。', 's7',
+    f => `<h2 class="t">${mark(f.a + (f.b === '拆件、上色、修复、编辑。' ? '' : f.b), f.hl, 'mark')}</h2>`],
+  ['8 · 宋体点缀', '标题主体还是黑体，挑一个词换成橄榄绿宋体，多一点编辑感。<i>参考 Curated 里无衬线 + 衬线斜体混排的标题。</i>', 's8',
+    f => `<h2 class="t">${mark(f.a + (f.b === '拆件、上色、修复、编辑。' ? '' : f.b), f.em, 'em')}</h2>`],
+  ['9 · 大号描边编号', '左边一个很大的浅灰描边数字，右边小标签 + 标题。楼层感最强，滚动时一眼知道到了第几层。', 's9',
+    f => `<div class="hd"><span class="big">${f.n}</span><div><p class="tag">${f.tag}</p><h2 class="t">${f.a}${f.b === '拆件、上色、修复、编辑。' ? '' : f.b}</h2></div></div>`],
+];
+document.getElementById('b').innerHTML = S.map(([t, d, c, h]) => `
+  <section class="art"><h2>${t}</h2><p>${d}</p>
+    <div class="pg ${c}">${F.map(f => `<div class="fl">${h(f)}${mock}</div>`).join('')}</div></section>`).join('');
+</script>
+</body></html>

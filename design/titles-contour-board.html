@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>楼层标题 · 等高线系列 · 草稿</title>
+<link rel="stylesheet" href="../css/tokens.css"><link rel="stylesheet" href="../css/components.css">
+<style>
+:root { --line:#CFC7B4; }
+body { margin:0; background:#E9E8E2; font-family:var(--font-body); color:var(--ink); padding:40px 32px 80px; }
+h1 { font:700 28px var(--font-display); margin:0 0 6px; } .lead { color:var(--ink-3); margin:0 0 36px; max-width:900px; line-height:1.7; }
+.board { display:grid; gap:44px; max-width:1180px; margin:0 auto; }
+.art > h2 { font:700 17px var(--font-display); margin:0 0 4px; } .art > p { margin:0 0 12px; color:var(--ink-3); font-size:13px; line-height:1.6; max-width:900px; }
+.pg { position:relative; background:#fff; border-radius:14px; overflow:hidden; box-shadow:0 10px 30px -14px rgba(44,53,34,.3); padding:8px 56px 24px; }
+.pg > svg.bgc { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.fl { position:relative; padding:56px 0 8px; } .fl + .fl { border-top:1px dashed #EFEFEA; }
+.fl > svg.ov { position:absolute; left:0; top:0; overflow:visible; pointer-events:none; }
+.mock { position:relative; display:grid; grid-template-columns:2fr 1fr 1fr; gap:12px; margin-top:32px; height:84px; }
+.mock i { border-radius:12px; background:#F3F3EE; } .mock i:first-child { background:#1a1a1a; }
+.t { position:relative; font-family:var(--font-display); font-weight:700; margin:0; color:var(--ink); letter-spacing:.02em; line-height:1.15; font-size:52px; white-space:nowrap; display:inline-block; }
+.lab { font:500 13px var(--font-mono); color:var(--olive-500); letter-spacing:.04em; }
+
+/* 1 rings around the title */
+.s1 .fl { padding-top:84px; } .s1 .hd { padding-left:56px; } .s1 .mock { margin-top:64px; }
+/* 2 contour number */
+.s2 .hd { display:flex; align-items:center; gap:36px; } .s2 .num { width:180px; height:120px; flex:none; }
+.s2 .tag { margin:0 0 8px; }
+/* 3 map label in the line */
+.s3 .ln { position:relative; height:24px; margin:0 0 18px; }
+.s3 .ln span { position:absolute; left:8%; top:50%; transform:translateY(-50%); padding:0 12px; background:#fff; }
+/* 4 you are here */
+.s4 .ln { height:34px; margin-top:16px; position:relative; }
+/* 5 ruler */
+.s5 .hd { display:grid; grid-template-columns:64px 1fr; gap:28px; align-items:center; }
+.s5 .rul { height:120px; }
+/* 6 outlined glyphs */
+.s6 .ttl { height:84px; }
+/* 7 strata */
+.s7 .ln { height:48px; margin-top:14px; position:relative; }
+/* 8 lines part around the title */
+.s8 .fl { padding-top:64px; } .s8 .hd { padding-left:40px; }
+/* 9 arch number */
+.s9 .hd { display:flex; align-items:flex-end; gap:28px; } .s9 .arc { width:150px; height:80px; flex:none; }
+/* 10 profile */
+.s10 .hd { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; } .s10 .pro { width:300px; height:90px; flex:none; }
+/* 11 badge */
+.s11 .ey { display:flex; align-items:center; gap:12px; margin:0 0 12px; } .s11 .bd { width:56px; height:56px; flex:none; }
+/* 12 striped glyphs */
+.s12 .t { color:transparent; background:repeating-linear-gradient(to bottom, var(--ink) 0 3px, transparent 3px 5px); -webkit-background-clip:text; background-clip:text; }
+.s12 .t .k { background:repeating-linear-gradient(to bottom, #82AD1F 0 3px, transparent 3px 5px); -webkit-background-clip:text; background-clip:text; }
+</style></head>
+<body>
+<h1>楼层标题 · 跟背景等高线一个系列（12 种）</h1>
+<p class="lead">背景是 1px 暖灰（#CFC7B4）、约 15px 间距、绕着一个空洞的等高线。下面十二种都从这套线里借一个元素：环绕、等距外扩、地图标注、刻度、剖面。7–12 是第二批。卡片右侧的淡线模拟页面背景。所有标题同一字号、都一行。</p>
+<div class="board" id="b"></div>
+<script>
+const F = [
+  { n: '01', tag: '打印作品', t: '从一句话，到手里的实物。', k: '实物' },
+  { n: '02', tag: '核心功能', t: '四大核心功能。', k: '四大' },
+  { n: '03', tag: '用户案例', t: '社区里的真实打印。', k: '真实打印' },
+];
+const NS = 'http://www.w3.org/2000/svg';
+const el = (n, a = {}) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+// wobbly closed contour, same wobble for every ring so they stay evenly spaced
+const ring = (cx, cy, rx, ry, seed = 1) => { let d = '';
+  for (let i = 0; i <= 160; i++) { const a = i / 160 * Math.PI * 2, w = 1 + .025 * Math.sin(3 * a + seed) + .015 * Math.sin(5 * a + seed * 2);
+    d += (i ? 'L' : 'M') + (cx + Math.cos(a) * rx * w).toFixed(1) + ' ' + (cy + Math.sin(a) * ry * w).toFixed(1); }
+  return d + 'Z'; };
+const wave = (w, y, amp = 6, seed = 1) => { let d = '';
+  for (let x = 0; x <= w; x += 8) d += (x ? 'L' : 'M') + x + ' ' + (y + amp * Math.sin(x / 140 + seed) + amp * .5 * Math.sin(x / 57 + seed * 3)).toFixed(1);
+  return d; };
+
+const S = [
+  ['1 · 线绕着标题', '标题像封面上的椅子一样被等高线「让出一个洞」，周围一圈圈 15px 间距的线往外淡出。和封面是同一个动作，最像一个系列。', 's1',
+    f => `<div class="hd"><h2 class="t">${f.t}</h2></div>`,
+    (fl) => { const t = fl.querySelector('.t'), r = t.getBoundingClientRect(), b = fl.getBoundingClientRect();
+      const cx = r.left - b.left + r.width / 2, cy = r.top - b.top + r.height / 2, s = svgIn(fl);
+      for (let i = 0; i < 7; i++) s.appendChild(el('path', { d: ring(cx, cy, r.width / 2 + 70 + i * 15, r.height / 2 + 30 + i * 15, 1.3), fill: 'none', stroke: i ? 'var(--line)' : '#B9CF7A', 'stroke-width': i ? 1 : 1.25, opacity: (1 - i / 8).toFixed(2) })); }],
+  ['2 · 等高线编号', '楼层号本身画成等高线：数字外面一圈圈等距的轮廓线，像地图上的一座小山。右边小标签 + 标题。', 's2',
+    f => `<div class="hd"><svg class="num" viewBox="0 0 180 120" data-n="${f.n}"></svg><div><p class="lab tag">${f.tag}</p><h2 class="t">${f.t}</h2></div></div>`,
+    (fl) => { const s = fl.querySelector('.num'), n = s.dataset.n;
+      const txt = (sw, st, op = 1) => el('text', { x: 90, y: 92, 'text-anchor': 'middle', 'font-family': 'Inter Tight, Inter, sans-serif', 'font-weight': 800, 'font-size': 96, 'letter-spacing': -4,
+        fill: 'none', stroke: st, 'stroke-width': sw, 'stroke-linejoin': 'round', opacity: op });
+      [[4, .35], [3, .55], [2, .75], [1, 1]].forEach(([k, op]) => { const a = txt(k * 14 + 1, 'var(--line)', op); a.textContent = n; s.appendChild(a); const w = txt(k * 14 - 1, '#fff'); w.textContent = n; s.appendChild(w); });
+      const c = txt(1.5, '#82AD1F'); c.textContent = n; s.appendChild(c); }],
+  ['3 · 地图标注', '一条贯穿整行的等高线，在线上断开一个口，写着「01 · 打印作品」，就像地形图上标海拔的方式。标题在下面。', 's3',
+    f => `<div class="ln"><span class="lab">${f.n} · ${f.tag}</span></div><h2 class="t">${f.t}</h2>`,
+    (fl) => { const ln = fl.querySelector('.ln'), w = ln.offsetWidth, s = svgIn(ln);
+      s.appendChild(el('path', { d: wave(w, 12, 4, +fl.dataset.i * 1.7), fill: 'none', stroke: 'var(--line)', 'stroke-width': 1.25 })); }],
+  ['4 · 一条路线，你在这里', '标题下面一条等高线横穿，线上一个荧光绿的点标出当前楼层：第 1 层在左、往下滚点往右走，像沿着等高线前进。', 's4',
+    f => `<p class="lab" style="margin:0 0 10px">${f.n} / 05 · ${f.tag}</p><h2 class="t">${f.t}</h2><div class="ln"></div>`,
+    (fl) => { const ln = fl.querySelector('.ln'), w = ln.offsetWidth, s = svgIn(ln), i = +fl.dataset.i, seed = 0.6;
+      const yAt = x => 17 + 5 * Math.sin(x / 140 + seed) + 2.5 * Math.sin(x / 57 + seed * 3);
+      s.appendChild(el('path', { d: wave(w, 17, 5, seed), fill: 'none', stroke: 'var(--line)', 'stroke-width': 1.25 }));
+      for (let k = 0; k < 5; k++) { const x = w * (.06 + k * .22); s.appendChild(el('circle', { cx: x, cy: yAt(x), r: 3, fill: '#fff', stroke: k <= i ? '#9FD12A' : 'var(--line)', 'stroke-width': 1.25 })); }
+      const x = w * (.06 + i * .22); s.appendChild(el('circle', { cx: x, cy: yAt(x), r: 12, fill: 'rgba(201,245,74,.35)' })); s.appendChild(el('circle', { cx: x, cy: yAt(x), r: 6, fill: '#C9F54A', stroke: '#82AD1F', 'stroke-width': 1.25 })); }],
+  ['5 · 海拔刻度', '左边一把竖着的刻度尺，刻度间距和背景线一样是 15px；当前楼层那一格变长、变绿，标出 01 / 02 / 03，像海拔高度。', 's5',
+    f => `<div class="hd"><svg class="rul" viewBox="0 0 64 120"></svg><div><p class="lab" style="margin:0 0 8px">${f.tag}</p><h2 class="t">${f.t}</h2></div></div>`,
+    (fl) => { const s = fl.querySelector('.rul'), i = +fl.dataset.i;
+      for (let k = 0; k < 8; k++) { const y = 7 + k * 15, on = k === 3, maj = k % 2 === 1;
+        s.appendChild(el('line', { x1: on ? 18 : maj ? 36 : 46, x2: 62, y1: y, y2: y, stroke: on ? '#82AD1F' : 'var(--line)', 'stroke-width': on ? 2 : 1.25 }));
+        if (on) { const t = el('text', { x: 0, y: y + 4, 'font-family': 'JetBrains Mono, monospace', 'font-size': 12, fill: '#82AD1F', 'font-weight': 600 }); t.textContent = '0' + (i + 1); s.appendChild(t); } } }],
+  ['6 · 字也被线描一圈', '标题文字外面描两圈等距的暖灰轮廓，像字本身变成了一块小地形。最有装饰感，适合字少的标题。', 's6',
+    f => `<p class="lab" style="margin:0 0 6px">${f.n} · ${f.tag}</p><svg class="ttl" data-t="${f.t}"></svg>`,
+    (fl) => { const s = fl.querySelector('.ttl'), t = s.dataset.t; s.setAttribute('width', 1100);
+      const tx = (sw, st, fill = 'none') => el('text', { x: 24, y: 64, 'font-family': 'Inter Tight, PingFang SC, sans-serif', 'font-weight': 700, 'font-size': 52, 'letter-spacing': 1, fill, stroke: st, 'stroke-width': sw, 'stroke-linejoin': 'round' });
+      [[2, .45], [1, .9]].forEach(([k, op]) => { const a = tx(k * 16 + 1.2, 'var(--line)'); a.setAttribute('opacity', op); a.textContent = t; s.appendChild(a); const w = tx(k * 16 - 1.2, '#fff'); w.textContent = t; s.appendChild(w); });
+      const c = tx(0, 'none', 'var(--ink)'); c.textContent = t; s.appendChild(c); }],
+  ['7 · 地层线', '标题下面一组平行起伏的线，间距和背景一样，第一条是荧光绿、往下渐淡。像从背景里切下来的一小片地形，也像打印的层纹。', 's7',
+    f => `<p class="lab" style="margin:0 0 10px">${f.n} · ${f.tag}</p><h2 class="t">${f.t}</h2><div class="ln"></div>`,
+    (fl) => { const ln = fl.querySelector('.ln'), w = ln.offsetWidth, sv = svgIn(ln), i = +fl.dataset.i;
+      for (let k = 0; k < 5; k++) sv.appendChild(el('path', { d: wave(w, 6 + k * 9, 5 + k * .6, .8 + i * 1.3 + k * .12), fill: 'none', stroke: k ? 'var(--line)' : '#9FD12A', 'stroke-width': k ? 1 : 1.5, opacity: (1 - k * .17).toFixed(2) })); }],
+  ['8 · 线给标题让路', '横向的等高线穿过整个楼层头部，碰到标题时上下分开、绕过去，再合拢，好像标题把线推开了。和封面「线绕着产品」是同一个逻辑，但更轻。', 's8',
+    f => `<div class="hd"><h2 class="t">${f.t}</h2></div>`,
+    (fl) => { const t = fl.querySelector('.t'), r = t.getBoundingClientRect(), b = fl.getBoundingClientRect(), W = fl.offsetWidth;
+      const x0 = r.left - b.left - 24, x1 = r.right - b.left + 24, y0 = r.top - b.top - 10, y1 = r.bottom - b.top + 10, yc = (y0 + y1) / 2, A = 40;
+      const sv = el('svg', { class: 'ov', width: W, height: y1 + 60 }); fl.prepend(sv);
+      const ss = e => e <= 0 ? 0 : e >= 1 ? 1 : e * e * (3 - 2 * e);
+      for (let y = y0 - 60; y <= y1 + 52; y += 15) { let d = '';
+        for (let x = 0; x <= W; x += 6) {
+          const fx = ss(Math.min((x - x0 + 90) / 90, (x1 + 90 - x) / 90));
+          let yy = y; if (y > y0 - A && y < y1 + A) yy = y < yc ? (y0 - A) + (y - (y0 - A)) * (A / (yc - y0 + A)) : y1 + (y - yc) * (A / (y1 + A - yc));
+          const wob = 2.5 * Math.sin(x / 90 + y / 30);
+          d += (x ? 'L' : 'M') + x + ' ' + (y + fx * (yy - y) + wob).toFixed(1); }
+        sv.appendChild(el('path', { d, fill: 'none', stroke: 'var(--line)', 'stroke-width': 1, opacity: .85 })); } }],
+  ['9 · 拱形编号', '楼层号坐在一组同心半圆里，像地图上的一座小山或日出。最里面一圈荧光绿。比 2 号更安静、更好认。', 's9',
+    f => `<div class="hd"><svg class="arc" viewBox="0 0 150 80"></svg><div><p class="lab" style="margin:0 0 8px">${f.tag}</p><h2 class="t">${f.t}</h2></div></div>`,
+    (fl) => { const sv = fl.querySelector('.arc'), i = +fl.dataset.i;
+      for (let k = 5; k >= 0; k--) { const r = 32 + k * 8.5; sv.appendChild(el('path', { d: `M${75 - r} 78 A${r} ${r} 0 0 1 ${75 + r} 78`, fill: 'none', stroke: k ? 'var(--line)' : '#9FD12A', 'stroke-width': k ? 1.2 : 1.6, opacity: (1 - k * .12).toFixed(2) })); }
+      sv.appendChild(el('line', { x1: 0, x2: 150, y1: 78.5, y2: 78.5, stroke: 'var(--line)', 'stroke-width': 1.2 }));
+      const t = el('text', { x: 75, y: 74, 'text-anchor': 'middle', 'font-family': 'Inter Tight, Inter, sans-serif', 'font-weight': 800, 'font-size': 22, fill: '#273312', 'letter-spacing': -1 }); t.textContent = '0' + (i + 1); sv.appendChild(t); }],
+  ['10 · 海拔剖面', '标题右边一条山形剖面线，每往下一层山就高一点，顶上一个绿点写着楼层号，像在爬坡。整页连起来看是一路往上走。', 's10',
+    f => `<div class="hd"><div><p class="lab" style="margin:0 0 8px">${f.tag}</p><h2 class="t">${f.t}</h2></div><svg class="pro" viewBox="0 0 300 90"></svg></div>`,
+    (fl) => { const sv = fl.querySelector('.pro'), i = +fl.dataset.i, H = 26 + i * 18;
+      const yAt = x => 84 - H * Math.exp(-(((x - 190) / 70) ** 2)) - 8 * Math.exp(-(((x - 80) / 40) ** 2)) * (1 + i * .3);
+      for (let k = 2; k >= 0; k--) { let d = ''; for (let x = 0; x <= 300; x += 4) d += (x ? 'L' : 'M') + x + ' ' + (yAt(x) - k * 9 * Math.exp(-(((x - 190) / 90) ** 2))).toFixed(1);
+        sv.appendChild(el('path', { d, fill: 'none', stroke: k ? 'var(--line)' : '#9AA383', 'stroke-width': k ? 1 : 1.4, opacity: k ? .6 : 1 })); }
+      sv.appendChild(el('line', { x1: 0, x2: 300, y1: 84.5, y2: 84.5, stroke: 'var(--line)', 'stroke-dasharray': '2 4' }));
+      const py = yAt(190) - 0; sv.appendChild(el('circle', { cx: 190, cy: py, r: 9, fill: 'rgba(201,245,74,.4)' })); sv.appendChild(el('circle', { cx: 190, cy: py, r: 4.5, fill: '#C9F54A', stroke: '#82AD1F', 'stroke-width': 1.2 }));
+      const t = el('text', { x: 204, y: py - 6, 'font-family': 'JetBrains Mono, monospace', 'font-size': 12, 'font-weight': 600, fill: '#82AD1F' }); t.textContent = '▲ 0' + (i + 1); sv.appendChild(t); }],
+  ['11 · 小地形徽章', '眉标前面一个小圆徽章，里面是几圈歪歪的等高线，中间写楼层号，像地图图例。小、精致，放在顶部 tab 里也能用。', 's11',
+    f => `<div class="ey"><svg class="bd" viewBox="0 0 56 56"></svg><span class="lab">${f.tag}</span></div><h2 class="t">${f.t}</h2>`,
+    (fl) => { const sv = fl.querySelector('.bd'), i = +fl.dataset.i;
+      sv.appendChild(el('circle', { cx: 28, cy: 28, r: 27, fill: '#FAFAF6', stroke: 'var(--line)' }));
+      for (let k = 4; k >= 0; k--) sv.appendChild(el('path', { d: ring(28 + k * .6, 29 - k * .4, 9 + k * 4, 7 + k * 3.6, 1 + i), fill: 'none', stroke: k ? 'var(--line)' : '#9FD12A', 'stroke-width': k ? 1 : 1.3 }));
+      const t = el('text', { x: 28.5, y: 33, 'text-anchor': 'middle', 'font-family': 'JetBrains Mono, monospace', 'font-weight': 700, 'font-size': 13, fill: '#273312' }); t.textContent = '0' + (i + 1); sv.appendChild(t); }],
+  ['12 · 线条填字', '标题字本身由一条条横线组成，像等高线也像打印的层纹；挑一个词换成绿色。最有记忆点，但离远了会比实心字淡一点。', 's12',
+    f => `<p class="lab" style="margin:0 0 10px">${f.n} · ${f.tag}</p><h2 class="t">${f.t.replace(f.k, '<span class="k">' + f.k + '</span>')}</h2>`,
+    () => {}],
+];
+function svgIn(host) { const s = el('svg', { class: 'ov', width: host.offsetWidth, height: host.offsetHeight }); host.prepend(s); return s; }
+document.getElementById('b').innerHTML = S.map(([t, d, c, h]) => `
+  <section class="art"><h2>${t}</h2><p>${d}</p>
+    <div class="pg ${c}"><svg class="bgc"></svg>${F.map((f, i) => `<div class="fl" data-i="${i}">${h(f)}<div class="mock"><i></i><i></i><i></i></div></div>`).join('')}</div></section>`).join('');
+document.fonts.ready.then(() => {
+  document.querySelectorAll('.art').forEach((a, k) => {
+    const pg = a.querySelector('.pg'), bg = pg.querySelector('.bgc'), W = pg.offsetWidth, H = pg.offsetHeight;
+    for (let i = 0; i < 26; i++) bg.appendChild(el('path', { d: ring(W * 1.02, H * .42, 90 + i * 15, 140 + i * 15, 2.1), fill: 'none', stroke: 'var(--line)', 'stroke-width': 1, opacity: (0.75 - i * .025).toFixed(2) }));
+    pg.querySelectorAll('.fl').forEach(fl => S[k][4](fl));
+  });
+});
+</script>
+</body></html>

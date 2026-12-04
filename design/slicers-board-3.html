@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>切片软件 · logo 叠排三版</title>
+<base href="../">
+<link rel="stylesheet" href="css/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #EDEDE8; color: var(--ink); font-family: var(--font-body);
+    background-image: radial-gradient(rgba(44,53,34,.12) 1px, transparent 1px); background-size: 22px 22px; }
+  .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: baseline; gap: 16px; padding: 14px 28px; background: rgba(237,237,232,.92); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(44,53,34,.08); }
+  .top b { font: 700 16px var(--font-display); } .top span { font-size: 13px; color: var(--ink-3); }
+  .art { max-width: 1240px; margin: 40px auto 0; padding: 0 28px; }
+  .art > h2 { margin: 0 0 4px; font: 700 17px var(--font-display); } .art > p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.65; color: var(--ink-3); max-width: 900px; }
+  .pg { position: relative; overflow: hidden; border-radius: 14px; background: #fff; padding: 64px 56px; box-shadow: 0 18px 40px -24px rgba(44,53,34,.35); }
+  .pg > canvas.bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .h { position: relative; margin: 0 0 36px; font: 800 clamp(30px, 3.4vw, 46px)/1.08 var(--font-display); letter-spacing: -.03em; color: #3E5414; }
+  .mono { font: 600 11px/1 var(--font-mono); letter-spacing: .08em; color: var(--ink-3); }
+  .shot { position: relative; overflow: hidden; border-radius: 24px; background: #2b2f33; box-shadow: 0 30px 60px -36px rgba(20,24,16,.6); }
+  .shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  /* the logo stack: overlapped round chips that spread apart on hover */
+  .stk { display: flex; align-items: center; }
+  .stk > i { position: relative; flex: none; width: var(--s, 56px); height: var(--s, 56px); margin-left: calc(var(--s, 56px) * -.32); padding: calc(var(--s, 56px) * .19); border-radius: 50%; background: #fff;
+    box-shadow: 0 0 0 3px var(--ring, #fff), 0 8px 18px -10px rgba(44,53,34,.55); transition: margin .45s cubic-bezier(.22,1,.36,1), transform .45s cubic-bezier(.22,1,.36,1); }
+  .stk > i:first-child { margin-left: 0; }
+  .stk > i img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .stk > i b { display: grid; place-items: center; height: 100%; font: 800 calc(var(--s, 56px) * .22)/1 var(--font-display); letter-spacing: -.02em; color: #1d1d1d; }
+  .stk > i::after { content: attr(data-n); position: absolute; left: 50%; top: calc(100% + 10px); transform: translateX(-50%); white-space: nowrap; font: 600 12px var(--font-body); color: var(--ink-2); opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .stk.open > i, .stk:hover > i { margin-left: 8px; }
+  .stk.open > i:first-child, .stk:hover > i:first-child { margin-left: 0; }
+  .stk > i:hover { transform: translateY(-4px); } .stk > i:hover::after { opacity: 1; }
+  .fmts { display: flex; gap: 10px; }
+  .fmts span { padding: 10px 16px; border-radius: 999px; background: #F2F2EC; font: 800 18px/1 var(--font-display); letter-spacing: -.01em; color: #3E5414; }
+  .fmts em { font-style: normal; font: 500 13px var(--font-body); color: var(--ink-3); margin-left: 6px; }
+
+  /* D1 */
+  .D1 { position: relative; display: grid; grid-template-columns: 1.35fr 1fr; gap: 48px; align-items: center; }
+  .D1 .shot { aspect-ratio: 16 / 10; }
+  .D1 .side { display: grid; gap: 34px; }
+  .D1 .side .k { display: grid; gap: 14px; }
+  .D1 .big { font: 800 clamp(56px, 6vw, 84px)/.9 var(--font-display); letter-spacing: -.04em; color: #3E5414; }
+  .D1 .big small { font-size: .3em; letter-spacing: 0; margin-left: 8px; color: var(--ink-2); }
+  .D1 .stk { --s: 52px; padding-bottom: 26px; }
+
+  /* D2 */
+  .D2 { position: relative; }
+  .D2 .shot { aspect-ratio: 21 / 9; }
+  .D2 .shot img { object-position: 50% 30%; }
+  .D2 .float { position: absolute; left: 28px; bottom: 28px; display: flex; align-items: center; gap: 18px; padding: 12px 22px 12px 14px; border-radius: 999px; background: rgba(255,255,255,.94); backdrop-filter: blur(10px); box-shadow: 0 20px 40px -20px rgba(0,0,0,.5); }
+  .D2 .float .stk { --s: 46px; }
+  .D2 .float .lab { display: grid; gap: 4px; } .D2 .float .lab b { font: 700 15px var(--font-display); color: var(--ink); }
+  .D2 .row { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; }
+
+  /* D3 */
+  .D3 { position: relative; display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; }
+  .D3 .card { display: grid; align-content: space-between; gap: 28px; padding: 36px; border-radius: 24px; background: #F5F5F0; }
+  .D3 .card .stk { --s: 60px; --ring: #F5F5F0; flex-wrap: wrap; row-gap: 10px; padding-bottom: 26px; }
+  .D3 .card .stk > i { --ring: #F5F5F0; }
+  .D3 .card h3 { margin: 0; font: 800 28px/1.2 var(--font-display); letter-spacing: -.02em; color: #3E5414; }
+  .D3 .shot { min-height: 420px; }
+  .D3 .shot img { object-position: 40% 40%; }
+</style>
+</head>
+<body>
+<div class="top"><b>切片软件 · logo 叠排三版</b><span>沿用你喜欢的那个「叠在一起、鼠标放上去散开」的交互，不再对应哪个格式配哪个软件。左边素材换成 Meshy 官网的真实截图：Meshy 生成的骷髅杯在 Bambu Studio 里「Send print job to」。鼠标放到 logo 上会显示软件名。</span></div>
+
+<section class="art"><h2>D1 · 截图 + 大数字</h2><p>左边截图，右边一个大大的「9 款」，下面一排叠起来的 logo，鼠标经过散开；最下面三个格式小胶囊。信息最少，最干净。</p>
+<div class="pg"><canvas class="bg"></canvas><h2 class="h">一键发送到你的切片软件。</h2>
+  <div class="D1">
+    <div class="shot"><img src="assets/print/send-bambu.webp" alt="Meshy 模型在 Bambu Studio 中发送打印"></div>
+    <div class="side">
+      <div class="k"><span class="mono">SEND TO PRINTER</span><div class="big">9<small>款切片软件</small></div></div>
+      <div class="stk" data-s></div>
+      <div class="k"><span class="mono">EXPORT</span><div class="fmts"><span>3MF</span><span>STL</span><span>OBJ</span></div></div>
+    </div>
+  </div></div></section>
+
+<section class="art"><h2>D2 · 宽截图 + 浮动发送条</h2><p>一张宽截图铺满，左下角浮着一个白色胶囊：「发送到」+ 叠起来的 logo，像 App 里的浮层。下面一行是三个格式。截图更大、更有现场感。</p>
+<div class="pg"><canvas class="bg"></canvas><h2 class="h">一键发送到你的切片软件。</h2>
+  <div class="D2">
+    <div class="shot"><img src="assets/print/send-bambu.webp" alt="Meshy 模型在 Bambu Studio 中发送打印">
+      <div class="float"><div class="lab"><span class="mono">SEND TO</span><b>9 款切片软件</b></div><div class="stk" data-s></div></div></div>
+    <div class="row"><span class="mono">EXPORT FORMATS</span><div class="fmts"><span>3MF</span><span>STL</span><span>OBJ</span></div></div>
+  </div></div></section>
+
+<section class="art"><h2>D3 · 浅色卡 + 截图</h2><p>左边一张浅灰卡片：一句话 + 大号 logo 叠排（散开后两行）+ 三个格式；右边截图。和「核心功能」的卡片节奏一致。</p>
+<div class="pg"><canvas class="bg"></canvas><h2 class="h">一键发送到你的切片软件。</h2>
+  <div class="D3">
+    <div class="card"><h3>生成好的模型，<br>直接发到这 9 款软件。</h3><div class="stk" data-s></div><div class="fmts"><span>3MF</span><span>STL</span><span>OBJ</span></div></div>
+    <div class="shot"><img src="assets/print/send-bambu.webp" alt="Meshy 模型在 Bambu Studio 中发送打印"></div>
+  </div></div></section>
+<div style="height:80px"></div>
+
+<script>
+const C = 'https://cdn.meshy.ai/webapp-build-assets/production/_next/static/media/';
+const APPS = [['Bambu Studio', C + 'Bambu-color.2l0v-nvbe9m9e.svg'], ['OrcaSlicer', C + 'OrcaSlicer-color.1j2xjij11rxwh.svg'], ['Creality Print', C + 'Creality-color.18l4unb_rngap.svg'],
+  ['Elegoo Slicer', C + 'elegoo-slicer.2-kakivz8chl6.svg'], ['Flash Studio', C + 'flashforge.3j0exuetj1h89.svg'], ['Snapmaker Orca', C + 'Snapmaker_Orca.3uopgohdr6op7.svg'],
+  ['Ultimaker Cura', 'https://cdn.meshy.ai/landing-assets/images/icons/cura.png'], ['Lychee Slicer', C + 'lychee-slicer.2jl3qs119rq_k.svg'], ['xTool Studio', '']];
+document.querySelectorAll('[data-s]').forEach(el => { el.innerHTML = APPS.map(([n, u]) => `<i data-n="${n}">${u ? `<img src="${u}" alt="${n}">` : '<b>xTool</b>'}</i>`).join(''); });
+// spread once when it scrolls into view, so people see it can open
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const s = e.target; setTimeout(() => s.classList.add('open'), 500); setTimeout(() => s.classList.remove('open'), 2300); io.unobserve(s); } }), { threshold: .6 });
+document.querySelectorAll('[data-s]').forEach(s => io.observe(s));
+// faint contour background
+document.querySelectorAll('canvas.bg').forEach(cv => {
+  const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = r.width * d; cv.height = r.height * d;
+  const c = cv.getContext('2d'); c.scale(d, d); c.strokeStyle = '#DDD6C6';
+  const cx = r.width * 0.95, cy = r.height * 0.1;
+  for (let k = 1; k < 60; k++) { c.globalAlpha = Math.max(0.04, 0.5 - k * 0.012); c.beginPath(); c.ellipse(cx, cy, k * 16 * 1.25, k * 16, -0.3, 0, 7); c.stroke(); }
+});
+</script>
+</body>
+</html>
