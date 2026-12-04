@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 1 | 三张不同风格的展会主视觉（3m × 2m） | [A 游戏展](submission/kv-a-game.png) · [B 3D 打印展](submission/kv-b-3d-printing.png) · [C AI / 数字展](submission/kv-c-ai-digital.png) |
 | 2 | 一张线上媒体宣传图（4:5） | [TCT 社媒海报](submission/social-tct-4x5.png) |
-| 3 | 可访问的展会介绍网页及代码仓库 | 网页：https://pujiahuitan.github.io/Meshy_test/ <br>代码：https://github.com/pujiahuitan/Meshy_test |
+| 3 | 可访问的展会介绍网页及代码仓库 | 网页：https://meshy-tct2027.vercel.app <br>备用：https://pujiahuitan.github.io/Meshy_test/ <br>代码：https://github.com/pujiahuitan/Meshy_test |
 | 4 | 设计源文件 / Figma 链接 | [笔试题（Figma）](https://www.figma.com/design/dvmIutayI8G1XnCLFp58uT/%E7%AC%94%E8%AF%95%E9%A2%98?node-id=0-1) |
 | 5 | AI 使用说明 | [AI 使用说明（网页版）](https://pujiahuitan.github.io/Meshy_test/AI%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E_%E7%BD%91%E9%A1%B5%E7%89%88.html) |
 | 6 | 笔试实际总耗时 | 约 **15 小时**（11 月 29 日 – 12 月 4 日，分段完成），见 [笔试时长.md](笔试时长.md) |
@@ -43,7 +43,8 @@
 
 ## 3. 展会介绍网页
 
-- 网页：https://pujiahuitan.github.io/Meshy_test/
+- 网页：https://meshy-tct2027.vercel.app
+- 备用地址：https://pujiahuitan.github.io/Meshy_test/
 - 代码：https://github.com/pujiahuitan/Meshy_test
 
 延续 B 方向的标语：一句话生成模型，直接可打印。支持中 / EN 切换。
